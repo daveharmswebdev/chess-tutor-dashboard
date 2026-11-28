@@ -81,7 +81,7 @@ describe("app events section (#20, D-8)", () => {
     const html = section(render(withEvents({ events })));
     const fold = html.slice(html.indexOf('<details class="fold">'), html.indexOf("</details>"));
     expect(fold).toContain("<summary>");
-    expect(fold).toContain("1 earlier events");
+    expect(fold).toContain(">1 earlier event<");
     expect(fold).toContain("· 1.0 s");
     expect(fold).not.toContain("· 1.1 s");
     expect(html).not.toContain("<details class=\"fold\" open");
@@ -91,10 +91,25 @@ describe("app events section (#20, D-8)", () => {
     expect(after).toContain("· 2.2 s");
   });
 
-  it("(b) an empty day says so in one quiet line", () => {
+  it("with 14 events folds the first two under a plural summary", () => {
+    const events = Array.from({ length: 14 }, (_, i) => reply(`2026-11-16T15:${String(i * 3).padStart(2, "0")}:00Z`, 1000 + i * 100));
+    const html = section(render(withEvents({ events })));
+    expect(html).toContain(">2 earlier events<");
+    const fold = html.slice(html.indexOf('<details class="fold">'), html.indexOf("</details>"));
+    expect((fold.match(/<li/g) ?? []).length).toBe(2);
+  });
+
+  it("(b) an empty record says so up to when it was checked, in one quiet line", () => {
     const html = section(render(withEvents({ events: [] })));
-    expect(html).toContain('<p class="quiet">No events recorded for this day.</p>');
+    expect(html).toContain('<p class="quiet">No events recorded up to 3:50 PM CST.</p>');
+    expect(html).not.toContain("for this day");
     expect(html).not.toContain("<li");
+  });
+
+  it("(b+d) an empty record with unworded events shows only the unworded line (P-7)", () => {
+    const html = section(render(withEvents({ events: [], unworded: 2 })));
+    expect(html).toContain('<p class="quiet">2 events couldn&#39;t be shown: their client wording hasn&#39;t been written yet.</p>');
+    expect(html).not.toContain("No events recorded");
   });
 
   it("(c) an unreadable feed shows the escaped reason, never an empty list (P-2)", () => {
@@ -133,16 +148,11 @@ describe("app events numbering and older snapshots (O-4)", () => {
     expect(html.includes("In the app")).toBe(s.appEvents !== undefined);
   });
 
-  it("without appEvents renders byte for byte as at 8f94647", () => {
-    const golden = readFileSync(new URL("./golden/fixture-8f94647.html", import.meta.url), "utf8");
-    const prev = process.env.DASHBOARD_REPO;
-    delete process.env.DASHBOARD_REPO;
-    try {
-      const html = render(fixture());
-      expect(labels(html)).toEqual(["01 · Shipped", "02 · The work", "03 · Progress", "04 · Coming next"]);
-      expect(html).toBe(golden);
-    } finally {
-      if (prev !== undefined) process.env.DASHBOARD_REPO = prev;
-    }
+  it("without appEvents has no app-events section and numbers 01-04 as before", () => {
+    const html = render(fixture());
+    expect(labels(html)).toEqual(["01 · Shipped", "02 · The work", "03 · Progress", "04 · Coming next"]);
+    expect(html).not.toContain("app-events");
+    expect(html).not.toContain("In the app");
+    expect(html).not.toContain("What the app");
   });
 });

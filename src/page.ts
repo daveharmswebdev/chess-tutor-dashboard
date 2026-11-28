@@ -170,9 +170,10 @@ function appEvents(s: Snapshot, n: string): string {
     const events = ae.events;
     const earlier = events.slice(0, Math.max(0, events.length - EVENTS_SHOWN));
     const shown = events.slice(earlier.length);
+    // With unworded events the record isn't empty, so the no-events line would be untrue (P-7).
     body = events.length
-      ? `${earlier.length ? `<details class="fold"><summary><span class="mono-label">${esc(`${earlier.length} earlier events`)}</span></summary>${list(earlier)}</details>` : ""}${list(shown)}`
-      : `<p class="quiet">${esc("No events recorded for this day.")}</p>`;
+      ? `${earlier.length ? `<details class="fold"><summary><span class="mono-label">${esc(`${earlier.length} earlier ${earlier.length === 1 ? "event" : "events"}`)}</span></summary>${list(earlier)}</details>` : ""}${list(shown)}`
+      : ae.unworded > 0 ? "" : `<p class="quiet">${esc(`No events recorded up to ${time(ae.checkedAt, tz)}.`)}</p>`;
   } else {
     body = `<p class="quiet">${esc(`The app's event record isn't available: ${ae.unavailable ?? "unknown"}`)}</p>`;
   }
