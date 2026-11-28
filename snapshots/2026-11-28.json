@@ -1,39 +1,39 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-28",
-  "generatedAt": "2026-11-28T12:52:26.370Z",
+  "generatedAt": "2026-11-28T14:58:22.931Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46146748571",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46146748571"
+    "label": "Run 46157331137",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46157331137"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-28T12:52:27.122Z",
+      "checkedAt": "2026-11-28T14:58:23.261Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 83,
+      "ms": 169,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "d9156ec86fdf1c09e7344947d8aa6da5829362e9",
-      "commitMessage": "Browser tests check the tutor, with a fake Claude (FR-7, FR-8, FR-24; #75) (#95)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/d9156ec86fdf1c09e7344947d8aa6da5829362e9",
-      "finishedAt": "2026-11-28T01:28:33.469462Z"
+      "commit": "1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db",
+      "commitMessage": "config: bot weakening tuned by match below 1320 (FR-1, FR-3; #84) + live latency script (NFR-3; #87)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db",
+      "finishedAt": "2026-11-28T14:39:55.3736Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46143204545",
-      "finishedAt": "2026-11-28T12:10:47Z",
-      "commit": "b4284ad15f77b907334f42d6ea57c0c12a30f636"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46146739513",
+      "finishedAt": "2026-11-28T12:53:27Z",
+      "commit": "1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db"
     }
   },
   "digest": {
-    "windowStart": "2026-11-27T12:52:26.370Z",
+    "windowStart": "2026-11-27T14:58:22.931Z",
     "shippedToday": [
       {
         "number": 97,
@@ -101,15 +101,6 @@
         "priority": "P2",
         "kind": "Engineering",
         "fromClient": true
-      },
-      {
-        "number": 87,
-        "title": "We haven't timed the bot's replies on the live site",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/87",
-        "status": "Needs you",
-        "priority": "P3",
-        "kind": "Engineering",
-        "fromClient": false
       }
     ],
     "inProgress": [
@@ -602,12 +593,12 @@
           14
         ],
         "openIssues": [
-          84,
-          87
+          84
         ],
         "doneIssues": [
           6,
-          36
+          36,
+          87
         ],
         "closedIssues": []
       },
@@ -947,5 +938,19 @@
     "path": "docs/glossary.json",
     "commit": "b4284ad15f77b907334f42d6ea57c0c12a30f636",
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/b4284ad15f77b907334f42d6ea57c0c12a30f636/docs/glossary.json"
+  },
+  "appEvents": {
+    "checkedAt": "2026-11-28T14:58:24.069Z",
+    "events": [
+      {
+        "at": "2026-11-28T12:54:43.914Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db"
+      }
+    ],
+    "unavailable": null,
+    "unworded": 0
   }
 }
