@@ -1,40 +1,52 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-28",
-  "generatedAt": "2026-11-28T15:03:05.104Z",
+  "generatedAt": "2026-11-28T15:22:19.660Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46157758569",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46157758569"
+    "label": "Run 46159480175",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46159480175"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-28T15:03:05.626Z",
+      "checkedAt": "2026-11-28T15:22:20.096Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 256,
+      "ms": 191,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db",
-      "commitMessage": "config: bot weakening tuned by match below 1320 (FR-1, FR-3; #84) + live latency script (NFR-3; #87)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db",
-      "finishedAt": "2026-11-28T14:39:55.3736Z"
+      "commit": "7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0",
+      "commitMessage": "Prerequisites for #81: pino + pino-loki in apps/server, amendment A8 (IR-11, NFR-17)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0",
+      "finishedAt": "2026-11-28T15:05:56.565801Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46146739513",
-      "finishedAt": "2026-11-28T12:53:27Z",
-      "commit": "1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46157751389",
+      "finishedAt": "2026-11-28T15:04:30Z",
+      "commit": "7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0"
     }
   },
   "digest": {
-    "windowStart": "2026-11-27T15:03:05.104Z",
+    "windowStart": "2026-11-27T15:22:19.660Z",
     "shippedToday": [
+      {
+        "number": 98,
+        "title": "A Hint you asked for is never replaced by a later key moment (#96)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/98",
+        "mergedAt": "2026-11-28T15:21:48Z",
+        "clientNote": "When you ask for a hint, the tutor now keeps answering that hint instead of switching to a different topic a moment later.",
+        "requirements": [
+          "FR-8",
+          "FR-6",
+          "FR-7"
+        ]
+      },
       {
         "number": 97,
         "title": "Client wording reviewed: six clearer labels, internal tools left out",
@@ -105,6 +117,15 @@
     ],
     "inProgress": [
       {
+        "number": 81,
+        "title": "Search the live app's logs in Grafana Cloud",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/81",
+        "status": "In Progress",
+        "priority": "P2",
+        "kind": "Engineering",
+        "fromClient": false
+      },
+      {
         "number": 1,
         "title": "Epic: Play a coached game against a realistic sparring bot",
         "url": "https://github.com/daveharmswebdev/chess-tutor/issues/1",
@@ -152,12 +173,12 @@
         "fromClient": true
       },
       {
-        "number": 81,
-        "title": "Search the live app's logs in Grafana Cloud",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/81",
+        "number": 84,
+        "title": "Choose how strong the bot is, from beginner (500) to master (2500)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/84",
         "status": "Todo",
         "priority": "P2",
-        "kind": "Engineering",
+        "kind": "Feature",
         "fromClient": false
       }
     ],
@@ -287,6 +308,7 @@
         "label": "The app spots the moments that matter",
         "state": "shipped",
         "prs": [
+          98,
           15
         ],
         "openIssues": [],
@@ -303,6 +325,7 @@
         "label": "The tutor stays quiet the rest of the time",
         "state": "in-progress",
         "prs": [
+          98,
           95,
           27,
           20,
@@ -325,6 +348,7 @@
         "label": "The tutor asks you a question before giving the answer",
         "state": "in-progress",
         "prs": [
+          98,
           95,
           79,
           56,
@@ -336,8 +360,7 @@
           45,
           50,
           62,
-          80,
-          96
+          80
         ],
         "doneIssues": [
           7,
@@ -346,7 +369,8 @@
           51,
           52,
           53,
-          75
+          75,
+          96
         ],
         "closedIssues": []
       },
@@ -940,7 +964,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-28T15:03:06.234Z",
+    "checkedAt": "2026-11-28T15:22:20.768Z",
     "events": [
       {
         "at": "2026-11-28T12:54:43.914Z",
@@ -948,6 +972,13 @@
         "label": "A new version of the app went live",
         "commit": "1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db",
         "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db"
+      },
+      {
+        "at": "2026-11-28T15:05:54.559Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0"
       }
     ],
     "unavailable": null,
