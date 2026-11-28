@@ -1,38 +1,39 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-28",
-  "generatedAt": "2026-11-28T20:19:10.443Z",
+  "generatedAt": "2026-11-28T22:04:02.760Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46185724833",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46185724833"
+    "label": "Run 46194571476",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46194571476"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-28T20:19:10.733Z",
-      "ok": false,
-      "httpStatus": 502,
-      "ms": 648,
+      "checkedAt": "2026-11-28T22:04:03.032Z",
+      "ok": true,
+      "httpStatus": 200,
+      "ms": 72,
       "error": null
     },
     "deploy": {
-      "status": "update_in_progress",
-      "commit": "a46db848eafea27fe511a63f22fa2ebafb17b1c5",
-      "commitMessage": "Every issue says which requirements it works on, on one Implements: line (#112) (#113)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/a46db848eafea27fe511a63f22fa2ebafb17b1c5"
+      "status": "live",
+      "commit": "a9189b14354927bafd60055f23f09098c000a6b0",
+      "commitMessage": "Pick the bot's strength before a new game, and see the game's own strength (FR-1, NFR-14, #84) (#114)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/a9189b14354927bafd60055f23f09098c000a6b0",
+      "finishedAt": "2026-11-28T20:22:16.809648Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46185522936",
-      "finishedAt": "2026-11-28T20:18:19Z",
-      "commit": "a46db848eafea27fe511a63f22fa2ebafb17b1c5"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46185716683",
+      "finishedAt": "2026-11-28T20:20:34Z",
+      "commit": "a9189b14354927bafd60055f23f09098c000a6b0"
     }
   },
   "digest": {
-    "windowStart": "2026-11-27T20:19:10.443Z",
+    "windowStart": "2026-11-27T22:04:02.760Z",
     "shippedToday": [
       {
         "number": 114,
@@ -217,15 +218,6 @@
       }
     ],
     "inProgress": [
-      {
-        "number": 112,
-        "title": "Dashboard progress counts issues that mention a requirement, not ones that work on it",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/112",
-        "status": "In Progress",
-        "priority": "P2",
-        "kind": "Engineering",
-        "fromClient": true
-      },
       {
         "number": 1,
         "title": "Epic: Play a coached game against a realistic sparring bot",
@@ -1120,7 +1112,22 @@
     "total": 41,
     "rule": "every-issue-done"
   },
-  "demo": null,
+  "demo": {
+    "outcome": "success",
+    "recordedAt": "2026-11-28T22:04:02.538Z",
+    "version": "a9189b14354927bafd60055f23f09098c000a6b0",
+    "versionUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/a9189b14354927bafd60055f23f09098c000a6b0",
+    "step": null,
+    "videoUrl": "https://github.com/daveharmswebdev/chess-tutor-dashboard/releases/download/demos/demo-2026-11-28.mp4",
+    "run": {
+      "label": "Run 46194571476",
+      "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46194571476"
+    },
+    "planned": {
+      "at": "2026-11-28T22:00:00.000Z",
+      "late": false
+    }
+  },
   "demoPlannedAt": "2026-11-28T22:00:00.000Z",
   "glossarySource": {
     "repo": "daveharmswebdev/chess-tutor",
@@ -1129,9 +1136,105 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-28T20:19:11.698Z",
-    "events": null,
-    "unavailable": "The app's event feed answered with an error (HTTP 502).",
+    "checkedAt": "2026-11-28T22:04:03.960Z",
+    "events": [
+      {
+        "at": "2026-11-28T12:54:43.914Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1c5d7bdb1e0ce13ffe95cff05dec89d3a159a5db"
+      },
+      {
+        "at": "2026-11-28T15:05:54.559Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0"
+      },
+      {
+        "at": "2026-11-28T15:24:43.805Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "8e344884e6e0c8a5095d59c79af4b80b833552cc",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/8e344884e6e0c8a5095d59c79af4b80b833552cc"
+      },
+      {
+        "at": "2026-11-28T15:32:13.128Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "1af873caef0420256180697e5c52102dc5c8a241",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1af873caef0420256180697e5c52102dc5c8a241"
+      },
+      {
+        "at": "2026-11-28T17:04:22.859Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "0db0965113adab4350d4504c73627fac77ccb1f3",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/0db0965113adab4350d4504c73627fac77ccb1f3"
+      },
+      {
+        "at": "2026-11-28T17:08:27.527Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "2c12f21223ed6a6c1b26e8afac1a020450e6e3a8",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/2c12f21223ed6a6c1b26e8afac1a020450e6e3a8"
+      },
+      {
+        "at": "2026-11-28T17:12:59.359Z",
+        "code": "tutor.reply",
+        "label": "The tutor answered a question",
+        "latencyMs": 6081
+      },
+      {
+        "at": "2026-11-28T17:15:02.766Z",
+        "code": "tutor.reply",
+        "label": "The tutor answered a question",
+        "latencyMs": 6639
+      },
+      {
+        "at": "2026-11-28T17:16:47.417Z",
+        "code": "tutor.reply",
+        "label": "The tutor answered a question",
+        "latencyMs": 7726
+      },
+      {
+        "at": "2026-11-28T17:41:50.854Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d"
+      },
+      {
+        "at": "2026-11-28T19:18:47.258Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "2b1241cb2e7a0516e418d76d68b73282fa5b69a8",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/2b1241cb2e7a0516e418d76d68b73282fa5b69a8"
+      },
+      {
+        "at": "2026-11-28T19:46:18.219Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "5cfa188d13913a1b077f451d701011f89e4feb5b",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/5cfa188d13913a1b077f451d701011f89e4feb5b"
+      },
+      {
+        "at": "2026-11-28T20:19:37.543Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "a46db848eafea27fe511a63f22fa2ebafb17b1c5",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/a46db848eafea27fe511a63f22fa2ebafb17b1c5"
+      },
+      {
+        "at": "2026-11-28T20:22:12.619Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "a9189b14354927bafd60055f23f09098c000a6b0",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/a9189b14354927bafd60055f23f09098c000a6b0"
+      }
+    ],
+    "unavailable": null,
     "unworded": 0
   }
 }
