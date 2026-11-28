@@ -3,7 +3,7 @@
  * Holds no API keys; all fetching happens in the GitHub Action.
  *
  * `buildApp()` returns a ready (not listening) app so tests can use inject(); the server only
- * listens when this file is run directly (`pnpm start`, `pnpm dev`).
+ * listens, and starts the slot clock (#33), when this file is run directly (`pnpm start`, `pnpm dev`).
  */
 import { readdir, readFile } from "node:fs/promises";
 import { realpathSync } from "node:fs";
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import basicAuth from "@fastify/basic-auth";
 import { demoVideoSource, renderPage } from "./page.ts";
+import { startSlotClock } from "./dispatch.ts";
 import type { Snapshot } from "./types.ts";
 
 export interface AppOptions {
@@ -225,4 +226,6 @@ if (isEntry()) {
   }
   const app = await buildApp({ password: process.env.DASHBOARD_PASSWORD, snapshotsDir: join(repoRoot, "snapshots"), logger: true });
   await app.listen({ port: Number(process.env.PORT ?? 3100), host: process.env.HOST ?? "0.0.0.0" });
+  // Only here, never in buildApp, so tests and inject() never dispatch (#33, O-1).
+  startSlotClock({ env: process.env, log: (line) => app.log.info(line) });
 }
