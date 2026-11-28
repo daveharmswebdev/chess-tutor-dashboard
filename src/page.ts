@@ -115,8 +115,12 @@ function demoText(d: Demo, tz: string): string {
   return `<p class="demo-failed">${esc(sentence)} ${a(httpUrl(d.run.url), d.run.label)}</p>${from}${late}`;
 }
 
-/** The evening demo card (#6, D-6). Only rendered when the snapshot carries the demo field (O-4). */
-function demoCard(s: Snapshot, isToday: boolean): string {
+/**
+ * The evening demo card (#6, D-6). Only rendered when the snapshot carries the demo field (O-4).
+ * When the day has no playable video of its own, `latest` (found by the server in an earlier
+ * committed snapshot, #41) is shown after the day's text, with the dated sentence directly below it.
+ */
+function demoCard(s: Snapshot, isToday: boolean, latest?: LatestVideo): string {
   const d = s.demo;
   let body: string;
   if (!d) {
@@ -132,10 +136,15 @@ function demoCard(s: Snapshot, isToday: boolean): string {
       : "";
     body = `${video}${demoText(d, s.timezone)}`;
   }
+  if (latest && !demoVideoSource(d?.videoUrl)) {
+    // Approved wording (#28), word for word; "above" holds because the player comes directly before it.
+    body += `<video class="demo-video" src="${esc(`/demo/${latest.date}.mp4`)}" controls preload="metadata" playsinline aria-label="${esc("The latest demo video")}"></video>`
+      + `<p class="quiet">${esc(`The video above is from ${day(latest.recordedAt, s.timezone)} at ${time(latest.recordedAt, s.timezone)}.`)}</p>`;
+  }
   return `<div class="card pane demo"><h3>${esc("Today's demo video")}</h3>${body}</div>`;
 }
 
-function shipped(s: Snapshot, isToday: boolean): string {
+function shipped(s: Snapshot, isToday: boolean, latest?: LatestVideo): string {
   const d = s.digest;
   const tz = s.timezone;
   const today = d.shippedToday.length
@@ -144,7 +153,7 @@ function shipped(s: Snapshot, isToday: boolean): string {
   const week = d.shippedThisWeek.length
     ? `<details class="fold"${d.shippedToday.length ? "" : " open"}><summary><span class="mono-label">Earlier this week</span> <span class="count">${d.shippedThisWeek.length}</span></summary><ul class="rows">${d.shippedThisWeek.map((p) => prRow(p, tz)).join("")}</ul></details>`
     : "";
-  return `<section class="block">${sectionHead("01", "Shipped", "What went <em>live</em>")}${today}${week}${s.demo === undefined ? "" : demoCard(s, isToday)}</section>`;
+  return `<section class="block">${sectionHead("01", "Shipped", "What went <em>live</em>")}${today}${week}${s.demo === undefined ? "" : demoCard(s, isToday, latest)}</section>`;
 }
 
 /** Only https addresses become an event's commit link (P-4); anything else prints as plain text. */
@@ -272,11 +281,19 @@ export interface RenderNotice {
   failedDate: string;
 }
 
+/** The most recent earlier snapshot with a playable demo video (#41): its date and Demo.recordedAt. */
+export interface LatestVideo {
+  date: string;
+  recordedAt: string;
+}
+
 export interface RenderOptions {
   /** The current time. Without it the page is never marked stale. */
   now?: Date;
   /** True when the request named an older day than the newest (?date=): viewing history on purpose is never stale. */
   requestedDate?: boolean;
+  /** Shown in the demo card only when the rendered snapshot has no playable video of its own (#41, D-6). */
+  latestVideo?: LatestVideo;
 }
 
 /** Strictly more than 26 hours: two missed runs of the twice-daily Snapshot Action (#3). */
@@ -341,7 +358,7 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
     </div>
   </section>
   <div class="container">
-    ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest)}${s.appEvents === undefined ? "" : `
+    ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest, opts.latestVideo)}${s.appEvents === undefined ? "" : `
     ${appEvents(s, num())}`}
     ${work(s, num())}
     ${progress(s, num())}
