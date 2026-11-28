@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "date": "2026-11-28",
+  "generatedAt": "2026-11-28T23:59:00.000Z",
+  "events": [
+    { "at": "2026-11-28T03:10:00.000Z", "demo": false, "code": "tutor.reply", "latencyMs": 900 },
+    { "at": "2026-11-28T14:02:11.000Z", "demo": false, "code": "deploy.live", "commit": "b4284ad0c2f1e3a4b5c6d7e8f90123456789abcd" },
+    { "at": "2026-11-28T15:30:00.000Z", "demo": false, "code": "tutor.reply", "latencyMs": 2140 },
+    { "at": "2026-11-28T16:05:00.000Z", "demo": true, "code": "tutor.reply", "latencyMs": 1800 },
+    { "at": "2026-11-28T18:45:00.000Z", "demo": false, "code": "tutor.failed", "category": "timeout" },
+    { "at": "2026-11-28T21:20:00.000Z", "demo": false, "code": "explorer.unreachable" }
+  ]
+}

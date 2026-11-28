@@ -1,4 +1,4 @@
-import type { BoardItem, Demo, RequirementProgress, ShippedPr, Snapshot } from "./types.ts";
+import type { AppEvent, BoardItem, Demo, RequirementProgress, ShippedPr, Snapshot } from "./types.ts";
 
 const esc = (s: string | number | null | undefined) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -147,14 +147,50 @@ function shipped(s: Snapshot, isToday: boolean): string {
   return `<section class="block">${sectionHead("01", "Shipped", "What went <em>live</em>")}${today}${week}${s.demo === undefined ? "" : demoCard(s, isToday)}</section>`;
 }
 
-function work(s: Snapshot): string {
+/** Only https addresses become an event's commit link (P-4); anything else prints as plain text. */
+const httpsUrl = (url: string | null | undefined) => (url && /^https:\/\//i.test(url) ? url : null);
+
+/** How many events show before the earlier ones fold away. */
+const EVENTS_SHOWN = 12;
+
+// Approved wording (#20), word for word. The event code is never printed (D-8).
+function eventRow(e: AppEvent, tz: string): string {
+  const latency = typeof e.latencyMs === "number" && Number.isFinite(e.latencyMs) ? ` · ${esc(`${(e.latencyMs / 1000).toFixed(1)} s`)}` : "";
+  const commit = typeof e.commit === "string" && e.commit ? ` · ${a(httpsUrl(e.commitUrl), e.commit.slice(0, 7))}` : "";
+  return `<li class="event">${esc(time(e.at, tz))} · ${esc(e.label)}${latency}${commit}</li>`;
+}
+
+/** What the app did (#20, D-8). Only rendered when the snapshot carries appEvents (O-4). */
+function appEvents(s: Snapshot, n: string): string {
+  const ae = s.appEvents!;
+  const tz = s.timezone;
+  const list = (es: AppEvent[]) => `<ul class="events">${es.map((e) => eventRow(e, tz)).join("")}</ul>`;
+  let body: string;
+  if (Array.isArray(ae.events)) {
+    const events = ae.events;
+    const earlier = events.slice(0, Math.max(0, events.length - EVENTS_SHOWN));
+    const shown = events.slice(earlier.length);
+    // With unworded events the record isn't empty, so the no-events line would be untrue (P-7).
+    body = events.length
+      ? `${earlier.length ? `<details class="fold"><summary><span class="mono-label">${esc(`${earlier.length} earlier ${earlier.length === 1 ? "event" : "events"}`)}</span></summary>${list(earlier)}</details>` : ""}${list(shown)}`
+      : ae.unworded > 0 ? "" : `<p class="quiet">${esc(`No events recorded up to ${time(ae.checkedAt, tz)}.`)}</p>`;
+  } else {
+    body = `<p class="quiet">${esc(`The app's event record isn't available: ${ae.unavailable ?? "unknown"}`)}</p>`;
+  }
+  const unworded = typeof ae.unworded === "number" && ae.unworded > 0
+    ? `<p class="quiet">${esc(`${ae.unworded} ${ae.unworded === 1 ? "event" : "events"} couldn't be shown: their client wording hasn't been written yet.`)}</p>`
+    : "";
+  return `<section class="block app-events">${sectionHead(n, "In the app", "What the app <em>did</em>")}${body}${unworded}<p class="fine">${esc(`Recorded by the app · checked ${time(ae.checkedAt, tz)}`)}</p></section>`;
+}
+
+function work(s: Snapshot, n: string): string {
   const d = s.digest;
   const needs = d.needsYou.length
     ? `<ul class="items">${d.needsYou.map(itemRow).join("")}</ul>`
     : `<p class="quiet">Nothing needs a decision from you today.</p>`;
   const handling = [...d.inProgress, ...d.upNext];
   return `<section class="block">
-    ${sectionHead("02", "The work", "Who's <em>holding</em> what")}
+    ${sectionHead(n, "The work", "Who's <em>holding</em> what")}
     <div class="split">
       <div class="card pane ${d.needsYou.length ? "pane-needs" : ""}">
         <span class="card-index">For you</span>
@@ -173,7 +209,7 @@ function work(s: Snapshot): string {
   </section>`;
 }
 
-function progress(s: Snapshot): string {
+function progress(s: Snapshot, n: string): string {
   const p = s.progress;
   const pct = (n: number) => (p.total ? (100 * n) / p.total : 0);
   const groups = [...new Set(p.requirements.map((r) => r.group))];
@@ -201,7 +237,7 @@ function progress(s: Snapshot): string {
     return `<details class="fold group"><summary><span class="group-name">${esc(g)}</span><span class="count">${done}/${rs.length}</span></summary><ul class="reqs">${rs.map(row).join("")}</ul></details>`;
   };
   return `<section class="block">
-    ${sectionHead("03", "Progress", "Against the <em>plan</em>")}
+    ${sectionHead(n, "Progress", "Against the <em>plan</em>")}
     <div class="progress-head">
       <div><span class="metric-value big">${p.shipped}<span class="of">/${p.total}</span></span><span class="mono-label">Planned features with shipped work</span></div>
       <div class="progress-side">
@@ -218,12 +254,12 @@ function progress(s: Snapshot): string {
   </section>`;
 }
 
-function comingNext(s: Snapshot): string {
+function comingNext(s: Snapshot, n: string): string {
   const issue = (n: number) => a(`https://github.com/${s.repo}/issues/${n}`, `#${n}`);
   // Once the snapshot carries the demo field, the demo card lives in Shipped (#6).
   const demoShipped = s.demo !== undefined;
   return `<section class="block">
-    ${sectionHead("04", "Coming next", demoShipped ? "One more <em>window</em> in" : "Two more <em>windows</em> in")}
+    ${sectionHead(n, "Coming next", demoShipped ? "One more <em>window</em> in" : "Two more <em>windows</em> in")}
     <div class="split">
 ${demoShipped ? "" : `      <div class="card pane soon"><span class="card-index">Daily</span><h3>Today's demo video</h3><p class="quiet">A short video of the live app each day, with the tutor catching a planned mistake. Being built in ${issue(59)}.</p></div>
 `}      <div class="card pane soon"><span class="card-index">Daily</span><h3>Usage and health</h3><p class="quiet">Games played, tutor replies, response times, errors and AI cost for the day. Being built in ${issue(60)}.</p></div>
@@ -267,6 +303,9 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
     .map((d) => (d === s.date ? `<span class="hist-current">${esc(d)}</span>` : `<a href="/?date=${esc(d)}">${esc(d)}</a>`))
     .join("");
   const dashRepo = process.env.DASHBOARD_REPO ?? "daveharmswebdev/chess-tutor-dashboard";
+  // Shipped is 01; the sections after it are numbered in render order, so an optional one shifts the rest.
+  let section = 1;
+  const num = () => String(++section).padStart(2, "0");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -302,10 +341,11 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
     </div>
   </section>
   <div class="container">
-    ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest)}
-    ${work(s)}
-    ${progress(s)}
-    ${comingNext(s)}
+    ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest)}${s.appEvents === undefined ? "" : `
+    ${appEvents(s, num())}`}
+    ${work(s, num())}
+    ${progress(s, num())}
+    ${comingNext(s, num())}
   </div>
 </main>
 <footer class="footer">
