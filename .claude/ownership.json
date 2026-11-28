@@ -10,9 +10,31 @@
   ],
   "edit_scope_mode": "block",
   "agents": {
-    "data-agent": { "kind": "implementation", "owns": ["src/fetch/**", "scripts/**", "test/data/**"] },
-    "page-agent": { "kind": "implementation", "owns": ["src/page.ts", "src/server.ts", "public/**", "test/page/**"] },
-    "reviewer":   { "kind": "read-only", "owns": [] },
-    "researcher": { "kind": "read-only", "owns": [] }
+    "data-agent": {
+      "kind": "implementation",
+      "owns": [
+        "src/fetch/**",
+        "scripts/**",
+        "test/data/**"
+      ]
+    },
+    "page-agent": {
+      "kind": "implementation",
+      "owns": [
+        "src/page.ts",
+        "src/server.ts",
+        "src/dispatch.ts",
+        "public/**",
+        "test/page/**"
+      ]
+    },
+    "reviewer": {
+      "kind": "read-only",
+      "owns": []
+    },
+    "researcher": {
+      "kind": "read-only",
+      "owns": []
+    }
   }
 }
