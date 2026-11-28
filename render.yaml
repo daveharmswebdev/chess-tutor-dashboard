@@ -13,3 +13,5 @@ services:
         value: "22"
       - key: DASHBOARD_PASSWORD
         sync: false # set in the Render dashboard
+      - key: GH_DISPATCH_TOKEN
+        sync: false # set in the Render dashboard: fine-grained, this repo only, Actions read/write (#33)

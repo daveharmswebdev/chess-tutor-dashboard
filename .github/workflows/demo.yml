@@ -6,6 +6,8 @@
 #
 # When it records (#22): at a planned local time, set by the repo variables DEMO_TIME (HH:MM,
 # default 16:00) and DEMO_TZ (default America/Chicago), so changing the time is a settings change.
+# The dashboard server starts the on-time run (#33) at the times in its Render env DISPATCH_TIMES
+# (default "07:00 16:00 17:00"): change that too, or the demo falls back to GitHub's late schedule.
 # GitHub's schedule can start runs hours late or drop them, so the schedule ticks every 20 minutes
 # and the `plan` job decides: a scheduled tick records only once the planned local time has passed
 # and only if today's snapshot has no scheduled video yet (demo.planned). The date is the planned
@@ -22,6 +24,11 @@ on:
   schedule:
     - cron: "4,24,44 * * * *" # every 20 min; the plan job records once per day after DEMO_TIME
   workflow_dispatch:
+    inputs:
+      slot:
+        description: "Started by the dashboard server at a planned slot (#33): decide like a scheduled tick"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # commit the snapshot, upload the release asset
@@ -53,7 +60,8 @@ jobs:
       - name: Decide whether to record now
         id: plan
         env:
-          EVENT: ${{ github.event_name }}
+          # A slot run from the dashboard server (#33) decides exactly like a scheduled tick.
+          EVENT: ${{ inputs.slot && 'schedule' || github.event_name }}
           DEMO_TIME: ${{ vars.DEMO_TIME || '16:00' }}
           DEMO_TZ: ${{ vars.DEMO_TZ || 'America/Chicago' }}
           GH_TOKEN: ${{ github.token }}
