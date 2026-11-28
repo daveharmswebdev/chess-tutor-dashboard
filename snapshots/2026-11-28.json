@@ -1,40 +1,53 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-28",
-  "generatedAt": "2026-11-28T17:39:14.478Z",
+  "generatedAt": "2026-11-28T19:16:25.564Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46171592781",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46171592781"
+    "label": "Run 46180269173",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46180269173"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-28T17:39:14.926Z",
+      "checkedAt": "2026-11-28T19:16:25.927Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 159,
+      "ms": 131,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "2c12f21223ed6a6c1b26e8afac1a020450e6e3a8",
-      "commitMessage": "See every bot move and the numbers behind each key moment in the logs (#107)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/2c12f21223ed6a6c1b26e8afac1a020450e6e3a8",
-      "finishedAt": "2026-11-28T17:08:31.114115Z"
+      "commit": "0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d",
+      "commitMessage": "Engine and opening-database timing in the logs (#104) (#109)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d",
+      "finishedAt": "2026-11-28T17:41:55.246632Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46168592550",
-      "finishedAt": "2026-11-28T17:07:10Z",
-      "commit": "2c12f21223ed6a6c1b26e8afac1a020450e6e3a8"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46171584935",
+      "finishedAt": "2026-11-28T17:40:20Z",
+      "commit": "0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d"
     }
   },
   "digest": {
-    "windowStart": "2026-11-27T17:39:14.478Z",
+    "windowStart": "2026-11-27T19:16:25.564Z",
     "shippedToday": [
+      {
+        "number": 108,
+        "title": "Key-moment logs show near misses: how much a quiet move lost (#106)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/108",
+        "mergedAt": "2026-11-28T19:15:53Z",
+        "clientNote": "The activity log now shows how close an ordinary move came to being a key moment, so you can tell whether the coaching thresholds feel right.",
+        "requirements": [
+          "FR-6",
+          "FR-7",
+          "FR-10",
+          "NFR-17"
+        ]
+      },
       {
         "number": 109,
         "title": "Engine and opening-database timing in the logs (#104)",
@@ -172,15 +185,6 @@
         "priority": null,
         "kind": "Epic",
         "fromClient": false
-      },
-      {
-        "number": 106,
-        "title": "Key-moment logs show near misses: how much a quiet move lost",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/106",
-        "status": "In Review",
-        "priority": "P3",
-        "kind": "Engineering",
-        "fromClient": true
       }
     ],
     "upNext": [
@@ -360,20 +364,20 @@
         "id": "FR-6",
         "group": "Coaching during the game",
         "label": "The app spots the moments that matter",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
+          108,
           107,
           98,
           15
         ],
-        "openIssues": [
-          106
-        ],
+        "openIssues": [],
         "doneIssues": [
           3,
           13,
           16,
-          102
+          102,
+          106
         ],
         "closedIssues": []
       },
@@ -383,6 +387,7 @@
         "label": "The tutor stays quiet the rest of the time",
         "state": "in-progress",
         "prs": [
+          108,
           107,
           98,
           95,
@@ -391,15 +396,15 @@
           15
         ],
         "openIssues": [
-          45,
-          106
+          45
         ],
         "doneIssues": [
           3,
           7,
           16,
           75,
-          102
+          102,
+          106
         ],
         "closedIssues": []
       },
@@ -457,6 +462,7 @@
         "label": "Every move or score the tutor quotes comes from the chess engine",
         "state": "in-progress",
         "prs": [
+          108,
           107,
           88,
           79,
@@ -478,8 +484,7 @@
           46,
           80,
           84,
-          103,
-          106
+          103
         ],
         "doneIssues": [
           7,
@@ -489,7 +494,8 @@
           42,
           52,
           53,
-          59
+          59,
+          106
         ],
         "closedIssues": []
       },
@@ -1025,8 +1031,8 @@
         "closedIssues": []
       }
     ],
-    "shipped": 10,
-    "inProgress": 20,
+    "shipped": 11,
+    "inProgress": 19,
     "total": 41,
     "rule": "every-issue-done"
   },
@@ -1039,7 +1045,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-28T17:39:15.460Z",
+    "checkedAt": "2026-11-28T19:16:26.363Z",
     "events": [
       {
         "at": "2026-11-28T12:54:43.914Z",
@@ -1100,6 +1106,13 @@
         "code": "tutor.reply",
         "label": "The tutor answered a question",
         "latencyMs": 7726
+      },
+      {
+        "at": "2026-11-28T17:41:50.854Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d"
       }
     ],
     "unavailable": null,
