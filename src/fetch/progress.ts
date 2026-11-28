@@ -19,7 +19,7 @@ export interface ExcludedEntry {
  */
 export interface Glossary {
   requirements: Array<LabelledEntry | ExcludedEntry>;
-  events?: Array<{ code: string; label: string }>; // not read yet (#20)
+  events?: Array<{ code: string; label: string }>; // app event wording, read by events.ts (#20)
 }
 
 const isText = (v: unknown): v is string => typeof v === "string" && v.length > 0;

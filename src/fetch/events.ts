@@ -21,6 +21,8 @@ export interface AppEventsInput {
 
 const TIMEOUT_MS = 30_000;
 const DAY_MS = 86_400_000;
+// The app judges "future" by its own clock: just after 00:00Z it can still call the runner's today future.
+const SKEW_MS = 10 * 60_000;
 const SHA = /^[0-9a-f]{40}$/;
 const UNREADABLE = "The app's event feed sent something the dashboard could not read.";
 
@@ -45,12 +47,12 @@ function daysToRead(localDate: (ms: number) => string, date: string, now: Date):
 interface RawEvent {
   at: string;
   code: string;
-  demo?: unknown;
+  demo: boolean;
   latencyMs?: unknown;
   commit?: unknown;
 }
 
-async function readDay(appUrl: string, token: string, day: string): Promise<RawEvent[]> {
+async function readDay(appUrl: string, token: string, day: string, now: Date): Promise<RawEvent[]> {
   const url = new URL("/ops/events", appUrl);
   url.searchParams.set("date", day);
   let res: Response;
@@ -62,6 +64,12 @@ async function readDay(appUrl: string, token: string, day: string): Promise<RawE
   }
   if (res.status === 404) throw new FeedError("The app's event feed is switched off.");
   if (res.status === 401) throw new FeedError("The app did not accept the dashboard's access to its event feed.");
+  // 400 for the runner's today within 10 minutes of its 00:00Z: the app's clock is behind and still
+  // calls the day future, so it can hold no events yet. Read as empty. Any other 400 is an error.
+  if (res.status === 400 && day === utcDay(now.getTime())) {
+    const sinceMidnight = now.getTime() - Date.parse(`${day}T00:00:00Z`);
+    if (sinceMidnight >= 0 && sinceMidnight < SKEW_MS) return [];
+  }
   if (!res.ok) throw new FeedError(`The app's event feed answered with an error (HTTP ${res.status}).`);
   let parsed: unknown;
   try {
@@ -73,7 +81,7 @@ async function readDay(appUrl: string, token: string, day: string): Promise<RawE
   if (doc.version !== 1 || !Array.isArray(doc.events)) throw new FeedError(UNREADABLE);
   for (const e of doc.events as unknown[]) {
     const ev = (e ?? {}) as Record<string, unknown>;
-    if (typeof ev.at !== "string" || Number.isNaN(Date.parse(ev.at)) || typeof ev.code !== "string") throw new FeedError(UNREADABLE);
+    if (typeof ev.at !== "string" || Number.isNaN(Date.parse(ev.at)) || typeof ev.code !== "string" || typeof ev.demo !== "boolean") throw new FeedError(UNREADABLE);
   }
   return doc.events as RawEvent[];
 }
@@ -97,8 +105,9 @@ export async function fetchAppEvents(input: AppEventsInput): Promise<AppEvents> 
       return unavailable("The snapshot's date is not a real date, so the app's events could not be matched to it.");
     }
 
-    const days = daysToRead(localDate, date, input.now ?? new Date());
-    const results = await Promise.allSettled(days.map((d) => readDay(appUrl, token, d)));
+    const now = input.now ?? new Date();
+    const days = daysToRead(localDate, date, now);
+    const results = await Promise.allSettled(days.map((d) => readDay(appUrl, token, d, now)));
     // Any day that failed makes the whole feed unavailable: a partial day is never shown as complete.
     // The first requested day's reason wins, so the message doesn't depend on which answered first.
     for (const r of results) {
@@ -112,7 +121,7 @@ export async function fetchAppEvents(input: AppEventsInput): Promise<AppEvents> 
 
     const raw = results
       .flatMap((r) => (r.status === "fulfilled" ? r.value : []))
-      .filter((e) => e.demo !== true && localDate(Date.parse(e.at)) === date)
+      .filter((e) => !e.demo && localDate(Date.parse(e.at)) === date)
       .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 
     const events: AppEvent[] = [];

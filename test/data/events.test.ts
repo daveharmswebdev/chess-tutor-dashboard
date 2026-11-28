@@ -255,6 +255,64 @@ describe("fetchAppEvents degrades honestly (P-2)", () => {
   });
 });
 
+describe("fetchAppEvents fails closed on the demo flag (FR-28, P-2)", () => {
+  const unreadable = "The app's event feed sent something the dashboard could not read.";
+  const withDemo = (demo: unknown) => {
+    const e: Record<string, unknown> = { at: "2026-11-28T15:00:00.000Z", code: "tutor.reply", latencyMs: 5 };
+    if (demo !== undefined) e.demo = demo;
+    return e;
+  };
+
+  it.each([
+    ["missing", undefined],
+    ['the string "true"', "true"],
+    ["the number 1", 1],
+    ["null", null],
+  ])("demo %s -> events null, unreadable", async (_name, demo) => {
+    stubDays({ "2026-11-28": () => feed("2026-11-28", [withDemo(demo)]), "2026-11-29": () => feed("2026-11-29", []) });
+    const r = await fetchAppEvents(input());
+    expect(r.events).toBeNull();
+    expect(r.unavailable).toBe(unreadable);
+  });
+
+  it("demo false is listed and demo true is dropped", async () => {
+    stubDays({
+      "2026-11-28": () => feed("2026-11-28", [withDemo(false), { ...withDemo(true), at: "2026-11-28T16:00:00.000Z" }]),
+      "2026-11-29": () => feed("2026-11-29", []),
+    });
+    const r = await fetchAppEvents(input());
+    expect(r.unavailable).toBeNull();
+    expect(r.events!.map((e) => e.at)).toEqual(["2026-11-28T15:00:00.000Z"]);
+  });
+});
+
+describe("fetchAppEvents tolerates clock skew at the UTC day boundary (P-2)", () => {
+  const day28 = () => body(fixture("ops-events-2026-11-28.json"));
+  const bad = () => body(JSON.stringify({ error: "date is in the future" }), 400);
+
+  it("reads the runner's today as empty when it answers 400 within 10 minutes of 00:00Z", async () => {
+    const calls = stubDays({ "2026-11-28": day28, "2026-11-29": bad });
+    const r = await fetchAppEvents(input({ now: new Date("2026-11-29T00:09:59Z") }));
+    expect(calls).toHaveLength(2);
+    expect(r.unavailable).toBeNull();
+    expect(r.events!.map((e) => e.at)).toEqual(["2026-11-28T14:02:11.000Z", "2026-11-28T15:30:00.000Z", "2026-11-28T18:45:00.000Z", "2026-11-28T21:20:00.000Z"]);
+  });
+
+  it("keeps a 400 for the runner's today as an error once 10 minutes have passed", async () => {
+    stubDays({ "2026-11-28": day28, "2026-11-29": bad });
+    const r = await fetchAppEvents(input({ now: new Date("2026-11-29T00:10:00Z") }));
+    expect(r.events).toBeNull();
+    expect(r.unavailable).toBe("The app's event feed answered with an error (HTTP 400).");
+  });
+
+  it("keeps a 400 for an earlier day as an error, even just after 00:00Z", async () => {
+    stubDays({ "2026-11-28": bad, "2026-11-29": () => feed("2026-11-29", []) });
+    const r = await fetchAppEvents(input({ now: new Date("2026-11-29T00:05:00Z") }));
+    expect(r.events).toBeNull();
+    expect(r.unavailable).toBe("The app's event feed answered with an error (HTTP 400).");
+  });
+});
+
 describe("fetchAppEvents never reveals the token (P-6)", () => {
   it("keeps the token out of every result and every log line, in success and in failure", async () => {
     const logged: string[] = [];
