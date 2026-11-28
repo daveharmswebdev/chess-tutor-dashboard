@@ -28,7 +28,8 @@ permissions:
   contents: write
 
 env:
-  SLOT_TIMES: "07:00 17:00" # local times of the morning and evening refresh
+  SLOT_TIMES: "07:00 17:00" # local times of the morning and evening refresh; keep in step with the
+  # dashboard server's DISPATCH_TIMES (Render env, default "07:00 16:00 17:00"), which starts them on time (#33)
   # One zone for both "today"s: the plan's slot day and the snapshot's file name (scripts/snapshot.ts).
   DASHBOARD_TZ: America/Chicago
 
