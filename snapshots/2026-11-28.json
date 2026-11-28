@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-28",
-  "generatedAt": "2026-11-28T14:58:22.931Z",
+  "generatedAt": "2026-11-28T15:03:05.104Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46157331137",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46157331137"
+    "label": "Run 46157758569",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46157758569"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-28T14:58:23.261Z",
+      "checkedAt": "2026-11-28T15:03:05.626Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 169,
+      "ms": 256,
       "error": null
     },
     "deploy": {
@@ -33,7 +33,7 @@
     }
   },
   "digest": {
-    "windowStart": "2026-11-27T14:58:22.931Z",
+    "windowStart": "2026-11-27T15:03:05.104Z",
     "shippedToday": [
       {
         "number": 97,
@@ -936,11 +936,11 @@
   "glossarySource": {
     "repo": "daveharmswebdev/chess-tutor",
     "path": "docs/glossary.json",
-    "commit": "b4284ad15f77b907334f42d6ea57c0c12a30f636",
-    "url": "https://github.com/daveharmswebdev/chess-tutor/blob/b4284ad15f77b907334f42d6ea57c0c12a30f636/docs/glossary.json"
+    "commit": "7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0",
+    "url": "https://github.com/daveharmswebdev/chess-tutor/blob/7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-28T14:58:24.069Z",
+    "checkedAt": "2026-11-28T15:03:06.234Z",
     "events": [
       {
         "at": "2026-11-28T12:54:43.914Z",
