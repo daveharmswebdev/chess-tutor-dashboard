@@ -1,40 +1,51 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-28",
-  "generatedAt": "2026-11-28T19:16:25.564Z",
+  "generatedAt": "2026-11-28T19:43:47.078Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46180269173",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46180269173"
+    "label": "Run 46182630758",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46182630758"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-28T19:16:25.927Z",
+      "checkedAt": "2026-11-28T19:43:47.689Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 131,
+      "ms": 71,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d",
-      "commitMessage": "Engine and opening-database timing in the logs (#104) (#109)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d",
-      "finishedAt": "2026-11-28T17:41:55.246632Z"
+      "commit": "2b1241cb2e7a0516e418d76d68b73282fa5b69a8",
+      "commitMessage": "Key-moment logs show near misses: how much a quiet move lost (#106) (#108)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/2b1241cb2e7a0516e418d76d68b73282fa5b69a8",
+      "finishedAt": "2026-11-28T19:18:52.6136Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46171584935",
-      "finishedAt": "2026-11-28T17:40:20Z",
-      "commit": "0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46180253976",
+      "finishedAt": "2026-11-28T19:17:36Z",
+      "commit": "2b1241cb2e7a0516e418d76d68b73282fa5b69a8"
     }
   },
   "digest": {
-    "windowStart": "2026-11-27T19:16:25.564Z",
+    "windowStart": "2026-11-27T19:43:47.078Z",
     "shippedToday": [
+      {
+        "number": 111,
+        "title": "Glossary wording is re-checked whenever a requirement is reworded (#110)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/111",
+        "mergedAt": "2026-11-28T19:43:03Z",
+        "clientNote": "The feature descriptions on the dashboard are now automatically re-checked whenever a requirement changes, so they can't quietly go out of date.",
+        "requirements": [
+          "NFR-18",
+          "FR-7"
+        ]
+      },
       {
         "number": 108,
         "title": "Key-moment logs show near misses: how much a quiet move lost (#106)",
@@ -377,7 +388,8 @@
           13,
           16,
           102,
-          106
+          106,
+          110
         ],
         "closedIssues": []
       },
@@ -387,6 +399,7 @@
         "label": "The tutor stays quiet the rest of the time",
         "state": "in-progress",
         "prs": [
+          111,
           108,
           107,
           98,
@@ -1041,11 +1054,11 @@
   "glossarySource": {
     "repo": "daveharmswebdev/chess-tutor",
     "path": "docs/glossary.json",
-    "commit": "7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0",
-    "url": "https://github.com/daveharmswebdev/chess-tutor/blob/7d92e5f380d15e6d3a5c2295a43aff3c1b076dd0/docs/glossary.json"
+    "commit": "5cfa188d13913a1b077f451d701011f89e4feb5b",
+    "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-28T19:16:26.363Z",
+    "checkedAt": "2026-11-28T19:43:48.374Z",
     "events": [
       {
         "at": "2026-11-28T12:54:43.914Z",
@@ -1113,6 +1126,13 @@
         "label": "A new version of the app went live",
         "commit": "0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d",
         "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/0b23ecefc2462be9c2f2a1e7c71aadcbb437e98d"
+      },
+      {
+        "at": "2026-11-28T19:18:47.258Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "2b1241cb2e7a0516e418d76d68b73282fa5b69a8",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/2b1241cb2e7a0516e418d76d68b73282fa5b69a8"
       }
     ],
     "unavailable": null,
