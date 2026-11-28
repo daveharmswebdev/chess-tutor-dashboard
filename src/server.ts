@@ -14,7 +14,7 @@ import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import basicAuth from "@fastify/basic-auth";
-import { demoVideoSource, renderPage } from "./page.ts";
+import { demoVideoSource, renderPage, type LatestVideo } from "./page.ts";
 import { startSlotClock } from "./dispatch.ts";
 import type { Snapshot } from "./types.ts";
 
@@ -107,11 +107,29 @@ export async function buildApp({ password, snapshotsDir, root = repoRoot, logger
     const requestedDate = date !== dates[0];
     const renderOpts = { now: now(), requestedDate };
 
+    // The newest snapshot older than `d` (at most 14 back) with a playable demo video (#41, D-6).
+    // A file that cannot be read or parsed, or lacks a recordedAt, is skipped, never fatal.
+    const latestVideoBefore = async (d: string): Promise<LatestVideo | undefined> => {
+      for (const older of dates.slice(dates.indexOf(d) + 1, dates.indexOf(d) + 15)) {
+        try {
+          const demo = (JSON.parse(await readFile(join(snapshotsDir, `${older}.json`), "utf8")) as Snapshot | null)?.demo;
+          if (demo && demoVideoSource(demo.videoUrl) && typeof demo.recordedAt === "string" && !Number.isNaN(Date.parse(demo.recordedAt))) {
+            return { date: older, recordedAt: demo.recordedAt };
+          }
+        } catch {
+          // skipped: a damaged earlier day never stops the page
+        }
+      }
+      return undefined;
+    };
+
     // Read, parse and render one day; a file that cannot be read, parsed or rendered counts as damaged (#10).
     const tryRender = async (d: string, notice?: { failedDate: string }): Promise<string | null> => {
       try {
         const snap = JSON.parse(await readFile(join(snapshotsDir, `${d}.json`), "utf8")) as Snapshot;
-        return renderPage(snap, dates, d === dates[0], notice, renderOpts);
+        // Only a day that shows the demo card and has no playable video of its own needs the lookup.
+        const latestVideo = snap.demo !== undefined && !demoVideoSource(snap.demo?.videoUrl) ? await latestVideoBefore(d) : undefined;
+        return renderPage(snap, dates, d === dates[0], notice, latestVideo ? { ...renderOpts, latestVideo } : renderOpts);
       } catch (err) {
         app.log.error({ err, date: d }, "snapshot could not be opened");
         return null;
