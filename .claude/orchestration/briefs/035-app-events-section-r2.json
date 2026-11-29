@@ -1,0 +1,32 @@
+{
+  "brief_id": "035-app-events-section-r2",
+  "agent": "page-agent",
+  "issue": 20,
+  "base_sha": "36a5ff1",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/035-app-events-section-r2",
+  "objective": "Issue #20 round 2 (reviewer 034 findings) on your branch at 36a5ff1. In src/page.ts appEvents(): (1) MAJOR, P-7: when events is [] and unworded > 0, do not print the no-events line; print only the unworded line. (2) The no-events line becomes `No events recorded up to <time(checkedAt, tz)>.` (a snapshot can be built partway through a day, so it must not read as the whole day). (3) Fold summary singular: `1 earlier event`, else `<n> earlier events`. (4) Replace the whole-page golden test (test/page/golden/fixture-8f94647.html and its test) with targeted checks that survive later page changes: without appEvents there is no app-events section and the four section numbers are 01 Shipped, 02 The work, 03 Progress, 04 Coming next; with appEvents 01-05 in the agreed order. Delete the golden file. Everything else unchanged.",
+  "requirements": [
+    "D-8",
+    "P-2",
+    "P-7",
+    "O-4"
+  ],
+  "contract": "Reviewer 034 on 584314f (your 36a5ff1 + data-agent 89b6a3a): major: `renderPage with appEvents {events: [], unavailable: null, unworded: 2} gives: <p class=\"quiet\">No events recorded for this day.</p><p class=\"quiet\">2 events couldn&#39;t be shown...` (src/page.ts:175); test (d) at test/page/app-events.test.ts:108 asserts only the second line. Minor: a snapshot built at 00:07 local shows `No events recorded for this day.`, which reads as the whole day. Minor: fold summary `1 earlier events` (src/page.ts:174, test :84). Minor: the golden pins the whole page (`expect(html).toBe(golden)` at test :136), so any later legitimate change breaks it. Gate at 584314f: 444 passed. Wording for (2) and (3) is the coordinator`s, for owner approval; use it verbatim.",
+  "scope": [
+    "src/page.ts",
+    "src/server.ts",
+    "public/**",
+    "test/page/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "No new dependencies. No live network calls in tests. Never read, print or commit a token or key (P-6)."
+  ],
+  "rubric": [
+    "Tests first (red then green): events [] + unworded 2 -> only the unworded line, no no-events line; events [] + unworded 0 -> `No events recorded up to <time>.`; 13 events -> `1 earlier event`; 14 -> `2 earlier events`; numbering checks with and without appEvents; golden file and its test removed; every committed snapshot still renders.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in 36a5ff1..your head. Commit message references the requirement IDs and #20."
+  ],
+  "concurrency": "data-agent runs round 2 in parallel (src/fetch/events.ts, src/fetch/progress.ts comment, test/data/**). No overlap.",
+  "round": 2
+}

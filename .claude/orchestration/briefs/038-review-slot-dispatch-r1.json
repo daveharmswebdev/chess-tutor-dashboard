@@ -1,0 +1,27 @@
+{
+  "brief_id": "038-review-slot-dispatch-r1",
+  "agent": "reviewer",
+  "issue": 33,
+  "base_sha": "42c90b2",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/038-review-slot-dispatch-r1",
+  "objective": "Review issue #33: git diff origin/main...42c90b2 (this worktree HEAD, branch issue-33-slot-dispatch). cfd00cd (coordinator): snapshot.yml and demo.yml gain workflow_dispatch input `slot` (boolean); the plan jobs use EVENT = inputs.slot && schedule || github.event_name; the glossary mirror job skips slot runs; .claude/ownership.json gives page-agent src/dispatch.ts; render.yaml lists GH_DISPATCH_TOKEN (sync: false). 42c90b2 (page-agent): src/dispatch.ts (nextFireAt, dispatchSlot, startSlotClock) and src/server.ts starting the clock after listen. Done when (from #33): a morning update lands within an hour of the planned time (D-1, O-1); if dispatch fails the page still says how old it is (P-2, P-7). Specifically assess: (i) can the server cause duplicate builds or videos, or a build storm (every snapshot commit restarts the server, which dispatches both workflows 60 s later; does a dispatched build commit and restart again in a loop?); (ii) the `${{ inputs.slot && `schedule` || github.event_name }}` expression for schedule, repository_dispatch, workflow_dispatch with slot false/true; (iii) does a slot Demo run record planned/late exactly as a scheduled tick would, including after local midnight; (iv) nextFireAt DST handling and the timer rescheduling (drift, early fire, a dispatch that takes 30 s); (v) any path where the token reaches a log line, an error or the page (P-6); (vi) what happens on Render with the token missing, wrong or expired. Give severities blocking / major / minor.",
+  "requirements": [
+    "O-1",
+    "D-1",
+    "P-2",
+    "P-6",
+    "P-7"
+  ],
+  "contract": "Coordinator verification: pnpm test 481 passed, typecheck clean on 42c90b2. Live from the branch at cfd00cd on 2026-11-28 15:22Z: gh workflow run snapshot.yml -f slot=true -> run 46159565141, plan: `Already fresh: built at 2026-11-28T15:22:19.660Z, after the slot that started at 2026-11-28T13:00:00Z.`, mirror skipped, snapshot skipped. gh workflow run demo.yml -f slot=true -> run 46159567455, plan: `Not yet: today`s recording is planned for 16:00 America/Chicago (2026-11-28T22:00:00Z).`, demo skipped. Background: GitHub ran only 2-4 of the 72 scheduled ticks a day from 20-27 Nov (evidence on #33). GH_DISPATCH_TOKEN (fine-grained, this repo only, Actions read/write) is set in the dashboard`s Render env. Render redeploys on every push to main (autoDeploy), including snapshot commits.",
+  "scope": [],
+  "negative": [
+    "Read-only: do not edit, commit, or run anything that writes to the repo."
+  ],
+  "rubric": [
+    "Every finding cites file:line and evidence (command output or code quote); no speculative findings without a concrete failure scenario.",
+    "Checks the Done-when items and the six specific questions.",
+    "Read-only: no file in the repo changes."
+  ],
+  "concurrency": "Nothing else is in flight.",
+  "round": 1
+}

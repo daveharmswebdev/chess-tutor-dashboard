@@ -1,0 +1,37 @@
+{
+  "brief_id": "032-app-events-r1",
+  "agent": "data-agent",
+  "issue": 20,
+  "base_sha": "8f94647",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/032-app-events-r1",
+  "objective": "Issue #20, data half (D-8). Add a fetcher (src/fetch/events.ts, your naming) that fills Snapshot.appEvents (contract below) and wire it into scripts/snapshot.ts. (1) Day: the snapshot's local date (Snapshot.date in Snapshot.timezone) spans parts of up to two UTC days. Request GET <appUrl>/ops/events?date=<UTC day> for each UTC day that overlaps the local day and is not after today's UTC date (a future day answers 400), with header Authorization: Bearer <OPS_STATS_TOKEN> and a 30 s timeout. Keep events whose `at` falls inside the local day, drop demo: true events (FR-28), sort by at. (2) Wording: label = glossary.json events[].label for the event's code, copied word for word (P-1). An event whose code has no entry with a non-empty label is left out and counted in `unworded` (P-7); never put a code in label. (3) Fields: tutor.reply -> latencyMs (number); deploy.live -> commit, and commitUrl https://github.com/<TARGET repo>/commit/<commit> only when commit is 40 lowercase hex; tutor.failed and explorer.unreachable carry no extra fields (category is not stored). (4) Degrade honestly (P-2): events null and unavailable set to one plain sentence for each case: no app URL; OPS_STATS_TOKEN unset or empty; HTTP 404 (feed switched off); HTTP 401; any other HTTP status (include the number); network error or timeout; a body that isn't JSON or has version !== 1 or no events array. If any requested day fails, the whole feed is unavailable: never show a partial day as complete. [] with unavailable null means read and nothing happened. (5) The token never appears in any output, error, warning or snapshot (P-6); test it. (6) In scripts/snapshot.ts pass status.appUrl (already resolved by fetchStatus), process.env.OPS_STATS_TOKEN, the repo, date, timezone and the parsed glossary; set snapshot.appEvents always (it is never absent on new snapshots, only null-with-reason). The fetcher never throws.",
+  "requirements": [
+    "D-8",
+    "P-1",
+    "P-2",
+    "P-4",
+    "P-6",
+    "P-7",
+    "O-4"
+  ],
+  "contract": "Contract on main at 8f94647 (src/types.ts, inlined): Snapshot.appEvents?: AppEvents { checkedAt, events: AppEvent[] | null, unavailable: string | null, unworded: number }; AppEvent { at, code, label, latencyMs?, commit?, commitUrl? }. Workflows already pass OPS_STATS_TOKEN (Actions secret, set 2026-11-28) and APP_URL to every pnpm snapshot.\n\nchess-tutor's endpoint contract (packages/chess-core/src/api.ts at chess-tutor main, verbatim excerpt):\nexport const OPS_EVENT_CODES = [\"deploy.live\", \"tutor.reply\", \"tutor.failed\", \"explorer.unreachable\"] as const;\nexport type OpsEvent = { at: string; demo: boolean } & (\n  | { code: \"deploy.live\"; commit: string }\n  | { code: \"tutor.reply\"; latencyMs: number }\n  | { code: \"tutor.failed\"; category: string }\n  | { code: \"explorer.unreachable\" } );\n/** GET /ops/events?date=YYYY-MM-DD ... Same auth and date rules as /ops/daily-stats: OPS_STATS_TOKEN unset or blank -> 404 (off); missing or wrong bearer -> 401; malformed or future date -> 400; omitted date -> yesterday (UTC). Events in time order. */\nexport interface OpsEvents { version: 1; date: string /* UTC day */; generatedAt: string; events: OpsEvent[]; }\nMeasured 2026-11-28: GET https://chess-tutor-hyb9.onrender.com/ops/events?date=2026-11-28 without a token -> 401 (endpoint live, token set on the app).\n\nglossary.json (mirrored from chess-tutor, read it in the repo) has \"events\": [ { \"code\": \"deploy.live\", \"label\": \"A new version of the app went live\" }, { \"code\": \"tutor.reply\", \"label\": \"The tutor answered a question\" }, { \"code\": \"tutor.failed\", \"label\": \"The tutor couldn't answer a question\" }, { \"code\": \"explorer.unreachable\", \"label\": \"The opening database couldn't be reached, so the bot used the engine\" } ]. src/fetch/progress.ts already types Glossary.events?: Array<{ code; label }>.\n\nExample: snapshot date 2026-11-28, timezone America/Chicago -> local day is 2026-11-28T06:00Z to 2026-11-29T06:00Z -> UTC days 2026-11-28 and 2026-11-29 (the second only once it is not in the future). Existing patterns to copy: src/fetch/status.ts checkHealth (fetch with AbortSignal.timeout, plain-words errors) and the demoPlannedAt / glossarySource conditional wiring in scripts/snapshot.ts. Tests stub global fetch; see test/data/status.test.ts. Recorded responses go under test/data/fixtures/ (write them from the contract above; no real data). Gate at 8f94647: pnpm test 391 passed, typecheck clean.",
+  "contract_files": [
+    "src/types.ts"
+  ],
+  "scope": [
+    "src/fetch/**",
+    "scripts/**",
+    "test/data/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "No new dependencies. No live network calls in tests. Never read, print or commit a token or key (P-6)."
+  ],
+  "rubric": [
+    "Tests first (red then green) in test/data/: two-UTC-day merge and local-day filtering across midnight (America/Chicago, and a DST date); future UTC day not requested; demo events dropped; label copied exactly; unknown code and empty label -> left out and counted in unworded; deploy.live commitUrl only for 40-hex; each failure case (no app URL, no token, 404, 401, 500, network error, timeout, bad JSON, version 2, no events array, second day fails) -> events null with its sentence; [] case; Authorization header sent; the token string appears in no returned value or log line.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in 8f94647..your head. Commit message references the requirement IDs and #20."
+  ],
+  "concurrency": "page-agent runs in parallel on brief 033 (src/page.ts, test/page/**: shows Snapshot.appEvents). No overlap.",
+  "round": 1
+}

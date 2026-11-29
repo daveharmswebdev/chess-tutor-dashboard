@@ -1,0 +1,37 @@
+{
+  "brief_id": "030-glossary-source-link-r1",
+  "agent": "page-agent",
+  "issue": 21,
+  "base_sha": "1395336",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/030-glossary-source-link-r1",
+  "objective": "Issue #21, page half (P-4: every claim links to its source). In src/page.ts footer, in the 'Source' block's link line (currently \"This day's raw data\" · run link), add one more link when snapshot.glossarySource is present: label exactly `Feature wording` (escaped like the other labels), href = glossarySource.url, joined with the same ' · ' separator after the existing links. When glossarySource is absent (every snapshot before #21, and the fixture), the footer output is byte-for-byte unchanged (O-4). Nothing else on the page changes.",
+  "requirements": [
+    "P-1",
+    "P-4",
+    "P-6",
+    "O-4",
+    "O-5"
+  ],
+  "contract": "New optional field at 1395336 (src/types.ts, inlined below): Snapshot.glossarySource?: GlossarySource { repo, path, commit, url }. Example value: { repo: \"daveharmswebdev/chess-tutor\", path: \"docs/glossary.json\", commit: \"142f51039e0e2995a889dfacd7190207e3207749\", url: \"https://github.com/daveharmswebdev/chess-tutor/blob/142f51039e0e2995a889dfacd7190207e3207749/docs/glossary.json\" }.\nCurrent footer code at 1395336 (src/page.ts ~318-320):\n      <p class=\"mono-label\">Source</p>\n      <p>${a(`https://github.com/${dashRepo}/blob/main/snapshots/${s.date}.json`, \"This day's raw data\")}${s.run ? ` · ${a(s.run.url, s.run.label)}` : \"\"}</p>\nUse the existing a() helper (src/page.ts:6; it HTML-escapes the url and text but does not check the scheme; the url comes from our own snapshot builder); don't build the href by hand from repo/commit. test/fixtures/snapshot.json has no glossarySource (coordinator-owned; don't edit it) so it is the 'older snapshot' case; build the new-field case in the test by spreading the fixture. Gate at 1395336: pnpm test 369 passed, typecheck clean. The label 'Feature wording' is chosen by the coordinator and will be shown to the user for approval; use it verbatim.",
+  "contract_files": [
+    "src/types.ts"
+  ],
+  "scope": [
+    "src/page.ts",
+    "src/server.ts",
+    "public/**",
+    "test/page/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "No new dependencies. No live network calls in tests. Never read, print or commit a token or key (P-6)."
+  ],
+  "rubric": [
+    "Tests first (red then green) in test/page/: with glossarySource -> the footer contains an <a> with href equal to the url and text 'Feature wording', after the run link; without run but with glossarySource -> raw data link · Feature wording; without glossarySource -> footer HTML identical to 1395336 (compare against the rendered fixture); a url containing a quote is escaped by a(); every committed snapshot under snapshots/ still renders.",
+    "Look at the page at 390 px width with a long run label: the footer line wraps without horizontal scroll (O-5). Say how you checked.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in 1395336..your head. Commit message references the requirement IDs and #21."
+  ],
+  "concurrency": "data-agent runs in parallel on brief 029 (src/fetch/**, scripts/**, test/data/**: fills snapshot.glossarySource). No overlap with your scope.",
+  "round": 1
+}

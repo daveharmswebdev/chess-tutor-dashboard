@@ -1,0 +1,31 @@
+{
+  "brief_id": "036-app-events-r2",
+  "agent": "data-agent",
+  "issue": 20,
+  "base_sha": "b8c0609",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/036-app-events-r2",
+  "objective": "Issue #20 round 2 (reviewer 034 findings) on your branch at b8c0609. In src/fetch/events.ts: (1) FR-28 fails closed: an event whose `demo` is not a boolean makes the day unreadable (UNREADABLE), like a bad `at` or `code`. (2) Clock skew at the UTC day boundary: when the request for a UTC day that equals the runner`s today answers HTTP 400 and now is less than 10 minutes after that day`s 00:00Z, treat that day as read with no events (the app still considers it future, so it holds no events yet). Any other 400 stays an error. (3) Update the stale comment on Glossary.events in src/fetch/progress.ts:22 (`not read yet (#20)`) to say events.ts reads it. Everything else unchanged.",
+  "requirements": [
+    "D-8",
+    "P-2",
+    "P-7",
+    "O-4"
+  ],
+  "contract": "Reviewer 034 on 584314f: minor (events.ts:76): validation checks only at and code; filter at :115 is `e.demo !== true`, so {code:\"tutor.reply\", demo:\"true\"} is listed. chess-tutor contract: OpsEvent = { at: string; demo: boolean } & (...), demo required. Minor (events.ts:42): `days.filter((d) => d <= today)` uses the runner clock; chess-tutor returns 400 for a future date by its own clock, so a build seconds after 00:00Z (about 18:00 CST) can get 400 for the new UTC day and the whole section shows HTTP 400 until the next build. Your own finding: progress.ts:22 comment stale. Gate at 584314f: 444 passed.",
+  "scope": [
+    "src/fetch/**",
+    "scripts/**",
+    "test/data/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "No new dependencies. No live network calls in tests. Never read, print or commit a token or key (P-6)."
+  ],
+  "rubric": [
+    "Tests first (red then green): demo missing, demo \"true\", demo 1 -> events null, UNREADABLE sentence; demo false/true unchanged; 400 for runner-today within 10 min of 00:00Z -> that day read as empty, other day kept; 400 for runner-today after 10 min -> error; 400 for an earlier day -> error.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in b8c0609..your head. Commit message references the requirement IDs and #20."
+  ],
+  "concurrency": "page-agent runs round 2 in parallel (src/page.ts, test/page/**). No overlap.",
+  "round": 2
+}

@@ -1,0 +1,34 @@
+{
+  "brief_id": "039-latest-video-r1",
+  "agent": "page-agent",
+  "issue": 41,
+  "base_sha": "d1b7f98",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/039-latest-video-r1/039-latest-video-r1",
+  "objective": "Issue #41 (D-6, from-you): the demo card always has a playable video. When the snapshot being rendered has no playable video of its own (demo null, or a demo whose videoUrl fails demoVideoSource), and an earlier committed snapshot has one, the card also shows that most recent earlier video. (1) src/server.ts: for the date being rendered, look through the older dates in the directory listing (newest first, at most 14) and find the first snapshot whose demo.videoUrl passes demoVideoSource; pass { date, recordedAt } of it to renderPage via a new optional RenderOptions field (e.g. latestVideo). A file that cannot be read or parsed is skipped, never fatal. Skip the lookup when the rendered snapshot already has a playable video. (2) src/page.ts demoCard: keep every existing sentence exactly as it is; when latestVideo is given and the snapshot has no playable video, after the existing text add the same <video class=\"demo-video\"> element as today but with src /demo/<latestVideo.date>.mp4 and aria-label \"The latest demo video\", followed by <p class=\"quiet\"> with the already approved sentence, word for word: `The video above is from ${day(recordedAt, tz)} at ${time(recordedAt, tz)}.` using the existing day/time helpers. Since that sentence says \"above\", the player must come directly before it. (3) Without latestVideo, or when no earlier video exists, output is byte-identical to today. The existing /demo/<date>.mp4 route already serves any listed date; do not change it.",
+  "requirements": [
+    "D-6",
+    "P-1",
+    "P-2",
+    "P-4",
+    "O-4"
+  ],
+  "contract": "No contract change: uses existing Snapshot.demo (Demo.videoUrl, Demo.recordedAt) from src/types.ts. Data at d1b7f98: snapshots/2026-11-28.json demo null (demoPlannedAt set); 2026-11-27.json demo success with videoUrl https://github.com/daveharmswebdev/chess-tutor-dashboard/releases/download/demos/demo-2026-11-27.mp4, recordedAt 2026-11-27T22:40:18.390Z. demoCard is src/page.ts:119, demoText :103, demoVideoSource :85, RenderOptions :275, renderPage :291; server render path src/server.ts:101-135 (snapshotDates(), tryRender). The only new client-facing text is the aria-label; the visible sentence is approved wording from #28. Gate at d1b7f98: pnpm test 481 passed, typecheck clean.",
+  "scope": [
+    "src/page.ts",
+    "src/server.ts",
+    "public/**",
+    "test/page/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "Do not reword, add or remove any visible sentence other than the one approved sentence named in the objective (P-1).",
+    "No new dependencies. No live network calls in tests."
+  ],
+  "rubric": [
+    "Tests first (red then green) in test/page/: renderPage with demo null and latestVideo shows the scheduled sentence, then the player with /demo/<earlier>.mp4, then the dated sentence; with a failed demo without video the same; with a playable demo of its own, latestVideo is ignored; without latestVideo output equals the current output; server test with temp snapshot files: newest earlier playable video is chosen, a non-playable or damaged earlier file is skipped, none found gives no player; an earlier day viewed by ?date= uses videos older than that day only.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in d1b7f98..your head. Commit message references D-6 and #41."
+  ],
+  "concurrency": "Nothing else is in flight.",
+  "round": 1
+}

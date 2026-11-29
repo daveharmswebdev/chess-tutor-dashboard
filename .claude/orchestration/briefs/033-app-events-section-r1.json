@@ -1,0 +1,40 @@
+{
+  "brief_id": "033-app-events-section-r1",
+  "agent": "page-agent",
+  "issue": 20,
+  "base_sha": "8f94647",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/033-app-events-section-r1",
+  "objective": "Issue #20, page half (D-8). In src/page.ts add a section that shows Snapshot.appEvents, placed directly after the Shipped section. Section numbers are assigned in render order, so a snapshot without appEvents renders exactly as at 8f94647 (01 Shipped, 02 The work, 03 Progress, 04 Coming next), and one with it shows 01 Shipped, 02 the new section, 03 The work, 04 Progress, 05 Coming next. Heading via sectionHead: kicker \"In the app\", title \"What the app <em>did</em>\". Content: (a) events non-empty: a list in time order, each row `<time in s.timezone using the existing time() helper> · <label escaped> ` then, for latencyMs, ` · <seconds with one decimal> s` (e.g. 4200 -> 4.2 s, 800 -> 0.8 s), and for deploy.live, ` · ` + a(commitUrl, commit.slice(0, 7)) (plain escaped short sha when commitUrl is absent). Never print `code`. With more than 12 events, show the last 12 and put the earlier ones in a closed <details class=\"fold\"> above them with summary `<n> earlier events`. (b) events []: one quiet line `No events recorded for this day.` (c) events null: one quiet line `The app's event record isn't available: ` + unavailable escaped (P-2, never an empty list). (d) unworded > 0 (with any of a-c): a line `<n> event(s) couldn't be shown: their client wording hasn't been written yet.` with `event` / `events` by count (P-7). (e) a fine line `Recorded by the app · checked <time(checkedAt)>`. When appEvents is absent the page is byte-for-byte unchanged (O-4).",
+  "requirements": [
+    "D-8",
+    "P-1",
+    "P-2",
+    "P-4",
+    "P-6",
+    "P-7",
+    "O-4",
+    "O-5"
+  ],
+  "contract": "Contract on main at 8f94647 (src/types.ts inlined below): Snapshot.appEvents?: AppEvents { checkedAt, events: AppEvent[] | null, unavailable: string | null, unworded: number }; AppEvent { at, code, label, latencyMs?, commit?, commitUrl? }. label is the owner's wording from the glossary, word for word (P-1); unavailable is a plain sentence from the fetcher. Real labels: \"A new version of the app went live\", \"The tutor answered a question\", \"The tutor couldn't answer a question\", \"The opening database couldn't be reached, so the bot used the engine\".\nCurrent page at 8f94647: sectionHead(\"01\", \"Shipped\", \"What went <em>live</em>\") at src/page.ts:147, (\"02\", \"The work\", ...) :157, (\"03\", \"Progress\", ...) :204, (\"04\", \"Coming next\", ...) :226; renderPage composes them at :305-308. Helpers: esc, a (src/page.ts:3-7), time and day (:15-16). Existing fold markup: <details class=\"fold\"> in progress(). Reuse existing classes from public/style.css where they fit (e.g. quiet, fine, items); add CSS only if needed, in public/style.css using tokens from public/tokens.css. test/fixtures/snapshot.json has no appEvents (coordinator-owned; don't edit): it is the older-snapshot case; build new cases by spreading it. The visible strings in the objective were chosen by the coordinator and go to the owner for approval: use them verbatim. Gate at 8f94647: pnpm test 391 passed, typecheck clean.",
+  "contract_files": [
+    "src/types.ts"
+  ],
+  "scope": [
+    "src/page.ts",
+    "src/server.ts",
+    "public/**",
+    "test/page/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "No new dependencies. No live network calls in tests. Never read, print or commit a token or key (P-6)."
+  ],
+  "rubric": [
+    "Tests first (red then green) in test/page/: each of (a)-(e); latency formatting (4200, 800, 12345 -> 12.3 s); deploy row links the commit and shows 7 chars, without commitUrl no link; label with < & \" escaped; no event code ever in the HTML; 13 events -> last 12 visible plus a fold of 1; section numbering 01-05 with appEvents and 01-04 byte-identical without (compare against the fixture rendered at 8f94647); every committed snapshot under snapshots/ still renders.",
+    "Look at it at 390 px and desktop with 13 events, one unavailable state and an unworded count: no horizontal scroll, rows wrap cleanly (O-5). Say how you checked.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in 8f94647..your head. Commit message references the requirement IDs and #20."
+  ],
+  "concurrency": "data-agent runs in parallel on brief 032 (src/fetch/**, scripts/**, test/data/**: fills Snapshot.appEvents). No overlap.",
+  "round": 1
+}

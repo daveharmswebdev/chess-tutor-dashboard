@@ -1,0 +1,38 @@
+{
+  "brief_id": "029-mirrored-glossary-r1",
+  "agent": "data-agent",
+  "issue": 21,
+  "base_sha": "1395336",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/029-mirrored-glossary-r1",
+  "objective": "Issue #21, data half. (1) In src/fetch/progress.ts widen the Glossary type to chess-tutor's new shape: requirements entries are either { id, group, label } or { id, excluded: string } (a reason), plus an optional events: Array<{ code, label }>. buildProgress skips excluded entries entirely (they are not counted in total, shipped or inProgress, and produce no RequirementProgress row; D-3), and keeps today's behaviour for labelled entries, in glossary order, copying label and group word for word (P-1). events is ignored for now (#20 uses it later). A labelled entry missing group or label, or a requirements field that isn't an array, is an error the snapshot build reports plainly by name (e.g. 'glossary.json: FR-7 has no label'), never a row with undefined text (P-2). (2) Add a small, tested function in src/fetch/ (your choice of file and name) that turns the parsed contents of glossary.source.json into a GlossarySource (see contract) and in scripts/snapshot.ts read <root>glossary.source.json and set snapshot.glossarySource. If the file is absent (ENOENT), omit the field and print a one-line warning; the snapshot is still written (P-2). If it exists but is malformed (not JSON, missing repo/path/commit, commit not 40 lowercase hex), omit the field and warn with the reason; never invent or guess a commit (P-1). url is https://github.com/<repo>/blob/<commit>/<path>.",
+  "requirements": [
+    "D-3",
+    "P-1",
+    "P-2",
+    "P-4",
+    "P-5",
+    "P-6",
+    "O-4"
+  ],
+  "contract": "The coordinator will replace glossary.json with a byte-for-byte mirror of chess-tutor's docs/glossary.json and add glossary.source.json, on this same branch after your round, so don't edit either (coordinator-owned). Your tests must use inline glossaries, not the committed file.\n\nchess-tutor docs/glossary.json at 142f51039e0e2995a889dfacd7190207e3207749 (public, measured 2026-11-27): top-level keys _note, requirements (48 entries), events (4 entries). Excerpt:\n{ \"_note\": \"Hand-written client wording ...\",\n  \"requirements\": [\n    { \"id\": \"FR-1\", \"group\": \"Playing games\", \"label\": \"Start a game against the bot as White or Black\" },\n    ...\n    { \"id\": \"FR-26\", \"excluded\": \"Plumbing: lets the dashboard confirm the live version.\" },\n    { \"id\": \"FR-27\", \"group\": \"Client dashboard\", \"label\": \"A recorded demo game shows the tutor at work\" },\n    ...\n    { \"id\": \"NFR-18\", \"excluded\": \"Internal process: how this list is kept current.\" } ],\n  \"events\": [ { \"code\": \"deploy.live\", \"label\": \"A new version of the app went live\" }, ... ] }\nSo 46 labelled entries and 2 excluded. The current dashboard glossary.json has only { _note, requirements: 39 labelled entries } and must keep working (it is the same shape minus excluded/events).\n\nglossary.source.json (new, coordinator writes it), exact shape:\n{ \"_note\": \"Written by the mirror step in .github/workflows/snapshot.yml. Do not edit by hand.\",\n  \"repo\": \"daveharmswebdev/chess-tutor\",\n  \"path\": \"docs/glossary.json\",\n  \"commit\": \"142f51039e0e2995a889dfacd7190207e3207749\" }\n-> GlossarySource { repo, path, commit, url: \"https://github.com/daveharmswebdev/chess-tutor/blob/142f51039e0e2995a889dfacd7190207e3207749/docs/glossary.json\" }.\n\nCurrent code at 1395336: src/fetch/progress.ts exports interface Glossary { requirements: Array<{ id; group; label }> } and buildProgress(glossary, merged, issues) maps glossary.requirements to rows with { ...r, state, prs, openIssues, doneIssues, closedIssues }. Note the spread: with the new type an excluded entry must not leak an 'excluded' key into rows, and a labelled row must keep exactly the RequirementProgress keys. scripts/snapshot.ts:24 reads glossary.json with JSON.parse and casts to Glossary; the Snapshot literal is at lines 38-50 (add glossarySource conditionally, like demoPlannedAt). Tests for progress live in test/data/digest.test.ts (buildProgress cases at ~82-190). Gate at 1395336: pnpm test 369 passed, typecheck clean.",
+  "contract_files": [
+    "src/types.ts"
+  ],
+  "scope": [
+    "src/fetch/**",
+    "scripts/**",
+    "test/data/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "No new dependencies. No live network calls in tests. Never read, print or commit a token or key (P-6)."
+  ],
+  "rubric": [
+    "Tests first (red then green) in test/data/: excluded entries skipped (total 2 of 3 with one excluded, no row for it, no 'excluded' key on any row); old shape (no events, no excluded) gives output identical to 1395336 for the existing cases; events present and ignored; a labelled entry without label, or without group, throws an error naming the ID; requirements not an array throws; glossary source: valid -> exact GlossarySource with url; missing repo/path/commit, short or uppercase commit, non-object -> a reason, no source; absent file -> no field and a warning (test the function, and keep snapshot.ts's file read thin).",
+    "Run pnpm snapshot locally once with a temporary glossary.source.json (then delete it and git checkout -- snapshots/ glossary.json) and report the glossarySource it wrote in your notes. Do not commit either file.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in 1395336..your head. Commit message references the requirement IDs and #21."
+  ],
+  "concurrency": "page-agent runs in parallel on brief 030 (src/page.ts and test/page/**: a footer link from snapshot.glossarySource). No overlap with your scope. The coordinator then edits glossary.json, glossary.source.json, .github/workflows/ and adds a CI check on the combined branch.",
+  "round": 1
+}

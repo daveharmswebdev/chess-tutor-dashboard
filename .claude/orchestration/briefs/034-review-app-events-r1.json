@@ -1,0 +1,30 @@
+{
+  "brief_id": "034-review-app-events-r1",
+  "agent": "reviewer",
+  "issue": 20,
+  "base_sha": "584314f",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/034-review-app-events-r1",
+  "objective": "Review issue #20: git diff 8f94647..584314f (this worktree HEAD, branch issue-20-app-events). 89b6a3a (data-agent): src/fetch/events.ts fetchAppEvents reads chess-tutor GET /ops/events for each UTC day overlapping the snapshot local day, filters to the local day, drops demo events, joins labels from glossary.json events, degrades to events null with a plain sentence; scripts/snapshot.ts wires it. 584314f (page-agent): src/page.ts section \"In the app / What the app did\" after Shipped, sections numbered in render order; public/style.css; tests including a byte-identical golden of the fixture rendered at 8f94647. Contract 8f94647 (coordinator, on main): optional Snapshot.appEvents, D-8 in docs/requirements.md, OPS_STATS_TOKEN passed to pnpm snapshot steps in snapshot.yml and demo.yml. Done when (from #20): (1) the page shows the day events in the owner wording from glossary events, numbers filled in by code (P-1, P-4); (2) no raw event code is ever shown; an event without wording is counted and the page says so (P-2, P-7); (3) a failing or unreachable feed shows a plain reason, never an empty feed as nothing happened (P-2); (4) optional field, every committed snapshot still renders (O-4); (5) the token stays in Actions secrets, never in output, logs or snapshots (P-6); (6) demo events excluded (FR-28). Specifically assess: (i) daysToRead and the local-day filter around midnight and DST for America/Chicago, including a snapshot built just after local midnight and one built by the Demo workflow with SNAPSHOT_DATE of a previous day; (ii) any path where a partial day is shown as complete; (iii) the demo.yml job runs chess-tutor demo code earlier in the same job: does passing OPS_STATS_TOKEN to the later pnpm snapshot steps expose it to that code more than GH_TOKEN already is? (iv) the golden-file test: will it be stable in CI (ICU zone abbreviations, DASHBOARD_REPO, dates)? (v) can commitUrl or label carry markup or a javascript: URL onto the page? Give severities blocking / major / minor.",
+  "requirements": [
+    "D-8",
+    "P-1",
+    "P-2",
+    "P-4",
+    "P-6",
+    "P-7",
+    "O-4",
+    "O-5"
+  ],
+  "contract": "Coordinator verification on 584314f: pnpm test 444 passed, typecheck clean. Data diff matches files_changed (scripts/snapshot.ts, src/fetch/events.ts, test/data/events.test.ts, 3 fixtures); page diff matches (src/page.ts, public/style.css, test/page/app-events.test.ts, test/page/golden/fixture-8f94647.html). Local pnpm snapshot without APP_URL/token: appEvents {events:null, unavailable:\"The app's address is not known, so its events could not be read.\", unworded:0}, warning printed, page renders the section with that reason. Live endpoint: GET https://chess-tutor-hyb9.onrender.com/ops/events?date=2026-11-28 without a token -> 401. chess-tutor contract: OpsEvents { version: 1; date (UTC day); generatedAt; events: OpsEvent[] }, OpsEvent = { at; demo } & ({code deploy.live; commit} | {code tutor.reply; latencyMs} | {code tutor.failed; category} | {code explorer.unreachable}); 404 when the token is unset on the app, 401 wrong bearer, 400 malformed or future date. Section wording is the coordinator's and goes to the owner for approval; do not review wording taste, only correctness and honesty. Known and accepted: the page brief gave no text for events null with unavailable null; the page prints unknown.",
+  "scope": [],
+  "negative": [
+    "Read-only: do not edit, commit, or run anything that writes to the repo."
+  ],
+  "rubric": [
+    "Every finding cites file:line and evidence (command output or code quote); no speculative findings without a concrete failure scenario.",
+    "Checks the six Done-when items and the five specific questions.",
+    "Read-only: no file in the repo changes."
+  ],
+  "concurrency": "Nothing else is in flight.",
+  "round": 1
+}
