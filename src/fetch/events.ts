@@ -1,5 +1,6 @@
 /**
- * What the app did on the snapshot's date (#20, D-8, FR-31), from chess-tutor's GET /ops/events.
+ * What the app did on the snapshot's date (#20, D-8, FR-31), from the app's event feed at config.events.path
+ * (chess-tutor: GET /ops/events).
  * The feed is per UTC day; the snapshot's day is local (Snapshot.timezone), so the up to two UTC days
  * that overlap it are read and the events whose `at` falls on the local day are kept. Wording comes
  * only from glossary.json `events` (P-1); an event without wording is counted, never shown as a code
@@ -11,6 +12,7 @@ import type { Glossary } from "./progress.ts";
 
 export interface AppEventsInput {
   appUrl: string | null;
+  path: string; // the feed's path on the app, from config.events.path (#49, K-2)
   token: string | undefined;
   repo: string; // owner/name, for deploy commit links
   date: string; // YYYY-MM-DD, the snapshot's local date
@@ -52,8 +54,8 @@ interface RawEvent {
   commit?: unknown;
 }
 
-async function readDay(appUrl: string, token: string, day: string, now: Date): Promise<RawEvent[]> {
-  const url = new URL("/ops/events", appUrl);
+async function readDay(appUrl: string, path: string, token: string, day: string, now: Date): Promise<RawEvent[]> {
+  const url = new URL(path, appUrl);
   url.searchParams.set("date", day);
   let res: Response;
   try {
@@ -90,7 +92,7 @@ export async function fetchAppEvents(input: AppEventsInput): Promise<AppEvents> 
   const checkedAt = new Date().toISOString();
   const unavailable = (reason: string): AppEvents => ({ checkedAt, events: null, unavailable: reason, unworded: 0 });
   try {
-    const { appUrl, token, repo, date, timezone, glossary } = input;
+    const { appUrl, path, token, repo, date, timezone, glossary } = input;
     if (!appUrl) return unavailable("The app's address is not known, so its events could not be read.");
     if (!token) return unavailable("The app's event feed is not connected yet (no access token set).");
 
@@ -107,7 +109,7 @@ export async function fetchAppEvents(input: AppEventsInput): Promise<AppEvents> 
 
     const now = input.now ?? new Date();
     const days = daysToRead(localDate, date, now);
-    const results = await Promise.allSettled(days.map((d) => readDay(appUrl, token, d, now)));
+    const results = await Promise.allSettled(days.map((d) => readDay(appUrl, path, token, d, now)));
     // Any day that failed makes the whole feed unavailable: a partial day is never shown as complete.
     // The first requested day's reason wins, so the message doesn't depend on which answered first.
     for (const r of results) {

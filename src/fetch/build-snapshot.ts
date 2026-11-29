@@ -6,7 +6,7 @@
  */
 import { readFile } from "node:fs/promises";
 import type { DashboardConfig } from "../config.ts";
-import type { Snapshot } from "../types.ts";
+import type { AppEvents, Snapshot } from "../types.ts";
 import { loadSnapshotDemo, planDemo } from "./demo.ts";
 import { buildDigest, fetchBoard, fetchMergedPrs } from "./digest.ts";
 import { fetchAppEvents } from "./events.ts";
@@ -37,27 +37,48 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
   // Today in the dashboard's timezone, or SNAPSHOT_DATE when the Demo workflow passes the date it took at job start (#6).
   const date = snapshotDate(env, now, timezone);
 
-  const glossary = JSON.parse(await readFile(`${root}glossary.json`, "utf8")) as Glossary;
+  // Optional modules (#49, K-2): a module that is off reads nothing and leaves its fields out, so the
+  // page shows no section for it. glossary.json is read only when progress or events needs it.
+  const modules = config.modules;
+  let glossary: Glossary | null = null;
+  if (modules.progress || modules.events) {
+    try {
+      glossary = JSON.parse(await readFile(`${root}glossary.json`, "utf8")) as Glossary;
+    } catch (err) {
+      // Progress can't be built without its wording: fail loudly, as before. Events alone degrade (P-2).
+      if (modules.progress) throw err;
+    }
+  }
   // Where the glossary wording came from (#21, P-4): omitted with a warning when glossary.source.json is
   // absent or malformed; the snapshot is still written (P-2).
-  const glossarySource = await readFile(`${root}glossary.source.json`, "utf8").then(
-    (text) => parseGlossarySource(text),
-    (e: NodeJS.ErrnoException) =>
-      e.code === "ENOENT" ? parseGlossarySource(null) : { source: null, reason: `glossary.source.json could not be read (${e.code ?? "error"})` },
-  );
-  if (glossarySource.source === null) warn(`Warning: glossarySource omitted: ${glossarySource.reason}`);
+  const glossarySource = modules.progress
+    ? await readFile(`${root}glossary.source.json`, "utf8").then(
+        (text) => parseGlossarySource(text),
+        (e: NodeJS.ErrnoException) =>
+          e.code === "ENOENT" ? parseGlossarySource(null) : { source: null, reason: `glossary.source.json could not be read (${e.code ?? "error"})` },
+      )
+    : null;
+  if (glossarySource !== null && glossarySource.source === null) warn(`Warning: glossarySource omitted: ${glossarySource.reason}`);
   // The evening demo (#6): from the Demo workflow's result file, else kept from today's earlier snapshot.
-  const demo = await loadSnapshotDemo({ resultFile: env.DEMO_RESULT_FILE, snapshotsDir: `${root}snapshots`, date });
+  const demo = modules.demo ? await loadSnapshotDemo({ resultFile: env.DEMO_RESULT_FILE, snapshotsDir: `${root}snapshots`, date }) : undefined;
   // Today's planned demo start (#29): omitted with a warning when DEMO_TIME/DEMO_TZ are bad or the time
   // doesn't exist today; the snapshot is still written (P-2).
-  const plan = planDemo(date, env);
-  if (plan.at === null) warn(`Warning: demoPlannedAt omitted: ${plan.reason}`);
+  const plan = modules.demo ? planDemo(date, env) : null;
+  if (plan !== null && plan.at === null) warn(`Warning: demoPlannedAt omitted: ${plan.reason}`);
   const [merged, board, status] = await Promise.all([fetchMergedPrs(gh, config), fetchBoard(gh, config), fetchStatus(gh, config, env)]);
 
-  // What the app did today (#20, D-8): never absent on new snapshots; null with a plain reason when the
-  // feed can't be read (P-2). The token goes only into the request header (P-6).
-  const appEvents = await fetchAppEvents({ appUrl: status.appUrl, token: env.OPS_STATS_TOKEN, repo, date, timezone, glossary, now });
-  if (appEvents.unavailable !== null) warn(`Warning: app events unavailable: ${appEvents.unavailable}`);
+  // What the app did today (#20, D-8): null with a plain reason when the feed can't be read (P-2). The
+  // token goes only into the request header (P-6).
+  let appEvents: AppEvents | undefined;
+  if (modules.events) {
+    const unavailable = (reason: string): AppEvents => ({ checkedAt: new Date().toISOString(), events: null, unavailable: reason, unworded: 0 });
+    // The schema requires config.events whenever the module is on; checked again here so nothing is guessed.
+    const path = config.events?.path;
+    if (glossary === null) appEvents = unavailable(NO_EVENT_WORDING);
+    else if (path === undefined) appEvents = unavailable("The app's event feed address is not set in the dashboard config.");
+    else appEvents = await fetchAppEvents({ appUrl: status.appUrl, path, token: env.OPS_STATS_TOKEN, repo, date, timezone, glossary, now });
+    if (appEvents.unavailable !== null) warn(`Warning: app events unavailable: ${appEvents.unavailable}`);
+  }
 
   const run =
     env.GITHUB_RUN_ID && env.GITHUB_REPOSITORY
@@ -73,19 +94,23 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     repo,
     status,
     digest: buildDigest(merged, board, now, config),
-    progress: buildProgress(glossary, merged, board.issues, config.board.status.done),
-    demo,
-    ...(plan.at === null ? {} : { demoPlannedAt: plan.at }),
-    ...(glossarySource.source === null ? {} : { glossarySource: glossarySource.source }),
-    appEvents,
+    ...(modules.progress && glossary !== null ? { progress: buildProgress(glossary, merged, board.issues, config.board.status.done) } : {}),
+    ...(demo === undefined ? {} : { demo }),
+    ...(plan === null || plan.at === null ? {} : { demoPlannedAt: plan.at }),
+    ...(glossarySource === null || glossarySource.source === null ? {} : { glossarySource: glossarySource.source }),
+    ...(appEvents === undefined ? {} : { appEvents }),
   };
 }
 
+const NO_EVENT_WORDING = "The dashboard's wording for app events (glossary.json) could not be read, so the app's events are not shown.";
+
 /** The line the CLI prints after writing the snapshot. */
 export function summaryLine(out: string, snapshot: Snapshot): string {
-  const { status, appEvents } = snapshot;
+  const { status, progress, appEvents } = snapshot;
+  const progressPart = progress ? `${progress.shipped}/${progress.total} requirements shipped` : "progress off";
+  const eventsPart = appEvents === undefined ? "off" : appEvents.events ? `${appEvents.events.length} (${appEvents.unworded} unworded)` : "unavailable";
   return (
-    `Wrote ${out}: ${snapshot.digest.shippedToday.length} shipped today, ${snapshot.progress.shipped}/${snapshot.progress.total} requirements shipped, ` +
-    `health ${status.health ? (status.health.ok ? "up" : "DOWN") : "unchecked"}, deploy ${status.deploy?.status ?? status.deployUnavailable}, app events ${appEvents?.events ? `${appEvents.events.length} (${appEvents.unworded} unworded)` : "unavailable"}`
+    `Wrote ${out}: ${snapshot.digest.shippedToday.length} shipped today, ${progressPart}, ` +
+    `health ${status.health ? (status.health.ok ? "up" : "DOWN") : "unchecked"}, deploy ${status.deploy?.status ?? status.deployUnavailable}, app events ${eventsPart}`
   );
 }
