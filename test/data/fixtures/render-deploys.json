@@ -1,0 +1,14 @@
+[
+  {
+    "cursor": "fixture",
+    "deploy": {
+      "id": "dep-fixture",
+      "status": "live",
+      "finishedAt": "2026-11-28T20:22:16.809648Z",
+      "commit": {
+        "id": "a9189b14354927bafd60055f23f09098c000a6b0",
+        "message": "Pick the bot's strength before a new game, and see the game's own strength (FR-1, NFR-14, #84) (#114)\n\nChoose the bot's strength before each game (#84)"
+      }
+    }
+  }
+]

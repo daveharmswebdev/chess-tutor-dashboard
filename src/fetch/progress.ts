@@ -52,22 +52,21 @@ export function labelledRequirements(glossary: Glossary): LabelledEntry[] {
  */
 type NamedIssue = Pick<BoardItem, "number" | "status"> & { requirements: string[]; state: string };
 
-const DONE = "Done";
 const CLOSED = "CLOSED";
 
 /**
  * Rule "every-issue-done" (#4): a requirement is "shipped" only when every board issue
- * naming it has Status "Done" (and there is at least one), "in progress" when some do,
- * and "not started" when none do or no issue names it. A null status or a closed issue
+ * naming it has the Done status `done` (config.board.status.done; at least one issue), "in progress"
+ * when some do, and "not started" when none do or no issue names it. A null status or a closed issue
  * not marked Done counts as not Done. Merged PRs naming the ID are listed as evidence
  * but no longer decide the state. A mechanical count, which the page says in plain words.
  */
-export function buildProgress(glossary: Glossary, merged: ShippedPr[], issues: NamedIssue[]): Progress {
+export function buildProgress(glossary: Glossary, merged: ShippedPr[], issues: NamedIssue[], done: string): Progress {
   const requirements: RequirementProgress[] = labelledRequirements(glossary).map((r) => {
     const prs = merged.filter((p) => p.requirements.includes(r.id)).map((p) => p.number);
     const naming = issues.filter((i) => i.requirements.includes(r.id));
-    const doneIssues = naming.filter((i) => i.status === DONE).map((i) => i.number);
-    const notDone = naming.filter((i) => i.status !== DONE);
+    const doneIssues = naming.filter((i) => i.status === done).map((i) => i.number);
+    const notDone = naming.filter((i) => i.status !== done);
     const openIssues = notDone.map((i) => i.number);
     // Closed on GitHub but never marked Done (#14): still counted as not Done, labelled closed.
     const closedIssues = notDone.filter((i) => i.state === CLOSED).map((i) => i.number);

@@ -1,0 +1,639 @@
+{
+  "data": {
+    "user": {
+      "projectV2": {
+        "url": "https://github.com/users/daveharmswebdev/projects/5",
+        "items": {
+          "pageInfo": {
+            "hasNextPage": false,
+            "endCursor": "Y3Vyc29yOnYyOpK5MDAwMDAwMDAuMDE2MTI5MDMyMjU4MDY0Nc4TK8oD"
+          },
+          "nodes": [
+            {
+              "status": {
+                "name": "In Progress"
+              },
+              "priority": null,
+              "kind": {
+                "name": "Epic"
+              },
+              "content": {
+                "number": 1,
+                "title": "Epic: Play a coached game against a realistic sparring bot",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/1",
+                "state": "OPEN",
+                "body": "Implements: none\n\n## The goal\nPlay a game in the browser against a bot that answers your London and King's Indian the way real 1000–1400 players do (often *not* the book move). A tutor speaks up at the moments that matter: when your opponent leaves the book, when you blunder, when you miss a win. It asks you a question first, and it never makes up a move or an evaluation, because every chess fact comes from Stockfish.\n\n## How progress shows up\nEach piece below is its own issue. An issue moves across the board as it's built, reviewed, and merged with all tests green. The first thing you can click through yourself is **Play a game against the sparring bot**; the last is **Deploy to Render**, which gives you a URL.\n\nSpecs: [requirements](../blob/main/docs/requirements.md) · [architecture](../blob/main/docs/architecture.md)\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 2,
+                "title": "Chess engine: run Stockfish inside the app",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/2",
+                "state": "CLOSED",
+                "body": "Implements: NFR-2\n\n## What you'll be able to see or do\nNothing visible on its own. This is the calculator every other feature relies on: the bot's moves, the tutor's facts, the blunder checks.\n\n## How to try it\nRun `pnpm spike:engine` to see the latency table, or `pnpm test`, which includes a test that starts real Stockfish.\n\n## Done when\n- [x] Stockfish (WebAssembly build, from npm) runs in Node with no install step\n- [x] Any single analysis returns within about 1 second (NFR-2): 846 ms typical, 1000 ms worst case\n- [x] It can play at reduced strength for the bot\n- [x] Tests pass in CI\n\n**Requirements:** IR-2, IR-3, NFR-2\n\n<details><summary>Technical notes</summary>\n\n`packages/engine`: UCI parser, queued client, `Engine` interface (WASM default, native through `STOCKFISH_PATH`). Measurements in `docs/spikes/001-wasm-stockfish-latency.md`. Done in commit 751b6bd.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 3,
+                "title": "Key-moment detector: decide when the tutor should speak",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/3",
+                "state": "CLOSED",
+                "body": "Implements: FR-6, FR-7\n\n## What you'll be able to see or do\nNothing visible yet. This is the logic that decides *when* the tutor speaks. Getting it right is what keeps the tutor from chattering on every move, and what keeps the API bill small.\n\n## How to try it\nTests only for now. You'll see its effect once the tutor is running (the coaching issue).\n\n## Done when\n- The four kinds of key moment are detected, with automated tests for each:\n  - your opponent leaves your London/KID repertoire line\n  - your move loses ≥ 150 centipawns compared with the best move (a blunder)\n  - you miss a winning move (≥ 150 cp available, not played)\n  - your opponent blunders and you can punish it\n- Ordinary moves produce **no** key moment (tested)\n- The thresholds come from `config/tutor.json`, not hard-coded\n- Tests pass in CI\n\n**Requirements:** FR-6, FR-7\n\n<details><summary>Technical notes</summary>\n\n`packages/chess-core` (core-agent): pure `detect(input): KeyMoment | null`, architecture §3.4. Needs the repertoire lookup (London + KID lines as PGN in `repertoire/`). Table-driven FEN fixtures.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 4,
+                "title": "Opening explorer: what real club players play in each position",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/4",
+                "state": "CLOSED",
+                "body": "Implements: FR-2, FR-18\n\n## What you'll be able to see or do\nNothing visible yet. This gives the bot and the tutor the real-world statistics. For example, after 1.d4 Nf6 2.Bf4, 1200–1400 players choose g6 27% of the time, d5 24%, e6 20%.\n\n## How to try it\nTests only. They use recorded Lichess responses, never the live site.\n\n## Done when\n- Given a position, it returns the moves club players chose, how often, and how each scored, plus the opening's name\n- Responses are cached for 30 days, so each position is fetched from Lichess once\n- If Lichess is slow, down, or rate-limiting, the answer is \"out of book\" and the game carries on (no crash)\n- The token comes from `LICHESS_TOKEN`, never from code\n- Tests pass in CI\n\n**Requirements:** FR-2, FR-18, IR-8\n\n<details><summary>Technical notes</summary>\n\n`packages/explorer` (explorer-agent): authenticated client, zod-parsed response → `ExplorerResult`, SQLite cache, one request at a time, 429 backoff. Real response shape in `docs/spikes/002-lichess-explorer-auth.md`.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 5,
+                "title": "Sparring bot: an opponent that plays like real 1000–1400 players",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/5",
+                "state": "CLOSED",
+                "body": "Implements: FR-1, FR-2, FR-3\n\n## What you'll be able to see or do\nA demo you can run in the terminal: the bot plays through an opening against your London (or answers 1.d4 in your King's Indian), choosing moves the way real players at your level do. Run it a few times and you'll see it leave the book in different ways.\n\n## How to try it\n`pnpm demo:bot` (added by this issue). Watch the move list and the \"from explorer\" / \"from engine\" labels.\n\n## Done when\n- In the opening, the bot picks moves in proportion to how often real 1200–1400 players chose them\n- Once the position is rare (fewer than 20 games), it switches to Stockfish at about 1400 strength\n- The demo shows which source chose each move\n- Tests pass in CI (using a fake explorer and engine)\n\n**Requirements:** FR-1, FR-2, FR-3\n\n<details><summary>Technical notes</summary>\n\nSparringBot (architecture §3.3). Location to be decided when briefed: likely `packages/chess-core` (pure sampling) plus wiring in the server. Depends on the engine, the explorer and the detector issues.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 6,
+                "title": "Play a game against the sparring bot in the browser",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/6",
+                "state": "CLOSED",
+                "body": "Implements: FR-1, FR-4, FR-5, NFR-3\n\n## What you'll be able to see or do\n**The first thing you can click through.** Open the app locally, choose White or Black, and play a full game against the sparring bot on a real board. Takebacks work. Finished games are saved.\n\n## How to try it\n`pnpm dev`, then open the URL it prints. Play a London as White, and a King's Indian as Black.\n\n## Done when\n- Board with legal-move enforcement, a move list and takebacks\n- The bot replies within 2 seconds (NFR-3)\n- Finished and abandoned games are saved as PGN (FR-5)\n- An end-to-end browser test plays a few moves automatically, in CI\n- Tests pass in CI\n\n**Requirements:** FR-1, FR-4, FR-5, NFR-3, IR-5, IR-7\n\n<details><summary>Technical notes</summary>\n\n`apps/server` (Fastify + SSE, server-agent) and `apps/web` (React + react-chessboard + chess.js, web-agent). SQLite persistence (IR-7). The tutor panel can be a placeholder.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 7,
+                "title": "Tutor: coaching at the key moments",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/7",
+                "state": "CLOSED",
+                "body": "Implements: FR-7, FR-8, FR-10, FR-12, FR-16, FR-19, NFR-1, NFR-8\n\n## What you'll be able to see or do\nDuring a game, the tutor speaks only when it matters: \"Your opponent just played 2...c5 instead of the book 2...d5. What's the usual plan against this?\" It asks first. Press **Show me** to get the answer, or try a move and the engine tells you whether it was right. Suggested moves appear as arrows.\n\n## How to try it\nPlay a London against the bot. When it leaves the book, or you blunder on purpose, the tutor panel should light up within a second (\"Checking Nf3…\") and give its question within about 6 seconds.\n\n## Done when\n- The tutor speaks at key moments and stays silent otherwise (FR-7)\n- Socratic question first; the answer only on request or after a wrong try (FR-8)\n- Every move or evaluation it mentions comes from Stockfish (FR-10), checked automatically\n- \"Show me\" and checking your retry need no extra AI call (instant)\n- Progress within 1 s, the reply in about 6 s typical and 12 s worst case (NFR-1)\n- A \"Hint\" button works at any time (FR-12)\n- Tests pass in CI, with the Claude API mocked\n\n**Requirements:** FR-8 to FR-12, FR-16 to FR-19, NFR-1, NFR-8\n\n<details><summary>Technical notes</summary>\n\n`packages/tutor` (tutor-agent): hand-written tool loop, 4 tools, `TutorReply` schema validated with zod, the reveal held server-side, streaming progress events. Architecture §3.5–3.6. Open spike: do structured outputs and tools combine in one request?\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 8,
+                "title": "Ask-anything chat about the position",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/8",
+                "state": "OPEN",
+                "body": "Implements: FR-13, FR-14, FR-15, NFR-11\n\n## What you'll be able to see or do\nA chat box next to the board: ask \"why not Bxh7?\" or \"what's the plan here?\" during a game. You can also paste a position (FEN) or a game (PGN) from elsewhere and talk it through.\n\n## How to try it\nDuring a game, ask about the current position. Separately, paste a PGN of one of your Chess.com games after it has finished.\n\n## Done when\n- Questions about the current game get answers grounded in Stockfish (FR-13, FR-15)\n- Pasted FEN or PGN is checked first, then discussed in a fresh session (FR-14)\n- No help is offered for live games on other sites (NFR-11)\n- Tests pass in CI\n\n**Requirements:** FR-13, FR-14, FR-15, NFR-11\n\n<details><summary>Technical notes</summary>\n\nReuses the tutor loop with `kind: \"chat\"`, architecture §3.7. Pasted text is sent as tagged data, never as instructions.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 9,
+                "title": "Cost tracking and a monthly budget guard",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/9",
+                "state": "OPEN",
+                "body": "Implements: NFR-4, NFR-5, NFR-9\n\n## What you'll be able to see or do\nA small readout showing what the tutor has cost this game and this month. Once the month reaches $25, coaching pauses but you can keep playing.\n\n## How to try it\nPlay a game and watch the spend readout. (The budget cap is tested automatically with a fake ledger.)\n\n## Done when\n- Every API call's token usage is recorded and priced (NFR-5)\n- Coaching pauses at $25 per month; games continue (NFR-4, NFR-9)\n- Rate-limit or outage errors show a clear message instead of breaking the game (NFR-9)\n- Tests pass in CI\n\n**Requirements:** NFR-4, NFR-5, NFR-9\n\n<details><summary>Technical notes</summary>\n\nUsageLedger + BudgetGuard, architecture §3.8. Also set a $30 spend limit in the Anthropic Console (manual step for the user).\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 10,
+                "title": "Evals: measure tutor quality and choose the model",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/10",
+                "state": "CLOSED",
+                "body": "Implements: NFR-6, NFR-7, NFR-10\n\n## What you'll be able to see or do\nA short report with scores for the tutor's accuracy (does it ever mention an illegal move or a made-up evaluation?) and its teaching (does it ask before telling?). It answers the open question: Opus 5.5 or Sonnet 5.5, and at what cost per game.\n\n## How to try it\nRead the eval report linked from this issue when it's done.\n\n## Done when\n- Eval cases cover all four kinds of key moment\n- 100% of mentioned moves are legal and every quoted evaluation matches the engine (NFR-6)\n- ≥ 90% of first messages don't give away the answer (NFR-7)\n- Opus vs Sonnet compared on quality and cost, and the model chosen and pinned in `config/models.json` (Q-3)\n- Evals run automatically in CI on changes to prompts, tutor code or model config (NFR-10)\n\n**Requirements:** NFR-6, NFR-7, NFR-10\n\n<details><summary>Technical notes</summary>\n\n`evals/` (tutor-agent): deterministic graders plus an optional LLM judge; runs through the Message Batches API at half price. Architecture §5.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 11,
+                "title": "End-to-end browser tests in CI",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/11",
+                "state": "OPEN",
+                "body": "Implements: none\n\n## What you'll be able to see or do\nMore green checks on every pull request: a real browser plays through a game, triggers a coaching moment (with the AI mocked), and uses the chat.\n\n## How to try it\nOpen any pull request and look for the \"E2E\" check.\n\n## Done when\n- Playwright tests cover playing a game, a coaching moment, Show me, and chat\n- They run in CI on every pull request and must pass to merge\n- Screenshots and video are kept when a test fails\n\n**Requirements:** NFR-10\n\n<details><summary>Technical notes</summary>\n\nPlaywright against the dev server with a fake Claude client and a recorded explorer. Grows alongside the play, coaching and chat issues.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Done"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 12,
+                "title": "Deploy to Render",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/12",
+                "state": "CLOSED",
+                "body": "Implements: NFR-13\n\n## What you'll be able to see or do\n**A URL you can open** from any device and play on.\n\n## How to try it\nOpen the Render URL linked from this issue.\n\n## Done when\n- The app runs on Render, deployed automatically when `main` changes\n- Secrets (`ANTHROPIC_API_KEY`, `LICHESS_TOKEN`) live in Render environment variables, never in the repo\n- Saved games survive a redeploy (persistent disk or Postgres)\n- A health check confirms Stockfish starts\n\n**Requirements:** NFR-13\n\n<details><summary>Technical notes</summary>\n\nA `render.yaml` Blueprint. Check the GPL-3.0 implications of hosting Stockfish (spike 001). Decide between SQLite on a persistent disk and Postgres.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 29,
+                "title": "Eval graders can pass a bad reply; close the holes, then make the CI eval a blocking gate",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/29",
+                "state": "OPEN",
+                "body": "Implements: NFR-6, NFR-7, NFR-10\n\n## What goes wrong\nThe eval graders from #10 can pass a bad reply. The scores (moves legal 100%, no give-away 89–97%) are therefore upper bounds, and the CI eval can't safely block merges yet.\n\n## How to try it\nTests only: the reviewer's probes become test cases.\n\n## Done when\n- **Evaluations without a sign or unit are checked (NFR-6):** \"better by 2.3\", \"down 0.4\", \"a 1.5-pawn edge\". Material counts (\"2 pawns on the queenside\") are not treated as evaluations.\n- **Legality uses the right position (NFR-6):** a move described as being played now is checked against the current position (and the tool lines), not against any earlier position in the game. Today \"Play Nc3 now\" passes when no knight can reach c3.\n- **The give-away grader catches these wordings (NFR-7):** \"a bishop check\", \"checks with your bishop\", \"castle\" in words, \"the e4 break\", \"putting your knight on e5\". When `revealMove` is null it falls back to the engine's best move.\n- **The cost cap counts failed asks (NFR-4):** their usage is no longer counted as $0, and the runner has a test with concurrency above 1.\n- **Then** `.github/workflows/evals.yml` fails the PR when NFR-6 < 100% or NFR-7 < 90% (NFR-10).\n\n<details><summary>Technical notes</summary>\n\nFound by review 034 of #10 at 0f0bedf.\n- **Major** `evals/src/graders.ts:299`: unsigned quotes are never extracted.\n- **Major** `graders.ts:62`: basePositions includes every history position. Probe: \"Play Nc3 now\" and \"Black plays Nb8-c6\" both pass on hint-london-ne5.\n- **Major** `graders.ts:173` and `notation.ts:55`: CHECK_NOUN, MOVE_VERBS and PIECE_TO miss the wordings above.\n- **Minor** `graders.ts:208`: a null revealMove passes NFR-7 automatically.\n- **Minor** `runner.ts:138`: when ask throws, usage is 0 even though the recorded rounds were billed.\n\nThe gate depends on the tutor meeting the thresholds, which is the prompt v2 issue.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 30,
+                "title": "Eval: an LLM judge for false claims about the position",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/30",
+                "state": "OPEN",
+                "body": "Implements: NFR-6\n\n## What you'll be able to see or do\nThe eval report also says when the tutor states something false about the position that isn't a move or a number. For example, \"Bg5 pins your knight on f6\", when the e7 pawn blocks the line. It also scores how clear the explanation is for a 1000-rated player.\n\n## How to try it\n`pnpm eval -- --judge ...`, then read the \"Judge\" section of the report.\n\n## Done when\n- An optional LLM judge grades each reply against the engine output and the position, on a short rubric: positional claims true, explanation fits a 1000-rated player (NFR-6, NFR-7).\n- The judge's own accuracy is checked on a handful of hand-labelled replies, including the \"pins the knight\" case.\n- Its cost is reported, and capped by `--max-usd`.\n\n<details><summary>Technical notes</summary>\n\nArchitecture §5 lists the LLM judge as optional. Example from the 2026-11-08 bake-off: in the Trompowsky (1.d4 Nf6 2.Bg5), Sonnet and Opus-low said the bishop pins the knight on f6. The deterministic graders in `evals/src/graders.ts` can't see this. Found in #10.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Epic"
+              },
+              "content": {
+                "number": 43,
+                "title": "Epic: Train calculation: counting attackers and weighing captures",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/43",
+                "state": "OPEN",
+                "body": "Implements: FR-21, FR-22, FR-23\n\n## What you'll be able to see or do\nThe tutor trains your **calculation** inside your own games: counting the attackers and defenders on a square, working out what an exchange wins or loses, and comparing competing captures. Every count and exchange result comes from code, not from the model, so the tutor can't miscount for you.\n\n## How to try it\nOnce the sub-issues land: play until a key moment involves a capture. The tutor asks you to count, you answer, and it shows where your count was off.\n\n## Done when\n- Sub-issues done: the exchange tool (FR-21), the \"count it\" question (FR-22), ranking captures (FR-23)\n- Decided 2026-11-15: drills built from your past games are **v2** (requirements §7)\n\n**Requirements:** FR-21, FR-22, FR-23 (requirements A4, 2026-11-15)\n\n<details><summary>Technical notes</summary>\n\n- Proposed in conversation 2026-11-15, approved by the owner.\n- Order: FR-21 first (it also makes chat answers like \"what happens if I take on e5?\" checkable, #8), then FR-22 and FR-23, which both depend on it.\n- Not filed: an attack-count overlay on the board (optional learning aid; it does the counting for you, so off by default or shown only after you answer). File it if wanted.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": [
+                    {
+                      "name": "from-you"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Needs you"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 44,
+                "title": "Tutor tool that counts attackers and defenders and works out the exchange on a square",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/44",
+                "state": "OPEN",
+                "body": "Implements: FR-10, FR-21, NFR-6, NFR-10\n\n## What you'll be able to see or do\nNothing new on screen yet. The tutor gets a new tool that works out, exactly, who attacks and defends a square and what an exchange there wins or loses. When the tutor says \"e5 is attacked twice and defended once\", that is checked fact from now on, the same way its moves and evaluations already are.\n\n## How to try it\nTests only. After it lands, a hint at a position with a capture can quote the count.\n\n## Done when\n- A deterministic function returns, for a square: attackers and defenders in capture order (cheapest first, x-rays included), the recapture sequence, and the material result in pawns, with either side allowed to stop early (FR-21)\n- Unit tests cover: a simple 2-vs-1 trade, x-ray pieces behind a rook or bishop, a capture by the king only when the square is safe, promotions on the square, and a square nobody attacks (FR-21)\n- The tutor can call it as `exchange_on_square(fen, square)`, and the claims check rejects an attacker or defender count, or exchange outcome, that didn't come from it in that turn (FR-21, FR-10)\n- Prompt and tool-schema changes are versioned with a `prompts/CHANGELOG.md` entry, and the live eval passes on the PR (NFR-10)\n- Tests pass in CI\n\n**Requirements:** FR-21, FR-10, NFR-6, NFR-10\n\n<details><summary>Technical notes</summary>\n\n- Two spokes, in order: core-agent (`packages/chess-core/`: the pure exchange function; chess.js 1.4.0 already has `attackers(square, color)`, and x-rays need re-asking after each capture), then tutor-agent (`packages/tutor/`: tool definition and handler in `tools.ts`, claims check in `claims.ts`, prompt line, eval cases).\n- Coordinator first: the tool's result type in the shared contract, so both spokes build to the same shape.\n- Static exchange evaluation is a first filter: it ignores pins, checks and threats elsewhere. The tool result should say so in a field the tutor can read, so it never presents a count as the full answer (that's FR-23's teaching point).\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": [
+                    {
+                      "name": "from-you"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 45,
+                "title": "Tutor asks you to count attackers and defenders at capture moments, and checks your answer",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/45",
+                "state": "OPEN",
+                "body": "Implements: FR-21, FR-22\n\n## What you'll be able to see or do\nAt a key moment involving a capture, the tutor can ask you to **count**: \"How many white pieces attack e5? How many black pieces defend it? Does taking win material?\" You answer with two numbers and yes or no, right in the tutor panel. The app marks your answer and the tutor explains what you missed, for example the bishop behind the queen.\n\n## How to try it\nPlay until you can take something, or your opponent threatens to. If it's a key moment, answer the counting question in the panel.\n\n## Done when\n- Key moments where the best move, your move or the opponent's threat is a capture can carry a \"count it\" question (FR-22)\n- The panel takes two numbers and yes or no; code grades them against the exchange tool, not the model (FR-22, FR-21)\n- The tutor's explanation names what the count missed, using only what the tool returned (FR-10)\n- No model call outside key moments (FR-7); answering only adds the follow-up a wrong attempt already gets (FR-8)\n- Eval cases for count questions; tests pass in CI\n\n**Requirements:** FR-22, FR-21, FR-7, FR-8, FR-10\n\n<details><summary>Technical notes</summary>\n\n- Blocked by the exchange tool issue.\n- Likely spokes: core-agent (mark capture key moments and attach the exchange data to the key-moment payload), tutor-agent (reply schema gains a count-question kind, prompt version bump, evals), web-agent (answer inputs), server-agent (wiring the answer back). The coordinator sets the reply-schema and api.ts contract first.\n- Reply schema change is a release artifact: version it and run evals.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": [
+                    {
+                      "name": "from-you"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 46,
+                "title": "Tutor asks you to rank competing captures, and shows when counting alone misleads",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/46",
+                "state": "OPEN",
+                "body": "Implements: FR-23\n\n## What you'll be able to see or do\nWhen you have two or three captures available at a key moment, the tutor can ask you to rank them before you move (\"Nxe5, Bxf7+ or dxc5?\"). It grades your order and shows you where counting alone gets it wrong: a capture that wins a pawn on paper but loses to a pin or an in-between check.\n\n## How to try it\nReach a key moment where you have more than one capture. Put them in order in the panel, then read the explanation.\n\n## Done when\n- At key moments with two or more legal captures, the tutor can ask for a ranking (FR-23)\n- Code grades the ranking with the exchange result for each capture plus Stockfish (`evaluate_move`) (FR-23, FR-21, FR-17)\n- When the exchange count and Stockfish disagree, the explanation says why (pin, check, hanging piece elsewhere), from tool results only (FR-10)\n- Eval cases include at least one position where the \"winning\" count loses; tests pass in CI\n\n**Requirements:** FR-23, FR-21, FR-17, FR-10\n\n<details><summary>Technical notes</summary>\n\n- Blocked by the exchange tool issue; reuses the answer UI from the \"count it\" issue, so best done after it.\n- Same spoke mix as the \"count it\" issue, plus an engine call per candidate capture: watch NFR-1 latency (several `evaluate_move` calls, queued one at a time, IR-3).\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": [
+                    {
+                      "name": "from-you"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Bug"
+              },
+              "content": {
+                "number": 50,
+                "title": "A few rare moments are still lost across a restart or refresh",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/50",
+                "state": "OPEN",
+                "body": "Implements: NFR-14\n\n## What goes wrong\nGames now survive a restart and a refresh (#47), but a few rare moments still get lost:\n- If the server restarts while it is still deciding whether your last move was a key moment, or still grading your second try, that coaching never happens: the tutor stays quiet about that move.\n- If the server is unreachable while you're starting a new game, the old board can become playable again for a moment, even though that game is about to be replaced.\n- When starting a new game fails on the server, the page just says \"Server error (500).\" It doesn't say the new game wasn't started and that your current game is still there.\n- Very rarely (only if loading games failed at startup), an old game can be resumed alongside a newer one.\n\n## How to try it\nHard to trigger by hand: the first one needs a restart within about a second of a move. The tests in the technical notes show each case.\n\n## Done when\n- A key-moment check or try grading in flight at shutdown is redone after the restart (NFR-14, FR-8)\n- The old board stays locked while a new game is being created, and a failed create says so plainly (NFR-9)\n- Only one game is ever resumed as playing (NFR-14)\n- Tests cover each case; CI passes\n\n<details><summary>Technical notes</summary>\n\nFound by the reviewers on #47 (PR #48): reviews 063, 065 and 068.\n- In-flight detection/grading at shutdown: `apps/server/src/games.ts` resume() re-runs only the bot and a saved ask; detection (g.detecting/g.work) isn't persisted. Probe: analyzer held, wrong try, close, restart → tutor `{thinking:false, question:null, reveal:null}`. Fix: persist \"detection pending for ply N\" and re-run detection on the last move at resume.\n- Reconnect during an in-flight create: `apps/web/src/game-state.ts:247,266` ('reconnecting'/'reconnected') set busy:false. Probe P9: newGame pending, stream error, reconnect → busy false, playersTurn true.\n- Generic message: `apps/web/src/api.ts:58` readableError default `Server error (${status}).`\n- Store-only playing row: `games.ts` lookup() resumes a 'playing' row found only in the store; create() abandons only games in memory.\n</details>\n\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Epic"
+              },
+              "content": {
+                "number": 57,
+                "title": "Client dashboard: what chess-tutor needs to support it",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/57",
+                "state": "OPEN",
+                "body": "Implements: none\n\n## What you'll be able to see or do\n\nA separate client dashboard (planned repo `chess-tutor-dashboard`) shows a client, every day, what changed in chess-tutor, whether it is up, a short demo video of the live app, and usage numbers. Every fact comes from an API, a committed file or a script, never from AI-written status text.\n\nThis Epic tracks the changes chess-tutor itself needs for that. The dashboard is built in its own repo.\n\n## How to try it\n\nOnce the sub-issues land: open the dashboard and check that its status, demo video and numbers match the live app.\n\n## Done when\n\n- [ ] All sub-issues are closed\n- [x] Requirements added to `docs/requirements.md` (A7: BR-6, FR-26–30, NFR-15–16, IR-10)\n\n<details><summary>Technical notes</summary>\n\nPlan document: https://claude.ai/artifact/YVEvicZXVE5mVxZPMQZEzf (sections \"Dependencies on chess-tutor\" and \"Phased plan\").\nFound in a planning conversation with the coordinator on 2026-11-16, not from a spoke round.\n</details>\n\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 62,
+                "title": "The daily demo shows a different feature each day of the week",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/62",
+                "state": "OPEN",
+                "body": "Implements: FR-27, FR-30\n\n## What you'll be able to see or do\n\nThe daily demo shows a different feature each day of the week. White games (London) run Monday, Wednesday, Friday and Sunday; Black games (King's Indian) run Tuesday, Thursday and Saturday. Each day is built around one feature, and that feature has to be **obvious**: the opening caption names it, and it gets the longest time on screen.\n\n| Day | Side | What the video shows | Requirements |\n|---|---|---|---|\n| Monday | White, London | **The tutor catches a mistake**: it asks a question, then Hint, then Show me (today's demo) | FR-8, FR-12 |\n| Tuesday | Black, KID | **The tutor catches a mistake as Black**: the same flow in the King's Indian | FR-1, FR-8, FR-19 |\n| Wednesday | White, London | **Counting an exchange**: a mistake that loses material in an exchange; the tutor asks how many pieces attack and defend the square | FR-21, FR-22 |\n| Thursday | Black, KID | **Out of book**: the bot leaves the King's Indian line; the tutor names the deviation and explains the usual plan | FR-6a, FR-9, FR-19 |\n| Friday | White, London | **Ask the tutor**: the player types \"What's the plan here?\" and the answer appears with arrows on the board | FR-11, FR-13 |\n| Saturday | Black, KID | **The game survives a refresh**: the page reloads mid-game and the game, move list and tutor notes all come back | NFR-14, FR-25 |\n| Sunday | White, London | **Try again**: the player plays a wrong attempt at a key moment, is told so, then plays the right move and it's graded correct | FR-8, FR-24 |\n\n## How to try it\n\n- `pnpm demo` with no choice runs today's scenario (weekday in `DEMO_TZ`, default `America/Chicago`).\n- `DEMO_SCENARIO=thursday pnpm demo` runs a chosen scenario.\n- Watch each one and check that its feature is clear within the first few seconds of its caption.\n\n## Done when\n\n- The seven scenarios above exist. Each one opens with a caption naming its feature and ends with the outro (FR-30, FR-27).\n- The weekday picks the scenario by default, and `DEMO_SCENARIO` overrides it (FR-30).\n- The demo writes `apps/web/demo-output/scenario.json` with the scenario's `id` and its caption `title`, so the dashboard can print the title word for word.\n- The rules from FR-27 still apply: moves stay legal whatever the bot replies, mistakes are chosen by Stockfish from the actual position, nothing is chosen by Claude, and every wait is on page state.\n- A scenario whose feature depends on the bot (Thursday's out-of-book line) has a stated fallback, and the video says plainly when the fallback was used. It never fakes the feature.\n\n<details><summary>Technical notes</summary>\n\n- Builds on the guided demo (`apps/web/demo/tutor.demo.ts`, #59/#77). The shared steps (new game, opening, mistake picker, captions) should move into helpers, one file per scenario.\n- Thursday depends on the bot's book replies (FR-2). Suggestion: play the KID setup until FR-6a fires. If it hasn't fired after N moves, fall back to the Tuesday flow and say so in a caption. If a feature can't be made reliable, swap the scenario with the user's OK rather than making the run flaky.\n- Cost: each scenario should stay within one or two tutor calls (FR-27 note). Friday adds one chat call.\n- The dashboard side (picking the weekday at the configured time, recording the scenario, showing it on the card) is in daveharmswebdev/chess-tutor-dashboard#24.\n- Updated 2026-11-18 from the dashboard discussion: seven weekday scenarios, as decided by the user.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P3"
+              },
+              "kind": {
+                "name": "Bug"
+              },
+              "content": {
+                "number": 80,
+                "title": "The tutor could call a repertoire setup move \"the best move\" without the engine checking it",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/80",
+                "state": "OPEN",
+                "body": "Implements: FR-10\n\n## What goes wrong\nOnce #41 lands, the tutor gets your usual repertoire setup after the opponent leaves book. It may mention those moves as a plan, but it shouldn't call one of them \"the best move\", because the engine never checked it. The fact check stops a setup move from being the answer, and stops \"play it now\". It doesn't stop the words \"the best move is …Nf6\" when no answer move is attached. The tutor could then call a move best that Stockfish would not.\n\n## How to try it\nTests only: a scripted reply with \"The best move is ...Nf6\" and no revealMove, after only `get_repertoire_context`, is accepted today on PR #79's branch.\n\n## Done when\n- Calling a move \"best\" (or \"the right move\", \"strongest\") is accepted only when the engine backs that move in that position this turn (FR-10, FR-8)\n- Plan mentions of setup moves without such words still pass (#41)\n- Tests pass in CI\n\n<details><summary>Technical notes</summary>\n\n- Found by tutor-agent in brief 098 (#41 round 2, PR #79): `packages/tutor/src/claims.ts` checkClaims: `const plan = !backed && legal.some((l) => evidence.backsPlan(l.fen, l.uci));` is rejected only when `nowFramed(...)` is true. No part of the claims check reads \"best\" as a verbal evaluation, whatever the evidence.\n- Suggested fix: treat a BEST cue in the mention's clause like the now cue for plan-only moves (reuse nowFramed's clause logic), and mirror it in evals/src/graders.ts so the claims check and the grader agree.\n- The prompt (v3) already tells the tutor not to do this, so it should be rare.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Feature"
+              },
+              "content": {
+                "number": 84,
+                "title": "Choose how strong the bot is, from beginner (500) to master (2500)",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/84",
+                "state": "OPEN",
+                "body": "Implements: FR-1, FR-2, FR-3, NFR-3, NFR-14\n\n## What you'll be able to see or do\n\nWhen you start a new game, you pick how strong the bot is, from **500 to 2500 in steps of 100** (Lichess-style ratings, labelled as such). At 500 it plays like an absolute beginner: it hangs pieces, misses captures, ignores threats. At 2500 it plays like a strong master. The setting is saved with the game, so a refresh or restart keeps it. The default stays at today's 1400.\n\n## How to try it\n\n1. Start a new game and set the strength to 500. Within a few moves the bot gives away material a beginner would.\n2. Start another at 2000. It plays solid, punishing chess after the opening.\n3. Refresh mid-game: the strength shown is still the one you picked.\n4. Below 1320 the picker says the strength is **approximate** (see below).\n\n## Done when\n\n- The new-game screen has a strength picker, 500 to 2500 in steps of 100, labelled as Lichess-style ratings. Default 1400 (**FR-1**).\n- The strength is saved with the game and restored after a restart (**NFR-14**).\n- **Opening (FR-2):** the bot samples from the Lichess explorer bucket nearest the chosen strength.\n- **After the opening (FR-3):**\n  - 1320 to 2500: Stockfish's own `UCI_Elo` at the chosen value.\n  - 500 to 1300: Stockfish at full strength gives its top several moves, and code picks a worse one more often the lower the setting, with occasional outright blunders. All moves still come from the engine and the legal-move list, never from Claude (**FR-10**).\n- Settings under 1320 are shown as approximate in the UI.\n- Rough check, recorded in the PR: over a small batch of games, the bot at 800 loses clearly to Stockfish `UCI_Elo` 1320, and 1200 scores better than 800.\n- Bot latency stays within **NFR-3** at every setting.\n- `docs/requirements.md` carries amendment **A11** (FR-1, FR-2, FR-3 below).\n\n<details><summary>Technical notes</summary>\n\n**Decided with the user (2026-11-17):** Lichess scale, a per-game picker on the new-game screen with default 1400, and the floor at absolute beginner (500) with approximate strength below 1320.\n\n**Measured:** the pinned Stockfish 19 reports `option name UCI_Elo type spin default 1320 min 1320 max 3190` and `option name Skill Level type spin default 20 min 0 max 20` (run `uci` against `node_modules/.pnpm/stockfish@19.0.1/.../stockfish-19-lite-single.js`). Below 1320, `UCI_Elo` can't be used, and Skill Level 0 isn't much weaker.\n\n**Today:** strength is fixed in `config/tutor.json`: `bot.explorerRatings: [1200, 1400]`, `outOfBookElo: 1400`. It's used in `packages/chess-core/src/bot.ts:44-49,153,158` and the engine applies it at `packages/engine/src/stockfish-engine.ts:60-65`. #5 built the 1000–1400 bot this extends.\n\n**Explorer buckets:** as far as known, Lichess uses fixed buckets (0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500). Confirm before the brief. 100-point steps only change play after the opening.\n\n**Weakening sketch (500–1300):** MultiPV N, then sample by centipawn loss with a temperature, plus a blunder rate tied to the target. Both are tunable in `config/tutor.json` (a release artifact: changelog entry). Pure logic in chess-core, testable with a fake engine.\n\n**A11 wording (draft):**\n- **FR-1** …as White or Black, at a strength from 500 to 2500 (Lichess-style ratings, steps of 100), saved with the game.\n- **FR-2** …at the explorer rating bucket nearest the chosen strength…\n- **FR-3** …Stockfish at the chosen strength: its own `UCI_Elo` from 1320 up, and below 1320 a code-controlled weakening of engine moves, shown as approximate.\n\n**Spokes:** core-agent (bot.ts weakening and bucket mapping), engine-agent (if MultiPV for bestMove needs a change), server-agent (per-game setting, persistence), web-agent (picker). The tutor's context (FR-9 and others) may want to know the bot's strength. Out of scope unless it's trivial.\n\n**Follow-up (not filed):** a finer calibration of the sub-1320 curve, if the rough check or play shows it's off.\n\nFound by: coordinator conversation with the user, 2026-11-17.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": []
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 103,
+                "title": "See how each tutor answer was made: tools called, rounds, retries, first progress",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/103",
+                "state": "OPEN",
+                "body": "Implements: none\n\n## What you'll be able to see or do\n\nFor every tutor answer, Grafana shows how the answer was made:\n- which tools Claude called (`analyze_position`, `evaluate_move`, `exchange_on_square`, the opening explorer and so on)\n- how many rounds it took\n- whether its reply failed validation and needed the one retry\n- how long it took before the first \"Checking Nf3…\" progress message appeared\n\nYou can then check, on live games, that the tutor really asked the engine before quoting it (FR-10), and that the first progress message arrives within 1 second (NFR-1). This is also the clearest view of the hand-written tool loop for CCDV-F practice.\n\n## How to try it\n\n1. Once this ships, get a tutor question in a live game, or press Hint.\n2. In Grafana, run `{app=\"chess-tutor\"} | json | msg=\"tutor reply\"`. Each line shows `tools` (names, in order), `rounds`, `retried` and `firstProgressMs`.\n3. Run `{app=\"chess-tutor\"} | json | msg=\"tutor reply\" | firstProgressMs > 1000` to find answers that missed NFR-1's 1-second progress target.\n4. Run `sum by (retried) (count_over_time({app=\"chess-tutor\"} | json | msg=\"tutor reply\" [1d]))` to see how often validation needed a retry (NFR-8).\n\n## Done when\n\n- `TutorOutcome` (both ok and failed) reports, next to usage and ms: the tool names called in order, the number of model rounds, whether the reply was retried after failing validation, and the time until the first progress label. It's a versioned contract change in `packages/tutor`, logged in `prompts/CHANGELOG.md` if prompts or schemas change (FR-10, NFR-8, NFR-1).\n- The server's existing `tutor reply` and `tutor failed` lines carry those fields.\n- Tool **names** and counts only: no tool arguments, no FENs, no model text (NFR-17). A test checks this.\n- Evals still pass (NFR-10).\n- `docs/logging.md` gains the queries above (coordinator).\n\n<details><summary>Technical notes</summary>\n\n- `TutorOutcome` / `TutorUsage`: `packages/tutor/src/contract.ts:59`. The server logs `meta = { gameId, gameSource, kind, ok, ms, usage }` at `apps/server/src/games.ts:1153`. The first progress label is emitted at games.ts ~1123 (`tutor_progress`), so firstProgressMs could also be measured server-side from the ask's start.\n- **Blocked by #44:** parked PR #89 rewrites most of `packages/tutor/src` and evals, so this waits until #89 merges. Then it's tutor-agent (contract and tool loop) plus server-agent (log fields), in sequence.\n\nFound by: the requirement-by-requirement logging review with the user, 2026-11-28.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": [
+                    {
+                      "name": "from-you"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "status": {
+                "name": "Todo"
+              },
+              "priority": {
+                "name": "P2"
+              },
+              "kind": {
+                "name": "Engineering"
+              },
+              "content": {
+                "number": 112,
+                "title": "Dashboard progress counts issues that mention a requirement, not ones that work on it",
+                "url": "https://github.com/daveharmswebdev/chess-tutor/issues/112",
+                "state": "OPEN",
+                "body": "Implements: none\n\n## What you'll be able to see or do\n\nThe dashboard's \"Against the plan\" panel counts a feature as shipped, in progress or not started from the issues that **work on** it, not from every issue that happens to **mention** it. When you see \"11 / 41 shipped\", each number traces back to issues that actually built that feature.\n\n## Why it's wrong today\n\nThe dashboard (`src/fetch/progress.ts` and `digest.ts` in chess-tutor-dashboard) links an issue to a requirement whenever `FR-n` or `NFR-n` appears anywhere in the issue's title or body. A feature counts as shipped only when every linked issue is Done. Mentioning a requirement for context therefore counts the same as working on it:\n\n- **#62** (daily demo rotation, P3, open) names 15 requirement IDs because it describes what each day's demo shows. It holds FR-1, FR-2, FR-11, FR-12, FR-24, FR-25 and others at \"in progress\".\n- **#83** (the glossary itself, Done) names 11 IDs as examples, so it counts as shipped work on NFR-1, NFR-14, FR-25, FR-30 and others.\n- **#84** names FR-9 only in passing (\"the tutor's context (FR-9 and others)\"), so FR-9 shows #84 as its open work.\n- **#104** (engine and explorer logging) now counts toward \"Keys and secrets are never stored in the code\" (NFR-12), because it says the token is never logged.\n\nThe more carefully we trace requirements in issues (as CLAUDE.md asks), the less accurate the panel gets.\n\n## How to try it\n\n1. Once this ships, open the dashboard's Progress panel.\n2. Expand \"Coaching during the game\". FR-11 (arrows) no longer lists #62. FR-9 lists only issues that build the opening-plan explanation.\n3. On any issue, the `Implements:` line names exactly the requirements it counts toward.\n\n## Done when\n\n- Every issue body has one line, `Implements: FR-3, NFR-3` (or `Implements: none` for pure engineering or process work). The dashboard counts only the IDs on that line. Mentions elsewhere in the text are ignored.\n- The dashboard's counting rule changes to read that line (dashboard repo, its own PR). Its fine print on the page says so in plain words.\n- `/triage` and the issue template write the line, and a CI check in chess-tutor fails on an open issue without one.\n- Every existing issue, open and closed, is backfilled. The coordinator drafts each issue's `Implements:` line and the owner approves the list before any issue is edited.\n- Before and after numbers for the panel are recorded in the PR.\n\n<details><summary>Technical notes</summary>\n\n- Extraction today: `requirementIds()` in `chess-tutor-dashboard/src/fetch/digest.ts` (regex over title and body), used by `buildProgress()` in `src/fetch/progress.ts` (rule \"every-issue-done\").\n- Merged PRs are already listed only as evidence, not counted (`prs` in `buildProgress`). Their IDs can stay as they are.\n- Issues mentioning the most IDs: #62 (15), #83 (11), #7 (8), #84 (7), #82 (6).\n- The glossary (labels) is already enforced separately by #110 / A12. This issue is only about which issues count toward each label.\n- Two repos: chess-tutor (template, /triage, CI check, backfill) and chess-tutor-dashboard (counting rule). Do the chess-tutor half first, so the dashboard switches over only once every issue has the line.\n\nFound by: the coordinator, reviewing the dashboard's Progress panel with the owner, 2026-11-28.\n</details>\n",
+                "repository": {
+                  "nameWithOwner": "daveharmswebdev/chess-tutor"
+                },
+                "labels": {
+                  "nodes": [
+                    {
+                      "name": "from-you"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

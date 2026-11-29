@@ -6,6 +6,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { DashboardConfig } from "../config.ts";
 import type { Demo } from "../types.ts";
 
 type Env = Record<string, string | undefined>;
@@ -18,6 +19,8 @@ const IN_PROGRESS = new Set(["created", "queued", "build_in_progress", "update_i
 // ---------------------------------------------------------------- waiting for the live version
 
 export interface WaitDeps {
+  /** config.app: health.path and reportsCommit, render.service. */
+  config: DashboardConfig;
   env: Env;
   fetch: typeof fetch;
   now: () => number; // ms since epoch
@@ -51,10 +54,10 @@ function failure(err: unknown): string {
 
 type Health = { commit: string; seen: string } | { commit: null; seen: string };
 
-async function checkHealth(f: typeof fetch, appUrl: string): Promise<Health> {
+async function checkHealth(f: typeof fetch, appUrl: string, path: string): Promise<Health> {
   let res: Response;
   try {
-    res = await f(new URL("/api/health", appUrl).toString(), { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    res = await f(new URL(path, appUrl).toString(), { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch (err) {
     return { commit: null, seen: `health check: ${failure(err)}` };
   }
@@ -95,15 +98,22 @@ async function render<T>(f: typeof fetch, path: string, key: string): Promise<T>
  * Render deploy is not in progress and, if it is live, its commit equals the health commit.
  * A failed deploy leaves the old version serving, so the health commit is accepted then.
  * A failing request is just another poll. Times out after DEMO_WAIT_MINUTES.
+ * The service and health path come from config.app; without config.app.render, Render is not asked.
+ * An app whose health does not report its commit (config.app.health.reportsCommit false) can't
+ * confirm a version, so that is said plainly at once instead of polling (P-2).
  */
 export async function waitForLiveVersion(deps: WaitDeps): Promise<WaitResult> {
-  const { env, now, sleep } = deps;
+  const { config, env, now, sleep } = deps;
+  if (!config.app.health.reportsCommit) {
+    return { ok: false, reason: "The live app's health check does not report which version it runs, so the demo cannot confirm the version it records." };
+  }
   const f = deps.fetch;
   const pollMs = positive(env.DEMO_POLL_SECONDS, 20) * 1000;
   const waitMinutes = positive(env.DEMO_WAIT_MINUTES, 20);
   const deadline = now() + waitMinutes * 60_000;
   const key = env.RENDER_API_KEY || null;
-  const serviceName = env.RENDER_SERVICE_NAME || "chess-tutor";
+  const serviceName = config.app.render?.service;
+  const healthPath = config.app.health.path;
   let service: { id: string; url: string | null } | null = null;
   let lastSeen = "nothing yet";
 
@@ -112,7 +122,7 @@ export async function waitForLiveVersion(deps: WaitDeps): Promise<WaitResult> {
     let deployReady = true;
     let deployCommit: string | null = null; // set only when the newest deploy is live
 
-    if (key) {
+    if (key && serviceName !== undefined) {
       try {
         if (!service) {
           const services = await render<RenderService[]>(f, `/services?name=${encodeURIComponent(serviceName)}&limit=1`, key);
@@ -138,7 +148,7 @@ export async function waitForLiveVersion(deps: WaitDeps): Promise<WaitResult> {
 
     const appUrl = env.APP_URL || service?.url || null; // an unset Actions variable arrives as ""
     if (appUrl) {
-      const health = await checkHealth(f, appUrl);
+      const health = await checkHealth(f, appUrl, healthPath);
       seen.unshift(health.seen);
       if (health.commit && deployReady && (deployCommit === null || deployCommit === health.commit)) {
         return { ok: true, version: health.commit, url: appUrl };
@@ -159,6 +169,8 @@ export async function waitForLiveVersion(deps: WaitDeps): Promise<WaitResult> {
 // ---------------------------------------------------------------- the demo result
 
 export interface ResultDeps {
+  /** config.app.repo: the repo the version link points into. */
+  config: DashboardConfig;
   env: Env;
   readLog: (path: string) => Promise<string>;
   now: () => Date;
@@ -203,7 +215,7 @@ export async function buildDemoResult(deps: ResultDeps): Promise<Demo> {
   const { env } = deps;
   const run = runLink(env);
   const planned = plannedStart(env);
-  const repo = env.TARGET_REPO || "daveharmswebdev/chess-tutor";
+  const repo = deps.config.app.repo;
   const videoUrlEnv = env.DEMO_VIDEO_URL ?? "";
   const allSucceeded = env.LIVE_OUTCOME === "success" && env.DEMO_OUTCOME === "success" && env.UPLOAD_OUTCOME === "success";
   const version = env.DEMO_VERSION && SHA.test(env.DEMO_VERSION) ? env.DEMO_VERSION : null;
