@@ -33,7 +33,6 @@ flowchart LR
   C --> D["Dev opens their AI CLI there:<br/>Claude Code, Copilot CLI or Codex"]
   D --> E["The CLI reads AGENTS.md,<br/>runs the interview"]
   E --> F["init writes everything else<br/>(section 3)"]
-  P["Claude Code only, optional:<br/>/plugin marketplace add …<br/>then /client-dashboard"] -.-> E
 ```
 
 | What runs where | Needs an AI CLI? |
@@ -564,6 +563,7 @@ The chess-tutor POC made choices that are fine for a demo and not fine for a pay
 | Demo video storage | GitHub Release assets | Object storage (e.g. Cloudflare R2), served through the password-protected server | Release assets on a private repo can't be played from the page |
 | Access | One shared password | One shared password per client | Per-user logins stay out of scope for v1 |
 | Tokens | One personal token | One fine-grained token per dashboard, read-only, scoped to one repo + board | Limits damage if leaked |
+| Dispatch token on the host | `GH_DISPATCH_TOKEN` (Actions read/write on the dashboard repo) lives on the Render service so the slot clock can start runs on time (`render.yaml`). This contradicts P-6's "the service holds only the password". | Keep it, scoped to the dashboard repo only, and correct P-6 to say so | The slot clock needs it; the rule should say what's true |
 | Deploy-status key | Render key with full account access, in CI | The narrowest read-only key the app's host offers, in CI only. Render has no scoped keys, so for Render this is documented as a known risk. | Limits damage if leaked |
 | Dashboard hosting | Render web service | Any container host, or Render (section 5) | Not every 40AU team uses Render |
 
@@ -597,6 +597,22 @@ flowchart LR
 | **Later** | `client-dashboard` repo | GitLab first (code host, boards and a GitLab CI wrapper), then Bitbucket with Jira, deploy-status adapters for Railway, AWS, GCP and Azure, host-specific recipes, R2 video storage, usage module; Codex support in `ai install` (decision 15) | On demand | — |
 
 Estimates are rough, not commitments.
+
+### From the critique: parked, with the phase it must be settled before
+
+`kit-plan-critique.md` (Nov 29) raised these. They don't block phase 1, so they're parked rather than designed now.
+
+| Point | Settle before | What's needed |
+| --- | --- | --- |
+| Packaging: TypeScript installed from a git tag, with a `bin` for `pnpm dlx`. Node won't strip types under `node_modules`. | Phase 2 | A spike: a build step, or tsx everywhere |
+| Actions minutes: in a private repo, the two workflows' 72 daily ticks bill about 2,200–4,400 minutes a month per dashboard | Phase 2 | Check billing and 40AU's plan; fewer ticks, or a cheaper way to decide |
+| The merge ping: a workflow and a token with Contents write on the dashboard repo, stored in the app repo | Phase 3 | An interview question and a checklist line; pathway A depends on it |
+| Upgrades: the kit's CI can't see private project snapshots, so it can't prove old ones still render (O-4) | Phase 3 | A local "render all my snapshots" check that runs before upgrading |
+| Org-owned boards: `fetchBoard` queries `user(login:)` only | Phase 4 | An org query. Every 40AU project's board would be org-owned. |
+| Client permission: issue titles, PR text and commits leave the client's repo | Phase 4 | Who at 40AU or the client signs off |
+| Ownership: who fixes a wrong page at 7am, who upgrades N thin repos, who holds the kit when Dave is on a client | Phase 4 | Named owners |
+| Decision 15, and the critique's case for a plain interactive `init` with no AI tooling pack | Phase 3 | Decide with what phase 1b taught us |
+| Also: hosting cost and who pays, password rotation and client offboarding, projects with several repos, uptime monitoring (O-3) | Phase 4 | — |
 
 > Dave:
 
@@ -637,7 +653,7 @@ This repo's current tooling was built to **run one dashboard day to day**. `/cyc
 | `/kit-orient` | Where are we? Reads `kit-plan.md` and reports the current phase, its "done when" checks (pass or fail), open decisions, and which tasks can start | Runs `/parity` and `/coupling-scan` and reads their results | All |
 | `/decouple <hardcode>` | The recipe for one unit of phase 1 work: find every use of one hardcode, add the config field to the schema, route the code through it, prove nothing changed, then delegate it | — (recipe; calls `/delegate` and `/parity`) | 1 |
 | `/parity` | Renders every committed snapshot with the code at a base commit and at HEAD, then diffs the HTML. Also builds a snapshot from fixtures both ways and diffs the JSON. Any difference fails, with the diff shown | ✅ all of it | 1, 2 |
-| `/coupling-scan` | Counts chess-tutor, Render, `daveharmswebdev` and other vendor or project names outside adapters, recipes and config. Phase 1 is done when the count is zero | ✅ all of it | 1, 2 |
+| `/coupling-scan` | Counts project and vendor names (chess-tutor, `daveharmswebdev`, Render) **and conventions** (column names, the from-the-client label, Kind and priority values, the Done status, the CI workflow name, base branch, health path, issue numbers in page text) outside the config. Phase 1 is done when the count is zero | ✅ all of it | 1, 2 |
 | `/adapter <kind> <provider>` | Scaffolds a new adapter and runs the conformance tests every adapter of that kind must pass | ✅ scaffold and tests | Later |
 
 ### How a phase 1 task flows
