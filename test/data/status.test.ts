@@ -42,7 +42,7 @@ describe("fetchStatus degrades honestly (P-2)", () => {
       "app.example/api/health": () => new Response("down", { status: 503 }),
       "api.github.com": () => json({ message: "nope" }, 500),
     });
-    const s = await fetchStatus(gitHub(process.env, "test-agent"), smallConfig(), process.env);
+    const s = await fetchStatus(gitHub(process.env, "test-agent", { sleep: async () => {} }), smallConfig(), process.env);
     expect(s.deployUnavailable).toMatch(/^Render could not be reached/);
     expect(s.health).toMatchObject({ ok: false, httpStatus: 503 });
     expect(s.ci).toBeNull();

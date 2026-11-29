@@ -97,7 +97,7 @@ afterEach(() => {
 });
 
 function build(over: Partial<BuildSnapshotInput> = {}): Promise<Snapshot> {
-  return buildSnapshot({ config: loadConfig(DEFAULT_CONFIG_PATH), env: ENV, now: NOW, root: `${root}/`, warn: (m) => warnings.push(m), ...over });
+  return buildSnapshot({ config: loadConfig(DEFAULT_CONFIG_PATH), env: ENV, now: NOW, root: `${root}/`, warn: (m) => warnings.push(m), gitHubOptions: { sleep: async () => {} }, ...over });
 }
 const text = (s: Snapshot) => JSON.stringify(s, null, 2) + "\n";
 

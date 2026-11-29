@@ -10,7 +10,7 @@ import type { AppEvents, Snapshot } from "../types.ts";
 import { loadSnapshotDemo, planDemo } from "./demo.ts";
 import { buildDigest, fetchBoard, fetchMergedPrs } from "./digest.ts";
 import { fetchAppEvents } from "./events.ts";
-import { gitHub, userAgent, type Env } from "./github.ts";
+import { gitHub, userAgent, type Env, type GitHubOptions } from "./github.ts";
 import { parseGlossarySource } from "./glossary-source.ts";
 import { buildProgress, type Glossary } from "./progress.ts";
 import { snapshotDate } from "./snapshot-date.ts";
@@ -25,6 +25,8 @@ export interface BuildSnapshotInput {
   root: string;
   /** Where warnings go (a field left out, a feed unavailable). Default console.warn. */
   warn?: (message: string) => void;
+  /** Sleep and clock for the GitHub client's retries (#60); tests pass a no-op sleep. Default real time. */
+  gitHubOptions?: GitHubOptions;
 }
 
 export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot> {
@@ -32,7 +34,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
   const warn = input.warn ?? ((m: string) => console.warn(m));
   const repo = config.app.repo;
   const timezone = config.dashboard.timezone;
-  const gh = gitHub(env, userAgent(config.dashboard.repo));
+  const gh = gitHub(env, userAgent(config.dashboard.repo), input.gitHubOptions);
 
   // Today in the dashboard's timezone, or SNAPSHOT_DATE when the Demo workflow passes the date it took at job start (#6).
   const date = snapshotDate(env, now, timezone);
