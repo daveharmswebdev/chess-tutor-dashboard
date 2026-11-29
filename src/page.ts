@@ -1,5 +1,5 @@
 import { loadConfig, type DashboardConfig } from "./config.ts";
-import type { AppEvent, BoardItem, Demo, RequirementProgress, ShippedPr, Snapshot } from "./types.ts";
+import type { AppEvent, BoardItem, Demo, Progress, RequirementProgress, ShippedPr, Snapshot } from "./types.ts";
 
 const esc = (s: string | number | null | undefined) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -229,8 +229,8 @@ function work(s: Snapshot, n: string): string {
   </section>`;
 }
 
-function progress(s: Snapshot, n: string): string {
-  const p = s.progress;
+/** Progress vs plan (D-3). Only rendered when the snapshot carries progress (#49, O-4). */
+function progress(s: Snapshot, p: Progress, n: string): string {
   const pct = (n: number) => (p.total ? (100 * n) / p.total : 0);
   const groups = [...new Set(p.requirements.map((r) => r.group))];
   const repoUrl = `https://github.com/${s.repo}`;
@@ -386,8 +386,8 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
   <div class="container">
     ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest, config.page.prTitleNote, opts.latestVideo)}${s.appEvents === undefined ? "" : `
     ${appEvents(s, num())}`}
-    ${work(s, num())}
-    ${progress(s, num())}${comingNext(s, num, config.page.upcoming)}
+    ${work(s, num())}${s.progress === undefined ? "" : `
+    ${progress(s, s.progress, num())}`}${comingNext(s, num, config.page.upcoming)}
   </div>
 </main>
 <footer class="footer">

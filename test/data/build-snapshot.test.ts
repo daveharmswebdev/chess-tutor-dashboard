@@ -4,14 +4,15 @@
  * user data dropped); Render and health are rebuilt from the committed snapshot of 2026-11-29; the
  * event feed is the existing ops-events fixture. A stubbed fetch rejects any URL it doesn't expect (P-6).
  */
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildSnapshot, type BuildSnapshotInput } from "../../src/fetch/build-snapshot.ts";
+import { buildSnapshot, summaryLine, type BuildSnapshotInput } from "../../src/fetch/build-snapshot.ts";
 import type { Snapshot } from "../../src/types.ts";
 import { DEFAULT_CONFIG_PATH, loadConfig } from "../../src/config.ts";
+import { testConfig } from "./test-config.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const GOLDEN = new URL("./fixtures/snapshot-golden.json", import.meta.url);
@@ -134,7 +135,7 @@ describe("buildSnapshot: chess-tutor from recorded responses (#47, O-4)", () => 
     });
     const s = await build();
     expect([s.digest.shippedToday, s.digest.shippedThisWeek, s.digest.needsYou, s.digest.inProgress, s.digest.upNext]).toEqual([[], [], [], [], []]);
-    expect(s.progress.shipped).toBe(0);
+    expect(s.progress?.shipped).toBe(0);
     expect(s.status.ci).toBeNull();
     expect(s.status.deploy).toBeNull();
     expect(s.status.deployUnavailable).toBeNull();
@@ -191,7 +192,6 @@ const MTIB = {
   services: "https://api.render.com/v1/services?name=my-team-is-better-api&limit=1",
   deploys: "https://api.render.com/v1/services/srv-mtib/deploys?limit=1",
   health: `${MTIB_APP}/health`,
-  events: `${MTIB_APP}/ops/events?date=2026-11-29`,
 };
 const issueNode = (number: number, status: string, labels: string[], body = "") => ({
   status: { name: status },
@@ -247,7 +247,6 @@ const mtibRoutes = (): Record<string, Route> => ({
   [MTIB.services]: () => json(JSON.stringify([{ service: { id: "srv-mtib", name: "my-team-is-better-api", serviceDetails: { url: MTIB_APP } } }])),
   [MTIB.deploys]: () => json(JSON.stringify([{ deploy: { status: "live", finishedAt: "2026-11-29T10:10:00Z", commit: { id: "b".repeat(40), message: "Faster scores (#7)" } } }])),
   [MTIB.health]: () => json('{"status":"ok"}'),
-  [MTIB.events]: () => json(fixture("ops-events-empty.json")),
 });
 
 describe("buildSnapshot: the my-team-is-better config (#47, K-1, K-2)", () => {
@@ -272,5 +271,102 @@ describe("buildSnapshot: the my-team-is-better config (#47, K-1, K-2)", () => {
     expect(snapshot.status.health).toMatchObject({ ok: true, httpStatus: 200 });
     expect(snapshot.status.deploy).toMatchObject({ status: "live", commitUrl: `https://github.com/daveharmswebdev/my-team-is-better/commit/${"b".repeat(40)}` });
     expect(snapshot.status.ci).toMatchObject({ conclusion: "success" });
+  });
+});
+
+// ---------------------------------------------------------------- optional modules (#49, K-2)
+
+/** Every optional-module field the snapshot can carry. */
+const MODULE_FIELDS = ["progress", "glossarySource", "demo", "demoPlannedAt", "appEvents"] as const;
+const present = (s: Snapshot) => MODULE_FIELDS.filter((f) => f in s);
+/** Env that would make the demo code fail if it ran: a result file that isn't there and a bad DEMO_TIME. */
+const DEMO_TRAPS = { DEMO_RESULT_FILE: "/nonexistent/demo-result.json", DEMO_TIME: "not-a-time" };
+const NO_WORDING = "The dashboard's wording for app events (glossary.json) could not be read, so the app's events are not shown.";
+
+describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () => {
+  it("chess-tutor's config has every module on, so every module field is there", async () => {
+    stubFetch(recorded());
+    const s = await build();
+    expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt", "appEvents"]);
+    expect(summaryLine("out.json", s)).toBe(
+      `Wrote out.json: ${s.digest.shippedToday.length} shipped today, ${s.progress!.shipped}/${s.progress!.total} requirements shipped, health up, deploy ${s.status.deploy!.status}, app events ${s.appEvents!.events!.length} (0 unworded)`,
+    );
+  });
+
+  it("progress off: no progress or glossarySource, and glossary.source.json is never read (D-3)", async () => {
+    // A directory where the file should be: reading it would warn "glossarySource omitted".
+    rmSync(join(root, "glossary.source.json"));
+    mkdirSync(join(root, "glossary.source.json"));
+    stubFetch(recorded());
+    const s = await build({ config: testConfig((c) => (c.modules.progress = false)) });
+    expect(present(s)).toEqual(["demo", "demoPlannedAt", "appEvents"]);
+    expect(warnings).toEqual([]);
+    // Events still take their wording from glossary.json.
+    expect(s.appEvents).toMatchObject({ unavailable: null });
+    expect(s.appEvents!.events!.length).toBeGreaterThan(0);
+    expect(summaryLine("out.json", s)).toContain(" shipped today, progress off, ");
+  });
+
+  it("demo off: no demo or demoPlannedAt, and the demo result and plan are never looked at (D-6)", async () => {
+    stubFetch(recorded());
+    const s = await build({ config: testConfig((c) => (c.modules.demo = false)), env: { ...ENV, ...DEMO_TRAPS } });
+    expect(present(s)).toEqual(["progress", "glossarySource", "appEvents"]);
+    expect(warnings).toEqual([]);
+  });
+
+  it("demo on with the same env does read them (the trap above is real)", async () => {
+    stubFetch(recorded());
+    await expect(build({ env: { ...ENV, ...DEMO_TRAPS } })).rejects.toThrow(/demo result file/);
+  });
+
+  it("events off: no appEvents and no request to the event feed (D-8)", async () => {
+    const calls = stubFetch(recorded());
+    const s = await build({ config: testConfig((c) => (c.modules.events = false)) });
+    expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt"]);
+    expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
+    expect(calls.some((c) => c.url.includes("/ops/"))).toBe(false);
+    expect(summaryLine("out.json", s)).toMatch(/, app events off$/);
+  });
+
+  it("events on reads the feed at config.events.path", async () => {
+    const custom = "https://chess-tutor-hyb9.onrender.com/api/activity?date=2026-11-29";
+    const { [CHESS.events]: _old, ...routes } = recorded();
+    const calls = stubFetch({ ...routes, [custom]: () => json(fixture("ops-events-2026-11-29.json")) });
+    const s = await build({ config: testConfig((c) => (c.events = { path: "/api/activity" })) });
+    expect(calls.map((c) => c.url)).toContain(custom);
+    expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
+    expect(s.appEvents).toMatchObject({ unavailable: null });
+    expect(s.appEvents!.events!.length).toBeGreaterThan(0);
+  });
+
+  it("events on without glossary.json: appEvents unavailable in plain words, no crash, no feed request (P-2)", async () => {
+    rmSync(join(root, "glossary.json"));
+    const calls = stubFetch(recorded());
+    const s = await build({ config: testConfig((c) => (c.modules.progress = false)) });
+    expect(s.appEvents).toEqual({ checkedAt: NOW.toISOString(), events: null, unavailable: NO_WORDING, unworded: 0 });
+    expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
+    expect(warnings).toEqual([`Warning: app events unavailable: ${NO_WORDING}`]);
+  });
+
+  it("events on with a glossary.json that is not JSON: the same plain reason (P-2)", async () => {
+    writeFileSync(join(root, "glossary.json"), "{ not json");
+    stubFetch(recorded());
+    const s = await build({ config: testConfig((c) => (c.modules.progress = false)) });
+    expect(s.appEvents).toMatchObject({ events: null, unavailable: NO_WORDING });
+  });
+
+  it("all off (my-team-is-better): no module fields, no glossary files needed, no feed or demo reads (K-2)", async () => {
+    rmSync(join(root, "glossary.json"));
+    rmSync(join(root, "glossary.source.json"));
+    const calls = stubFetch(mtibRoutes());
+    const s = await build({ config: loadConfig(MTIB_CONFIG), env: { ...ENV, ...DEMO_TRAPS } });
+    expect(existsSync(join(root, "glossary.json"))).toBe(false);
+    expect(existsSync(join(root, "glossary.source.json"))).toBe(false);
+    expect(present(s)).toEqual([]);
+    expect(new Set(calls.map((c) => c.url))).toEqual(new Set(Object.values(MTIB)));
+    expect(warnings).toEqual([]);
+    const line = summaryLine("out.json", s);
+    expect(line).toContain("1 shipped today, progress off, ");
+    expect(line).toMatch(/, app events off$/);
   });
 });

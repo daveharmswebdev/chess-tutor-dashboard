@@ -152,9 +152,9 @@ describe("progress fine print and evidence links follow Progress.rule (D-3, P-1,
   };
   const everyIssueDone = (): Snapshot => {
     const s = fixture();
-    const base = s.progress.requirements;
+    const base = s.progress!.requirements;
     s.progress = {
-      ...s.progress,
+      ...s.progress!,
       rule: "every-issue-done",
       requirements: [
         { ...base[0]!, id: "FR-1", state: "shipped", prs: [25, 24, 19], doneIssues: [5, 6, 23], openIssues: [] },
@@ -192,7 +192,7 @@ describe("progress fine print and evidence links follow Progress.rule (D-3, P-1,
 
   it("with rule every-issue-done but doneIssues missing on a row, renders without crashing (O-4)", () => {
     const s = everyIssueDone();
-    delete s.progress.requirements[0]!.doneIssues;
+    delete s.progress!.requirements[0]!.doneIssues;
     const html = panel(renderPage(s, ["2026-11-16"], true));
     expect(html).not.toMatch(/>\s*(undefined|null|NaN)\s*</);
     expect(reqRow(html, "FR-1")).toContain(`<span class="refs"></span>`);

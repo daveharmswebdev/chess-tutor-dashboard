@@ -17,7 +17,9 @@ export interface Snapshot {
   repo: string; // owner/name of the project being reported on
   status: Status;
   digest: Digest;
-  progress: Progress;
+  // Progress vs plan (D-3). Absent: the progress module is off (#49, modules.progress false), so the
+  // page shows no progress section. Every snapshot before #49 has it.
+  progress?: Progress;
   // The evening demo video (#6, D-6). Absent: the snapshot predates the feature (no panel).
   // null: no demo has been recorded for this date yet (today: "not run yet"; earlier day: "none ran").
   demo?: Demo | null;

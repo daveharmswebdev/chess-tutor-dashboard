@@ -33,6 +33,7 @@ const feed = (date: string, events: unknown[]) => body(JSON.stringify({ version:
 function input(over: Partial<AppEventsInput> = {}): AppEventsInput {
   return {
     appUrl: "https://app.example",
+    path: "/ops/events",
     token: TOKEN,
     repo: "o/r",
     date: "2026-11-28",
@@ -84,6 +85,19 @@ describe("fetchAppEvents reads the app's day (D-8)", () => {
       expect(new URL(c.url).pathname).toBe("/ops/events");
       expect(c.auth).toBe(`Bearer ${TOKEN}`);
     }
+  });
+
+  it("reads the feed at the configured path, not a fixed one (#49, K-2)", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal("fetch", async (u: string | URL) => {
+      const url = new URL(String(u));
+      calls.push(url.toString());
+      if (url.origin === "https://app.example" && url.pathname === "/api/v2/activity") return feed(url.searchParams.get("date") ?? "", []);
+      throw new Error(`unexpected network call in test: ${url}`);
+    });
+    const r = await fetchAppEvents(input({ path: "/api/v2/activity" }));
+    expect(r).toMatchObject({ events: [], unavailable: null });
+    expect(calls.sort()).toEqual(["https://app.example/api/v2/activity?date=2026-11-28", "https://app.example/api/v2/activity?date=2026-11-29"]);
   });
 
   it("does not ask for a UTC day that is still in the future (it would answer 400)", async () => {
