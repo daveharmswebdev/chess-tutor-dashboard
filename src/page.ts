@@ -1,7 +1,18 @@
+import { loadConfig, type DashboardConfig } from "./config.ts";
 import type { AppEvent, BoardItem, Demo, RequirementProgress, ShippedPr, Snapshot } from "./types.ts";
 
 const esc = (s: string | number | null | undefined) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/**
+ * Config wording, word for word (P-1), made HTML-safe. An apostrophe stays raw so today's wording
+ * renders as it always has; that is safe because every attribute in the page is double-quoted.
+ */
+const cfg = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** The repo's own config, read once on first use. */
+let defaultConfig: DashboardConfig | undefined;
+const repoConfig = () => (defaultConfig ??= loadConfig());
 
 const a = (url: string | null | undefined, text: string, cls = "") =>
   url ? `<a href="${esc(url)}"${cls ? ` class="${cls}"` : ""} target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
@@ -55,10 +66,10 @@ function sectionHead(n: string, label: string, title: string): string {
   return `<div class="section-head"><span class="section-label">${esc(n)} · ${esc(label)}</span><h2>${title}</h2></div>`;
 }
 
-function prRow(p: ShippedPr, tz: string): string {
+function prRow(p: ShippedPr, tz: string, prTitleNote: string): string {
   const words = p.clientNote
     ? esc(p.clientNote)
-    : `${esc(p.title)} <span class="tag" title="Plain-language client notes on every change are being added (chess-tutor #61). Until then this is the change's title.">PR title</span>`;
+    : `${esc(p.title)} <span class="tag" title="${cfg(prTitleNote)}">PR title</span>`;
   return `<li class="row">
     <span class="row-date"><span class="row-day">${esc(fmt(p.mergedAt, tz, { day: "numeric" }))}</span><span class="mono-label">${esc(fmt(p.mergedAt, tz, { month: "short" }))}</span></span>
     <span class="row-body"><span class="row-title">${words}</span><span class="mono-label">${esc(time(p.mergedAt, tz))}</span></span>
@@ -144,14 +155,14 @@ function demoCard(s: Snapshot, isToday: boolean, latest?: LatestVideo): string {
   return `<div class="card pane demo"><h3>${esc("Today's demo video")}</h3>${body}</div>`;
 }
 
-function shipped(s: Snapshot, isToday: boolean, latest?: LatestVideo): string {
+function shipped(s: Snapshot, isToday: boolean, prTitleNote: string, latest?: LatestVideo): string {
   const d = s.digest;
   const tz = s.timezone;
   const today = d.shippedToday.length
-    ? `<ul class="rows">${d.shippedToday.map((p) => prRow(p, tz)).join("")}</ul>`
+    ? `<ul class="rows">${d.shippedToday.map((p) => prRow(p, tz, prTitleNote)).join("")}</ul>`
     : `<p class="quiet">Nothing new went live in the last 24 hours. Quiet days are usually testing and groundwork; what's in progress is listed below.</p>`;
   const week = d.shippedThisWeek.length
-    ? `<details class="fold"${d.shippedToday.length ? "" : " open"}><summary><span class="mono-label">Earlier this week</span> <span class="count">${d.shippedThisWeek.length}</span></summary><ul class="rows">${d.shippedThisWeek.map((p) => prRow(p, tz)).join("")}</ul></details>`
+    ? `<details class="fold"${d.shippedToday.length ? "" : " open"}><summary><span class="mono-label">Earlier this week</span> <span class="count">${d.shippedThisWeek.length}</span></summary><ul class="rows">${d.shippedThisWeek.map((p) => prRow(p, tz, prTitleNote)).join("")}</ul></details>`
     : "";
   return `<section class="block">${sectionHead("01", "Shipped", "What went <em>live</em>")}${today}${week}${s.demo === undefined ? "" : demoCard(s, isToday, latest)}</section>`;
 }
@@ -263,16 +274,27 @@ function progress(s: Snapshot, n: string): string {
   </section>`;
 }
 
-function comingNext(s: Snapshot, n: string): string {
+const COUNT_WORDS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+/**
+ * The config's upcoming cards (#48, K-1), in order. A card marked untilSnapshotHas "demo" leaves once
+ * the snapshot carries the demo field, because the demo card then lives in Shipped (#6). With no card
+ * shown the section is left out (empty string) and takes no section number.
+ */
+function comingNext(s: Snapshot, num: () => string, upcoming: DashboardConfig["page"]["upcoming"]): string {
   const issue = (n: number) => a(`https://github.com/${s.repo}/issues/${n}`, `#${n}`);
-  // Once the snapshot carries the demo field, the demo card lives in Shipped (#6).
-  const demoShipped = s.demo !== undefined;
-  return `<section class="block">
-    ${sectionHead(n, "Coming next", demoShipped ? "One more <em>window</em> in" : "Two more <em>windows</em> in")}
+  const shown = upcoming.filter((c) => !(c.untilSnapshotHas === "demo" && s.demo !== undefined));
+  if (shown.length === 0) return "";
+  const count = COUNT_WORDS[shown.length - 1] ?? String(shown.length);
+  const heading = `${count} more <em>${shown.length === 1 ? "window" : "windows"}</em> in`;
+  const cards = shown
+    .map((c) => `      <div class="card pane soon"><span class="card-index">${cfg(c.label)}</span><h3>${cfg(c.title)}</h3><p class="quiet">${cfg(c.text)} Being built in ${issue(c.issue)}.</p></div>\n`)
+    .join("");
+  return `
+    <section class="block">
+    ${sectionHead(num(), "Coming next", heading)}
     <div class="split">
-${demoShipped ? "" : `      <div class="card pane soon"><span class="card-index">Daily</span><h3>Today's demo video</h3><p class="quiet">A short video of the live app each day, with the tutor catching a planned mistake. Being built in ${issue(59)}.</p></div>
-`}      <div class="card pane soon"><span class="card-index">Daily</span><h3>Usage and health</h3><p class="quiet">Games played, tutor replies, response times, errors and AI cost for the day. Being built in ${issue(60)}.</p></div>
-    </div>
+${cards}    </div>
   </section>`;
 }
 
@@ -294,6 +316,8 @@ export interface RenderOptions {
   requestedDate?: boolean;
   /** Shown in the demo card only when the rendered snapshot has no playable video of its own (#41, D-6). */
   latestVideo?: LatestVideo;
+  /** The dashboard config (#48, K-1). Absent: the repo's own dashboard.config.json. */
+  config?: DashboardConfig;
 }
 
 /** Strictly more than 26 hours: two missed runs of the twice-daily Snapshot Action (#3). */
@@ -319,7 +343,9 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
     .slice(0, 14)
     .map((d) => (d === s.date ? `<span class="hist-current">${esc(d)}</span>` : `<a href="/?date=${esc(d)}">${esc(d)}</a>`))
     .join("");
-  const dashRepo = process.env.DASHBOARD_REPO ?? "daveharmswebdev/chess-tutor-dashboard";
+  const config = opts.config ?? repoConfig();
+  const { repo: dashRepo, branch: dashBranch } = config.dashboard;
+  const project = cfg(config.project.name);
   // Shipped is 01; the sections after it are numbered in render order, so an optional one shifts the rest.
   let section = 1;
   const num = () => String(++section).padStart(2, "0");
@@ -328,7 +354,7 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Tutor · Daily status</title>
+<title>${project} · Daily status</title>
 <meta name="theme-color" content="#161228">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -348,21 +374,20 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
   <section class="hero glow">
     <div class="container">
       ${staleBand}
-      <span class="section-label">Chess Tutor · ${esc(longDate)}</span>
+      <span class="section-label">${project} · ${esc(longDate)}</span>
       <h1>The build, <em>today</em>.</h1>
       <p class="lede">What's live, what changed, and what needs you. Every line links to where it came from.</p>
       ${notice
-        ? `<p class="old">The status saved for ${esc(notice.failedDate)} could not be opened, so this shows ${esc(s.date)}, the most recent healthy file. ${a(`https://github.com/${dashRepo}/blob/main/snapshots/${notice.failedDate}.json`, "damaged file")}</p>`
+        ? `<p class="old">The status saved for ${esc(notice.failedDate)} could not be opened, so this shows ${esc(s.date)}, the most recent healthy file. ${a(`https://github.com/${dashRepo}/blob/${dashBranch}/snapshots/${notice.failedDate}.json`, "damaged file")}</p>`
         : isLatest ? "" : `<p class="old">You're looking at ${esc(s.date)}. <a href="/">See today</a></p>`}
       ${statusStrip(s, stale)}
     </div>
   </section>
   <div class="container">
-    ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest, opts.latestVideo)}${s.appEvents === undefined ? "" : `
+    ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest, config.page.prTitleNote, opts.latestVideo)}${s.appEvents === undefined ? "" : `
     ${appEvents(s, num())}`}
     ${work(s, num())}
-    ${progress(s, num())}
-    ${comingNext(s, num())}
+    ${progress(s, num())}${comingNext(s, num, config.page.upcoming)}
   </div>
 </main>
 <footer class="footer">
@@ -373,7 +398,7 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
     </div>
     <div class="footer-meta">
       <p class="mono-label">Source</p>
-      <p>${a(`https://github.com/${dashRepo}/blob/main/snapshots/${s.date}.json`, "This day's raw data")}${s.run ? ` · ${a(s.run.url, s.run.label)}` : ""}${s.glossarySource ? ` · ${a(s.glossarySource.url, "Feature wording")}` : ""}</p>
+      <p>${a(`https://github.com/${dashRepo}/blob/${dashBranch}/snapshots/${s.date}.json`, "This day's raw data")}${s.run ? ` · ${a(s.run.url, s.run.label)}` : ""}${s.glossarySource ? ` · ${a(s.glossarySource.url, "Feature wording")}` : ""}</p>
       <p class="fine">Generated ${esc(when(s.generatedAt, tz))}</p>
     </div>
     ${history.length > 1 ? `<div class="footer-meta"><p class="mono-label">Earlier days</p><p class="history">${hist}</p></div>` : ""}

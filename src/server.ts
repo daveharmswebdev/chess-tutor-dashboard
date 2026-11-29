@@ -16,6 +16,7 @@ import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import basicAuth from "@fastify/basic-auth";
 import { demoVideoSource, renderPage, type LatestVideo } from "./page.ts";
 import { startSlotClock } from "./dispatch.ts";
+import { ConfigError, loadConfig, type DashboardConfig } from "./config.ts";
 import type { Snapshot } from "./types.ts";
 
 export interface AppOptions {
@@ -33,6 +34,8 @@ export interface AppOptions {
   fetch?: typeof globalThis.fetch;
   /** How long /demo waits for GitHub's response headers, in ms. The body itself has no limit. */
   demoHeaderTimeoutMs?: number;
+  /** The dashboard config (#48, K-1), passed on to the page. Absent: the repo's own dashboard.config.json. */
+  config?: DashboardConfig;
 }
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -69,11 +72,12 @@ export function startupRefusal(env: Record<string, string | undefined>): string 
   return null;
 }
 
-export async function buildApp({ password, snapshotsDir, root = repoRoot, logger = false, now = () => new Date(), fetch = globalThis.fetch, demoHeaderTimeoutMs = 15_000 }: AppOptions): Promise<FastifyInstance> {
+export async function buildApp({ password, snapshotsDir, root = repoRoot, logger = false, now = () => new Date(), fetch = globalThis.fetch, demoHeaderTimeoutMs = 15_000, config = loadConfig() }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({ logger });
 
   await app.register(basicAuth, {
-    authenticate: { realm: "Chess Tutor status" },
+    // A quoted-string in the header: a backslash or double quote in the name is escaped.
+    authenticate: { realm: `${config.project.name} status`.replace(/["\\]/g, "\\$&") },
     validate: async (_user, pass) => {
       if (!password || !same(pass, password)) throw new Error("Wrong password");
     },
@@ -105,7 +109,7 @@ export async function buildApp({ password, snapshotsDir, root = repoRoot, logger
     if (!date) return reply.type("text/plain").code(503).send("No snapshot yet. Run `pnpm snapshot`.");
     // An older day named on purpose is history, never stale (#3). ?date=<newest> is the default view.
     const requestedDate = date !== dates[0];
-    const renderOpts = { now: now(), requestedDate };
+    const renderOpts = { now: now(), requestedDate, config };
 
     // The newest snapshot older than `d` (at most 14 back) with a playable demo video (#41, D-6).
     // A file that cannot be read or parsed, or lacks a recordedAt, is skipped, never fatal.
@@ -242,8 +246,16 @@ if (isEntry()) {
     console.error(refusal);
     process.exit(1);
   }
-  const app = await buildApp({ password: process.env.DASHBOARD_PASSWORD, snapshotsDir: join(repoRoot, "snapshots"), logger: true });
+  // Read once; an invalid config stops the server with its plain reason, never a half config (K-5, P-2).
+  let config: DashboardConfig;
+  try {
+    config = loadConfig();
+  } catch (err) {
+    console.error(err instanceof ConfigError ? err.message : `Refusing to start: the dashboard config could not be loaded (${(err as Error).name}).`);
+    process.exit(1);
+  }
+  const app = await buildApp({ password: process.env.DASHBOARD_PASSWORD, snapshotsDir: join(repoRoot, "snapshots"), logger: true, config });
   await app.listen({ port: Number(process.env.PORT ?? 3100), host: process.env.HOST ?? "0.0.0.0" });
   // Only here, never in buildApp, so tests and inject() never dispatch (#33, O-1).
-  startSlotClock({ env: process.env, log: (line) => app.log.info(line) });
+  startSlotClock({ env: process.env, config, log: (line) => app.log.info(line) });
 }

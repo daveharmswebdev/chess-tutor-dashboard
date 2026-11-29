@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { dispatchSlot, nextFireAt, startSlotClock } from "../../src/dispatch.ts";
 import { buildApp } from "../../src/server.ts";
+import { loadConfig, type DashboardConfig } from "../../src/config.ts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,6 +17,11 @@ const TZ = "America/Chicago";
 const TIMES = ["07:00", "16:00", "17:00"];
 
 const iso = (d: Date) => d.toISOString();
+/** The repo's own config with its dashboard settings changed (#48). */
+const withDashboard = (d: Partial<DashboardConfig["dashboard"]>): DashboardConfig => {
+  const c = loadConfig();
+  return { ...c, dashboard: { ...c.dashboard, ...d } };
+};
 
 describe("nextFireAt", () => {
   // 2026-11-28 is CST (UTC-6): 07:02 local = 13:02Z, 16:02 = 22:02Z, 17:02 = 23:02Z.
@@ -82,7 +88,7 @@ describe("dispatchSlot", () => {
   it("sends exactly two POSTs with the right URL, body and headers; 204 is ok", async () => {
     const { fetch, calls } = stubFetch(noContent);
     const lines: string[] = [];
-    await dispatchSlot({ token: TOKEN, repo: REPO, fetch, log: (l) => lines.push(l) });
+    await dispatchSlot({ token: TOKEN, repo: REPO, ref: "main", fetch, log: (l) => lines.push(l) });
     expect(calls.map((c) => c.url)).toEqual([
       `https://api.github.com/repos/${REPO}/actions/workflows/snapshot.yml/dispatches`,
       `https://api.github.com/repos/${REPO}/actions/workflows/demo.yml/dispatches`,
@@ -106,7 +112,7 @@ describe("dispatchSlot", () => {
         url.includes("/snapshot.yml/") ? new Response(`{"message":"bad ${TOKEN}"}`, { status }) : noContent(),
       );
       const lines: string[] = [];
-      await expect(dispatchSlot({ token: TOKEN, repo: REPO, fetch, log: (l) => lines.push(l) })).resolves.toBeUndefined();
+      await expect(dispatchSlot({ token: TOKEN, repo: REPO, ref: "main", fetch, log: (l) => lines.push(l) })).resolves.toBeUndefined();
       expect(calls).toHaveLength(2);
       expect(lines).toEqual([`Slot dispatch snapshot.yml: failed, HTTP ${status}`, "Slot dispatch demo.yml: ok"]);
       for (const l of lines) expect(l).not.toContain(TOKEN);
@@ -117,7 +123,7 @@ describe("dispatchSlot", () => {
     const err = new TypeError(`fetch failed for Bearer ${TOKEN}`, { cause: Object.assign(new Error("x"), { code: "ECONNRESET" }) });
     const { fetch, calls } = stubFetch((url) => (url.includes("/snapshot.yml/") ? err : noContent()));
     const lines: string[] = [];
-    await dispatchSlot({ token: TOKEN, repo: REPO, fetch, log: (l) => lines.push(l) });
+    await dispatchSlot({ token: TOKEN, repo: REPO, ref: "main", fetch, log: (l) => lines.push(l) });
     expect(calls).toHaveLength(2);
     expect(lines).toEqual(["Slot dispatch snapshot.yml: failed, network error (TypeError, ECONNRESET)", "Slot dispatch demo.yml: ok"]);
     for (const l of lines) expect(l).not.toContain(TOKEN);
@@ -126,7 +132,7 @@ describe("dispatchSlot", () => {
   it("logs a timeout plainly when both fail, and never throws", async () => {
     const { fetch, calls } = stubFetch(() => new DOMException("The operation was aborted due to timeout", "TimeoutError"));
     const lines: string[] = [];
-    await dispatchSlot({ token: TOKEN, repo: REPO, fetch, log: (l) => lines.push(l) });
+    await dispatchSlot({ token: TOKEN, repo: REPO, ref: "main", fetch, log: (l) => lines.push(l) });
     expect(calls).toHaveLength(2);
     expect(lines).toEqual([
       "Slot dispatch snapshot.yml: failed, network error (TimeoutError)",
@@ -136,7 +142,7 @@ describe("dispatchSlot", () => {
 
   it("survives a log function that throws", async () => {
     const { fetch, calls } = stubFetch(noContent);
-    await expect(dispatchSlot({ token: TOKEN, repo: REPO, fetch, log: () => { throw new Error("log broke"); } })).resolves.toBeUndefined();
+    await expect(dispatchSlot({ token: TOKEN, repo: REPO, ref: "main", fetch, log: () => { throw new Error("log broke"); } })).resolves.toBeUndefined();
     expect(calls).toHaveLength(2);
   });
 });
@@ -215,13 +221,14 @@ describe("startSlotClock", () => {
     expect(timers[2].ms).toBe(60 * 60_000 + 10);
   });
 
-  it("uses DASHBOARD_REPO, DISPATCH_TIMES and DASHBOARD_TZ when set", async () => {
+  it("uses the config's dashboard repo and time zone, and DISPATCH_TIMES when set", async () => {
     const { timers, setTimeout } = fakeTimers();
     const calls: string[] = [];
     const fetch = (async (input: string | URL | Request) => { calls.push(String(input)); return noContent(); }) as typeof globalThis.fetch;
     let t = new Date("2026-11-28T15:22:00Z");
     startSlotClock({
-      env: { GH_DISPATCH_TOKEN: TOKEN, DASHBOARD_REPO: "someone/other-repo", DISPATCH_TIMES: "10:00", DASHBOARD_TZ: "UTC" },
+      env: { GH_DISPATCH_TOKEN: TOKEN, DISPATCH_TIMES: "10:00" },
+      config: withDashboard({ repo: "someone/other-repo", timezone: "UTC" }),
       log: () => {}, fetch, setTimeout, now: () => t,
     });
     t = new Date("2026-11-28T15:23:00Z");
@@ -232,17 +239,30 @@ describe("startSlotClock", () => {
     expect(timers[1].ms).toBe(new Date("2026-11-29T10:02:00Z").getTime() - t.getTime());
   });
 
-  for (const [name, env, reason] of [
-    ["malformed DISPATCH_TIMES", { DISPATCH_TIMES: "07:00 25:00" }, /DISPATCH_TIMES/],
-    ["empty DISPATCH_TIMES", { DISPATCH_TIMES: "   " }, /DISPATCH_TIMES/],
-    ["unknown DASHBOARD_TZ", { DASHBOARD_TZ: "Mars/Olympus" }, /DASHBOARD_TZ/],
-    ["malformed DASHBOARD_REPO", { DASHBOARD_REPO: "../../etc" }, /DASHBOARD_REPO/],
+  // The env no longer names the repo or zone (#48): setting them changes nothing.
+  it("ignores DASHBOARD_REPO and DASHBOARD_TZ in the environment", async () => {
+    const { timers, setTimeout } = fakeTimers();
+    const { fetch, calls } = stubFetch(noContent);
+    let t = new Date("2026-11-28T15:22:00Z");
+    startSlotClock({ env: { GH_DISPATCH_TOKEN: TOKEN, DASHBOARD_REPO: "someone/other-repo", DASHBOARD_TZ: "UTC" }, log: () => {}, fetch, setTimeout, now: () => t });
+    t = new Date("2026-11-28T15:23:00Z");
+    timers[0].fn();
+    await flush();
+    expect(calls[0].url).toContain(`/repos/${REPO}/`);
+    expect(timers[1].ms).toBe(new Date("2026-11-28T22:02:00Z").getTime() - t.getTime());
+  });
+
+  for (const [name, env, config, reason] of [
+    ["malformed DISPATCH_TIMES", { DISPATCH_TIMES: "07:00 25:00" }, undefined, /DISPATCH_TIMES/],
+    ["empty DISPATCH_TIMES", { DISPATCH_TIMES: "   " }, undefined, /DISPATCH_TIMES/],
+    ["unknown dashboard.timezone", {}, withDashboard({ timezone: "Mars/Olympus" }), /dashboard\.timezone/],
+    ["malformed dashboard.repo", {}, withDashboard({ repo: "../../etc" }), /dashboard\.repo/],
   ] as const) {
     it(`with ${name} logs the reason and stays off`, () => {
       const { timers, setTimeout } = fakeTimers();
       const { fetch, calls } = stubFetch(noContent);
       const lines: string[] = [];
-      const clock = startSlotClock({ env: { GH_DISPATCH_TOKEN: TOKEN, ...env }, log: (l) => lines.push(l), fetch, setTimeout, now: () => new Date() });
+      const clock = startSlotClock({ env: { GH_DISPATCH_TOKEN: TOKEN, ...env }, config, log: (l) => lines.push(l), fetch, setTimeout, now: () => new Date() });
       expect(lines).toHaveLength(1);
       expect(lines[0]).toMatch(/^Slot dispatch off: /);
       expect(lines[0]).toMatch(reason);
