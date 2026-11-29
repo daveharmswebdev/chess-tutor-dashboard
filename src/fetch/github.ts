@@ -21,16 +21,21 @@ function token(env: Env): string {
   }
 }
 
-export function gitHub(env: Env): GitHub {
+const TIMEOUT_MS = 30_000;
+
+/** The User-Agent GitHub asks for: the name part of the dashboard's own repo (config.dashboard.repo). */
+export const userAgent = (dashboardRepo: string): string => dashboardRepo.split("/").pop()!;
+
+export function gitHub(env: Env, userAgentName: string): GitHub {
   const headers = () => ({
     Authorization: `Bearer ${token(env)}`,
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "User-Agent": "chess-tutor-dashboard",
+    "User-Agent": userAgentName,
   });
 
   async function rest<T>(path: string): Promise<T> {
-    const res = await fetch(`https://api.github.com${path}`, { headers: headers() });
+    const res = await fetch(`https://api.github.com${path}`, { headers: headers(), signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) throw new Error(`GitHub ${path}: ${res.status} ${await res.text()}`);
     return (await res.json()) as T;
   }
@@ -51,6 +56,7 @@ export function gitHub(env: Env): GitHub {
       method: "POST",
       headers: { ...headers(), "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const body = (await res.json()) as { data?: T; errors?: unknown };
     if (!res.ok || body.errors) throw new Error(`GitHub GraphQL: ${res.status} ${JSON.stringify(body.errors)}`);

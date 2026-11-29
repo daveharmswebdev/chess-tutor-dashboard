@@ -28,7 +28,7 @@ describe("buildProgress with the mirrored glossary shape (#21, D-3)", () => {
     ],
     events: [{ code: "deploy.live", label: "A new version of the app went live" }],
   };
-  const p = buildProgress(mirrored, [], [...issues, boardIssue(4, "Done", ["FR-26"], "CLOSED")]);
+  const p = buildProgress(mirrored, [], [...issues, boardIssue(4, "Done", ["FR-26"], "CLOSED")], "Done");
 
   it("skips excluded entries: not counted and no row", () => {
     expect(p.total).toBe(2);
@@ -43,12 +43,12 @@ describe("buildProgress with the mirrored glossary shape (#21, D-3)", () => {
     expect(p.requirements[1]).toMatchObject({ group: "Client dashboard", label: "A recorded demo game shows the tutor at work" });
   });
   it("ignores events", () => {
-    const without = buildProgress({ requirements: mirrored.requirements }, [], issues);
-    const withEvents = buildProgress(mirrored, [], issues);
+    const without = buildProgress({ requirements: mirrored.requirements }, [], issues, "Done");
+    const withEvents = buildProgress(mirrored, [], issues, "Done");
     expect(withEvents).toEqual(without);
   });
   it("counts nothing when every entry is excluded", () => {
-    const all = buildProgress({ requirements: [{ id: "NFR-18", excluded: "Internal process." }] }, [], issues);
+    const all = buildProgress({ requirements: [{ id: "NFR-18", excluded: "Internal process." }] }, [], issues, "Done");
     expect([all.requirements, all.shipped, all.inProgress, all.total]).toEqual([[], 0, 0, 0]);
   });
 });
@@ -62,7 +62,7 @@ describe("buildProgress with the old glossary shape (no events, no excluded)", (
         { id: "FR-2", group: "H", label: "Two" },
       ],
     };
-    expect(buildProgress(old, [], issues)).toEqual({
+    expect(buildProgress(old, [], issues, "Done")).toEqual({
       requirements: [
         { id: "FR-1", group: "G", label: "One", state: "shipped", prs: [], openIssues: [], doneIssues: [1], closedIssues: [] },
         { id: "FR-2", group: "H", label: "Two", state: "in-progress", prs: [], openIssues: [2], doneIssues: [3], closedIssues: [] },
@@ -76,7 +76,7 @@ describe("buildProgress with the old glossary shape (no events, no excluded)", (
 });
 
 describe("buildProgress on a malformed glossary (P-2: a plain error, never a row with undefined text)", () => {
-  const run = (g: unknown) => () => buildProgress(g as Glossary, [], []);
+  const run = (g: unknown) => () => buildProgress(g as Glossary, [], [], "Done");
   it("names the ID of a labelled entry without a label", () => {
     expect(run({ requirements: [{ id: "FR-7", group: "G" }] })).toThrow("glossary.json: FR-7 has no label");
   });

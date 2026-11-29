@@ -7,9 +7,11 @@
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildSnapshot, type BuildSnapshotInput } from "../../src/fetch/build-snapshot.ts";
 import type { Snapshot } from "../../src/types.ts";
+import { DEFAULT_CONFIG_PATH, loadConfig } from "../../src/config.ts";
 
 const repoRoot = new URL("../../", import.meta.url);
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
@@ -93,7 +95,7 @@ afterEach(() => {
 });
 
 function build(over: Partial<BuildSnapshotInput> = {}): Promise<Snapshot> {
-  return buildSnapshot({ env: ENV, now: NOW, root: `${root}/`, warn: (m) => warnings.push(m), ...over });
+  return buildSnapshot({ config: loadConfig(DEFAULT_CONFIG_PATH), env: ENV, now: NOW, root: `${root}/`, warn: (m) => warnings.push(m), ...over });
 }
 const text = (s: Snapshot) => JSON.stringify(s, null, 2) + "\n";
 
@@ -167,5 +169,107 @@ describe("buildSnapshot: chess-tutor from recorded responses (#47, O-4)", () => 
     const err = await build().catch((e: unknown) => e);
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).not.toContain(ENV.GH_TOKEN);
+  });
+
+  it("ignores the old env overrides: the config decides (#47, K-1)", async () => {
+    stubFetch(recorded());
+    const old = { TARGET_REPO: "x/y", PROJECT_NUMBER: "9", DASHBOARD_TZ: "UTC", RENDER_SERVICE_NAME: "nope", CI_WORKFLOW_NAME: "Nope" };
+    const snapshot = await build({ env: { ...ENV, ...old } });
+    expect(text(snapshot)).toBe(readFileSync(GOLDEN, "utf8"));
+  });
+});
+
+// ---------------------------------------------------------------- another project's config (#47, K-2)
+
+const MTIB_CONFIG = fileURLToPath(new URL("../fixtures/config/my-team-is-better.json", import.meta.url));
+const MTIB_APP = "https://mtib.example";
+const MTIB = {
+  pulls: "https://api.github.com/repos/daveharmswebdev/my-team-is-better/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100&page=1",
+  graphql: "https://api.github.com/graphql",
+  runs: "https://api.github.com/repos/daveharmswebdev/my-team-is-better/actions/runs?branch=main&status=completed&per_page=10",
+  services: "https://api.render.com/v1/services?name=my-team-is-better-api&limit=1",
+  deploys: "https://api.render.com/v1/services/srv-mtib/deploys?limit=1",
+  health: `${MTIB_APP}/health`,
+  events: `${MTIB_APP}/ops/events?date=2026-11-29`,
+};
+const issueNode = (number: number, status: string, labels: string[], body = "") => ({
+  status: { name: status },
+  priority: { name: "P1" },
+  kind: { name: "Feature" },
+  content: {
+    number,
+    title: `Issue ${number}`,
+    url: `https://github.com/daveharmswebdev/my-team-is-better/issues/${number}`,
+    state: "OPEN",
+    body,
+    repository: { nameWithOwner: "daveharmswebdev/my-team-is-better" },
+    labels: { nodes: labels.map((name) => ({ name })) },
+  },
+});
+const mtibRoutes = (): Record<string, Route> => ({
+  [MTIB.pulls]: () =>
+    json(
+      JSON.stringify([
+        {
+          number: 7,
+          title: "Faster scores FR-3",
+          html_url: "https://github.com/daveharmswebdev/my-team-is-better/pull/7",
+          merged_at: "2026-11-29T10:00:00Z",
+          body: "## What\nx\n\n## Client note\nScores load faster.\n\nNFR-2 too.",
+          base: { ref: "main" },
+        },
+      ]),
+    ),
+  [MTIB.graphql]: () =>
+    json(
+      JSON.stringify({
+        data: {
+          user: {
+            projectV2: {
+              url: "https://github.com/users/daveharmswebdev/projects/4",
+              items: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  issueNode(1, "Needs founder", ["founder"]),
+                  issueNode(2, "Needs you", ["from-you"]),
+                  issueNode(3, "In Progress", []),
+                  issueNode(4, "In Review", []),
+                  issueNode(5, "Todo", ["founder"]),
+                ],
+              },
+            },
+          },
+        },
+      }),
+    ),
+  [MTIB.runs]: () => json(JSON.stringify({ workflow_runs: [{ name: "CI", conclusion: "success", html_url: "https://github.com/daveharmswebdev/my-team-is-better/actions/runs/1", updated_at: "2026-11-29T10:05:00Z", head_sha: "b".repeat(40) }] })),
+  [MTIB.services]: () => json(JSON.stringify([{ service: { id: "srv-mtib", name: "my-team-is-better-api", serviceDetails: { url: MTIB_APP } } }])),
+  [MTIB.deploys]: () => json(JSON.stringify([{ deploy: { status: "live", finishedAt: "2026-11-29T10:10:00Z", commit: { id: "b".repeat(40), message: "Faster scores (#7)" } } }])),
+  [MTIB.health]: () => json('{"status":"ok"}'),
+  [MTIB.events]: () => json(fixture("ops-events-empty.json")),
+});
+
+describe("buildSnapshot: the my-team-is-better config (#47, K-1, K-2)", () => {
+  it("sends its own values in the requests and reads them back into the snapshot", async () => {
+    const calls = stubFetch(mtibRoutes());
+    const snapshot = await build({ config: loadConfig(MTIB_CONFIG) });
+
+    expect(new Set(calls.map((c) => c.url))).toEqual(new Set(Object.values(MTIB)));
+    expect(calls.find((c) => c.url === MTIB.graphql)!.body).toMatchObject({ variables: { login: "daveharmswebdev", number: 4 } });
+    expect(calls.find((c) => c.url === MTIB.pulls)!.headers["user-agent"]).toBe("dashboard-my-team-is-better");
+
+    expect(snapshot.repo).toBe("daveharmswebdev/my-team-is-better");
+    expect(snapshot.timezone).toBe("America/Chicago");
+    expect(snapshot.digest.boardUrl).toBe("https://github.com/users/daveharmswebdev/projects/4");
+    expect(snapshot.digest.needsYou.map((i) => [i.number, i.fromClient])).toEqual([[1, true]]);
+    // No In Review column on this board: #4 is not "we're handling it".
+    expect(snapshot.digest.inProgress.map((i) => i.number)).toEqual([3]);
+    expect(snapshot.digest.upNext.map((i) => [i.number, i.fromClient])).toEqual([[5, true]]);
+    expect(snapshot.digest.shippedToday).toEqual([
+      { number: 7, title: "Faster scores FR-3", url: "https://github.com/daveharmswebdev/my-team-is-better/pull/7", mergedAt: "2026-11-29T10:00:00Z", clientNote: "Scores load faster.", requirements: ["FR-3"] },
+    ]);
+    expect(snapshot.status.health).toMatchObject({ ok: true, httpStatus: 200 });
+    expect(snapshot.status.deploy).toMatchObject({ status: "live", commitUrl: `https://github.com/daveharmswebdev/my-team-is-better/commit/${"b".repeat(40)}` });
+    expect(snapshot.status.ci).toMatchObject({ conclusion: "success" });
   });
 });

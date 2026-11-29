@@ -4,11 +4,12 @@
  */
 import { writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { loadConfig } from "../src/config.ts";
 import { buildSnapshot, summaryLine } from "../src/fetch/build-snapshot.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
-const snapshot = await buildSnapshot({ env: process.env, now: new Date(), root });
+const snapshot = await buildSnapshot({ config: loadConfig(), env: process.env, now: new Date(), root });
 
 await mkdir(`${root}snapshots`, { recursive: true });
 const out = `${root}snapshots/${snapshot.date}.json`;

@@ -1,7 +1,6 @@
+import { handlingStatuses, requirementPattern, type DashboardConfig } from "../config.ts";
 import type { BoardItem, Digest, ShippedPr } from "../types.ts";
 import type { GitHub } from "./github.ts";
-
-export const REQ_PATTERN = /\b(?:FR|NFR)-\d+\b/g;
 
 interface RestPr {
   number: number;
@@ -12,24 +11,29 @@ interface RestPr {
   base: { ref: string };
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 /**
- * The PR's client note, word for word: the first non-empty paragraph under a heading
- * named "Client note" (any level, any case). Null if the PR has none yet.
+ * The PR's client note, word for word: the first non-empty paragraph under a heading named
+ * `heading` (config.clientNote.heading, matched literally, any level, any case). Null if the PR has none yet.
  */
-export function clientNote(body: string | null): string | null {
+export function clientNote(body: string | null, heading: string): string | null {
   if (!body) return null;
-  const m = body.match(/^#{1,6}\s*client note\s*$([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
+  const m = body.match(new RegExp(`^#{1,6}\\s*${escapeRegExp(heading)}\\s*$([\\s\\S]*?)(?=^#{1,6}\\s|(?![\\s\\S]))`, "im"));
   const text = m?.[1]?.replace(/<!--[\s\S]*?-->/g, "").trim();
   return text ? text.split(/\n\s*\n/)[0]!.replace(/\s+/g, " ").trim() : null;
 }
 
-export function requirementIds(text: string | null): string[] {
-  return [...new Set((text ?? "").match(REQ_PATTERN) ?? [])];
+/** The requirement IDs `text` names, once each, in order. `pattern` is requirementPattern(config). */
+export function requirementIds(text: string | null, pattern: RegExp): string[] {
+  return [...new Set((text ?? "").match(pattern) ?? [])];
 }
 
-/** Every merged PR into main, newest first. */
-export async function fetchMergedPrs(gh: GitHub, repo: string): Promise<ShippedPr[]> {
-  const prs = await gh.restAll<RestPr>(`/repos/${repo}/pulls?state=closed&base=main&sort=updated&direction=desc`);
+/** Every PR merged into the app's branch (config.app.branch), newest first. */
+export async function fetchMergedPrs(gh: GitHub, config: DashboardConfig): Promise<ShippedPr[]> {
+  const { repo, branch } = config.app;
+  const pattern = requirementPattern(config);
+  const prs = await gh.restAll<RestPr>(`/repos/${repo}/pulls?state=closed&base=${encodeURIComponent(branch)}&sort=updated&direction=desc`);
   return prs
     .filter((p) => p.merged_at)
     .map((p) => ({
@@ -37,8 +41,8 @@ export async function fetchMergedPrs(gh: GitHub, repo: string): Promise<ShippedP
       title: p.title,
       url: p.html_url,
       mergedAt: p.merged_at!,
-      clientNote: clientNote(p.body),
-      requirements: requirementIds(`${p.title}\n${p.body ?? ""}`),
+      clientNote: clientNote(p.body, config.clientNote.heading),
+      requirements: requirementIds(`${p.title}\n${p.body ?? ""}`, pattern),
     }))
     .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
 }
@@ -92,15 +96,13 @@ export interface BoardIssue extends OpenIssue {
 }
 
 /**
- * Issues on the project board for this repo, with their board fields:
+ * Issues on the config's project board (config.board) for the app repo, with their board fields:
  * `issues` holds every one (any state, for progress, #4), `open` only the open ones (for the digest).
  */
-export async function fetchBoard(
-  gh: GitHub,
-  repo: string,
-  owner: string,
-  projectNumber: number,
-): Promise<{ url: string; open: OpenIssue[]; issues: BoardIssue[] }> {
+export async function fetchBoard(gh: GitHub, config: DashboardConfig): Promise<{ url: string; open: OpenIssue[]; issues: BoardIssue[] }> {
+  const repo = config.app.repo;
+  const { owner, number: projectNumber, fromClientLabel } = config.board;
+  const pattern = requirementPattern(config);
   const issues: BoardIssue[] = [];
   let url = "";
   let after: string | null = null;
@@ -119,8 +121,8 @@ export async function fetchBoard(
         status: n.status?.name ?? null,
         priority: n.priority?.name ?? null,
         kind: n.kind?.name ?? null,
-        fromClient: (c.labels?.nodes ?? []).some((l) => l.name === "from-you"),
-        requirements: requirementIds(`${c.title}\n${c.body ?? ""}`),
+        fromClient: (c.labels?.nodes ?? []).some((l) => l.name === fromClientLabel),
+        requirements: requirementIds(`${c.title}\n${c.body ?? ""}`, pattern),
         state: c.state ?? "",
       });
     }
@@ -130,23 +132,25 @@ export async function fetchBoard(
   return { url, open, issues };
 }
 
-const PRIORITY_ORDER = ["P0", "P1", "P2", "P3"];
-const byPriority = (a: BoardItem, b: BoardItem) =>
-  (PRIORITY_ORDER.indexOf(a.priority ?? "") + 1 || 99) - (PRIORITY_ORDER.indexOf(b.priority ?? "") + 1 || 99) || a.number - b.number;
+/** Most urgent first (config.board.priorities); an unknown or missing priority sorts last, then by number. */
+const byPriority = (priorities: string[]) => (a: BoardItem, b: BoardItem) =>
+  (priorities.indexOf(a.priority ?? "") + 1 || 99) - (priorities.indexOf(b.priority ?? "") + 1 || 99) || a.number - b.number;
 
 const strip = ({ requirements: _r, ...item }: OpenIssue): BoardItem => item;
 
-export function buildDigest(merged: ShippedPr[], board: { url: string; open: OpenIssue[] }, now: Date): Digest {
+export function buildDigest(merged: ShippedPr[], board: { url: string; open: OpenIssue[] }, now: Date, config: DashboardConfig): Digest {
+  const { status, epicKind, priorities } = config.board;
   const dayAgo = new Date(now.getTime() - 24 * 3600_000).toISOString();
   const weekAgo = new Date(now.getTime() - 7 * 24 * 3600_000).toISOString();
-  const withStatus = (s: string) => board.open.filter((i) => i.status === s).sort(byPriority).map(strip);
+  const withStatus = (s: string) => board.open.filter((i) => i.status === s).sort(byPriority(priorities)).map(strip);
   return {
     windowStart: dayAgo,
     shippedToday: merged.filter((p) => p.mergedAt >= dayAgo),
     shippedThisWeek: merged.filter((p) => p.mergedAt >= weekAgo && p.mergedAt < dayAgo),
-    needsYou: withStatus("Needs you"),
-    inProgress: [...withStatus("In Progress"), ...withStatus("In Review")],
-    upNext: withStatus("Todo").filter((i) => i.kind !== "Epic").slice(0, 5),
+    needsYou: withStatus(status.needsYou),
+    // In progress, then in review when the board has that column.
+    inProgress: handlingStatuses(config).flatMap((s) => withStatus(s)),
+    upNext: withStatus(status.upNext).filter((i) => i.kind !== epicKind).slice(0, 5),
     boardUrl: board.url,
   };
 }

@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildDemoResult, findStep, githubOutput, loadSnapshotDemo, parseDemo, waitForLiveVersion, type WaitDeps } from "../../src/fetch/demo.ts";
 import type { Demo } from "../../src/types.ts";
+import type { DashboardConfig } from "../../src/config.ts";
+import { testConfig } from "./test-config.ts";
 
 const SHA_OLD = "de786d065b37d71837993a520e1bb57eee7cecba";
 const SHA_NEW = "621270d0a1b2c3d4e5f60718293a4b5c6d7e8f90";
@@ -30,10 +32,11 @@ function stubFetch(routes: Record<string, Route>) {
 }
 
 /** A fake clock that only moves when the waiter sleeps. */
-function deps(fetchFn: typeof fetch, env: Record<string, string | undefined>): WaitDeps & { slept: number[] } {
+function deps(fetchFn: typeof fetch, env: Record<string, string | undefined>, config: DashboardConfig = testConfig()): WaitDeps & { slept: number[] } {
   let t = Date.parse("2026-11-18T00:30:00Z");
   const slept: number[] = [];
   return {
+    config,
     env,
     fetch: fetchFn,
     now: () => t,
@@ -175,13 +178,36 @@ describe("waitForLiveVersion (D-6, O-1)", () => {
     expect(f.urls).toContain("https://svc.example/api/health");
   });
 
-  it("finds the service by RENDER_SERVICE_NAME", async () => {
+  it("finds the service the config names and checks the config's health path (#47, K-1)", async () => {
     const f = stubFetch({
-      "/v1/services?name=other-svc": () => service.clone(),
+      "/v1/services?name=other-svc&": () => service.clone(),
       "/deploys": () => deploy("live", SHA_OLD),
-      "svc.example/api/health": () => health(SHA_OLD),
+      "svc.example/healthz": () => health(SHA_OLD),
     });
-    expect(await waitForLiveVersion(deps(f.fn, { RENDER_API_KEY: "k", RENDER_SERVICE_NAME: "other-svc" }))).toEqual({ ok: true, version: SHA_OLD, url: "https://svc.example" });
+    const config = testConfig((c) => {
+      c.app.render = { service: "other-svc" };
+      c.app.health.path = "/healthz";
+    });
+    // RENDER_SERVICE_NAME is no longer read: the config decides.
+    expect(await waitForLiveVersion(deps(f.fn, { RENDER_API_KEY: "k", RENDER_SERVICE_NAME: "chess-tutor" }, config))).toEqual({ ok: true, version: SHA_OLD, url: "https://svc.example" });
+    expect(f.urls).toContain("https://svc.example/healthz");
+  });
+
+  it("skips Render when the config has no Render service, and confirms by health alone", async () => {
+    const f = stubFetch({ "app.example/api/health": () => health(SHA_OLD) });
+    const config = testConfig((c) => delete c.app.render);
+    expect(await waitForLiveVersion(deps(f.fn, { RENDER_API_KEY: "k", APP_URL: "https://app.example" }, config))).toEqual({ ok: true, version: SHA_OLD, url: "https://app.example" });
+    expect(f.urls).toEqual(["https://app.example/api/health"]);
+  });
+
+  it("says plainly it can't confirm a version when the app's health reports no commit (#47, K-2)", async () => {
+    const f = stubFetch({});
+    const config = testConfig((c) => (c.app.health.reportsCommit = false));
+    const d = deps(f.fn, { RENDER_API_KEY: "k", APP_URL: "https://app.example" }, config);
+    const r = await waitForLiveVersion(d);
+    expect(r).toEqual({ ok: false, reason: "The live app's health check does not report which version it runs, so the demo cannot confirm the version it records." });
+    expect(f.urls).toEqual([]);
+    expect(d.slept).toEqual([]);
   });
 
   it("keeps polling through a failing Render API and says so on timeout, without the key", async () => {
@@ -210,8 +236,9 @@ const RUN_ENV = { GITHUB_SERVER_URL: "https://github.com", GITHUB_REPOSITORY: "o
 const VIDEO = "https://github.com/o/dash/releases/download/demos/demo-2026-11-17.mp4";
 const NOW = new Date("2026-11-18T01:02:03Z");
 
-function result(env: Record<string, string | undefined>, log?: string) {
+function result(env: Record<string, string | undefined>, log?: string, config: DashboardConfig = testConfig()) {
   return buildDemoResult({
+    config,
     env: { ...RUN_ENV, DEMO_LOG: "demo.log", ...env },
     readLog: async () => {
       if (log === undefined) throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
@@ -235,8 +262,9 @@ describe("buildDemoResult (D-6, P-1)", () => {
     });
   });
 
-  it("uses TARGET_REPO for the version link", async () => {
-    expect((await result({ ...allSuccess, TARGET_REPO: "x/y" })).versionUrl).toBe(`https://github.com/x/y/commit/${SHA_OLD}`);
+  it("links the version in the config's app repo, not TARGET_REPO (#47, K-1)", async () => {
+    const config = testConfig((c) => (c.app.repo = "x/y"));
+    expect((await result({ ...allSuccess, TARGET_REPO: "z/w" }, undefined, config)).versionUrl).toBe(`https://github.com/x/y/commit/${SHA_OLD}`);
   });
 
   it("fails when the wait failed (nothing else ran)", async () => {
@@ -292,7 +320,7 @@ describe("buildDemoResult (D-6, P-1)", () => {
   });
 
   it("has no step when DEMO_LOG is unset", async () => {
-    const d = await buildDemoResult({ env: { ...RUN_ENV, ...allSuccess, DEMO_OUTCOME: "failure" }, readLog: async () => "demo stopped at Hint: x", now: () => NOW });
+    const d = await buildDemoResult({ config: testConfig(), env: { ...RUN_ENV, ...allSuccess, DEMO_OUTCOME: "failure" }, readLog: async () => "demo stopped at Hint: x", now: () => NOW });
     expect(d.step).toBeNull();
   });
 
@@ -301,7 +329,7 @@ describe("buildDemoResult (D-6, P-1)", () => {
   });
 
   it("throws when the run env is missing", async () => {
-    await expect(buildDemoResult({ env: { ...allSuccess }, readLog: async () => "", now: () => NOW })).rejects.toThrow(/GITHUB_RUN_ID/);
+    await expect(buildDemoResult({ config: testConfig(), env: { ...allSuccess }, readLog: async () => "", now: () => NOW })).rejects.toThrow(/GITHUB_RUN_ID/);
   });
 
   it("produces a result parseDemo accepts", async () => {

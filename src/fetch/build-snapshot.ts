@@ -5,17 +5,20 @@
  * tests build a whole snapshot from recorded responses without the network (P-6).
  */
 import { readFile } from "node:fs/promises";
+import type { DashboardConfig } from "../config.ts";
 import type { Snapshot } from "../types.ts";
 import { loadSnapshotDemo, planDemo } from "./demo.ts";
 import { buildDigest, fetchBoard, fetchMergedPrs } from "./digest.ts";
 import { fetchAppEvents } from "./events.ts";
-import { gitHub, type Env } from "./github.ts";
+import { gitHub, userAgent, type Env } from "./github.ts";
 import { parseGlossarySource } from "./glossary-source.ts";
 import { buildProgress, type Glossary } from "./progress.ts";
 import { snapshotDate } from "./snapshot-date.ts";
 import { fetchStatus } from "./status.ts";
 
 export interface BuildSnapshotInput {
+  /** The loaded dashboard config (src/config.ts): every project-specific value comes from here. */
+  config: DashboardConfig;
   env: Env;
   now: Date;
   /** Directory holding glossary.json, glossary.source.json and snapshots/, with a trailing slash. */
@@ -25,13 +28,11 @@ export interface BuildSnapshotInput {
 }
 
 export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot> {
-  const { env, now, root } = input;
+  const { config, env, now, root } = input;
   const warn = input.warn ?? ((m: string) => console.warn(m));
-  const repo = env.TARGET_REPO ?? "daveharmswebdev/chess-tutor";
-  const owner = repo.split("/")[0]!;
-  const projectNumber = Number(env.PROJECT_NUMBER ?? 5);
-  const timezone = env.DASHBOARD_TZ ?? "America/Chicago";
-  const gh = gitHub(env);
+  const repo = config.app.repo;
+  const timezone = config.dashboard.timezone;
+  const gh = gitHub(env, userAgent(config.dashboard.repo));
 
   // Today in the dashboard's timezone, or SNAPSHOT_DATE when the Demo workflow passes the date it took at job start (#6).
   const date = snapshotDate(env, now, timezone);
@@ -51,7 +52,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
   // doesn't exist today; the snapshot is still written (P-2).
   const plan = planDemo(date, env);
   if (plan.at === null) warn(`Warning: demoPlannedAt omitted: ${plan.reason}`);
-  const [merged, board, status] = await Promise.all([fetchMergedPrs(gh, repo), fetchBoard(gh, repo, owner, projectNumber), fetchStatus(gh, repo, env)]);
+  const [merged, board, status] = await Promise.all([fetchMergedPrs(gh, config), fetchBoard(gh, config), fetchStatus(gh, config, env)]);
 
   // What the app did today (#20, D-8): never absent on new snapshots; null with a plain reason when the
   // feed can't be read (P-2). The token goes only into the request header (P-6).
@@ -71,8 +72,8 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     run,
     repo,
     status,
-    digest: buildDigest(merged, board, now),
-    progress: buildProgress(glossary, merged, board.issues),
+    digest: buildDigest(merged, board, now, config),
+    progress: buildProgress(glossary, merged, board.issues, config.board.status.done),
     demo,
     ...(plan.at === null ? {} : { demoPlannedAt: plan.at }),
     ...(glossarySource.source === null ? {} : { glossarySource: glossarySource.source }),
