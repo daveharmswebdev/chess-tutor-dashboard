@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../dashboard.config.schema.json",
+  "schemaVersion": 1,
+  "project": { "name": "My Team Is Better" },
+  "dashboard": {
+    "repo": "daveharmswebdev/dashboard-my-team-is-better",
+    "branch": "main",
+    "timezone": "America/Chicago",
+    "mergeEvent": "my-team-is-better-merged"
+  },
+  "app": {
+    "repo": "daveharmswebdev/my-team-is-better",
+    "branch": "main",
+    "ciWorkflow": "CI",
+    "health": { "path": "/health", "reportsCommit": false },
+    "render": { "service": "my-team-is-better-api" }
+  },
+  "board": {
+    "owner": "daveharmswebdev",
+    "ownerType": "user",
+    "number": 4,
+    "status": { "needsYou": "Needs founder", "inProgress": "In Progress", "upNext": "Todo", "done": "Done" },
+    "fromClientLabel": "founder",
+    "epicKind": "Epic",
+    "priorities": ["P0", "P1", "P2", "P3"]
+  },
+  "requirements": { "idPattern": "\\bFR-\\d+\\b" },
+  "clientNote": { "heading": "Client note" },
+  "modules": { "progress": false, "demo": false, "events": false },
+  "page": {
+    "prTitleNote": "This change has no plain-language note yet, so this is its title.",
+    "upcoming": []
+  }
+}

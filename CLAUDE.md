@@ -10,6 +10,7 @@ A private daily status page that gives the chess-tutor client an honest view of 
 - **The repo is public (P-6).** Secrets live only in Actions secrets (`DASHBOARD_GH_TOKEN`, `RENDER_API_KEY`) and Render env (`DASHBOARD_PASSWORD`). Never write a token, key or personal data into code, fixtures, snapshots or logs. Tests make no network calls.
 - **Snapshots are history (P-5).** Never edit or delete committed files in `snapshots/`; only the Snapshot Action writes them.
 - **`src/types.ts` is the contract (O-4)** between fetchers and page. New fields are optional; a breaking change bumps `schemaVersion`; every committed snapshot must still render.
+- **`dashboard.config.json` is the other contract (#46, K-1):** everything that differs between projects (repos, board and its column names, labels, health path, modules, project-specific page wording), checked against `dashboard.config.schema.json` by `src/config.ts`. Code reads the config instead of hardcoding chess-tutor. Never put a secret in it.
 - Reference requirement IDs in commits and PRs. PRs carry a `## Client note`: the same convention the dashboard reads from chess-tutor.
 
 ## Working model: hub and spoke

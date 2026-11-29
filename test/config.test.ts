@@ -1,0 +1,99 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { ConfigError, handlingStatuses, loadConfig, parseConfig, requirementPattern, type DashboardConfig } from "../src/config.ts";
+import { REQ_PATTERN } from "../src/fetch/digest.ts";
+
+/** The config contract (#46, K-1, K-5). Files only; no network (P-6). */
+const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
+const chess = () => JSON.parse(read("../dashboard.config.json")) as DashboardConfig;
+const withChange = (change: (c: Record<string, any>) => void) => {
+  const c = chess() as unknown as Record<string, any>;
+  change(c);
+  return JSON.stringify(c);
+};
+
+describe("dashboard.config.json (chess-tutor)", () => {
+  it("is valid and carries today's hardcoded values", () => {
+    const c = loadConfig();
+    expect(c.app.repo).toBe("daveharmswebdev/chess-tutor");
+    expect(c.board).toMatchObject({ owner: "daveharmswebdev", number: 5, fromClientLabel: "from-you", epicKind: "Epic" });
+    expect(c.board.status).toEqual({ needsYou: "Needs you", inProgress: "In Progress", inReview: "In Review", upNext: "Todo", done: "Done" });
+    expect(c.app.health).toEqual({ path: "/api/health", reportsCommit: true });
+    expect(c.app.render?.service).toBe("chess-tutor");
+    expect(c.dashboard).toMatchObject({ repo: "daveharmswebdev/chess-tutor-dashboard", timezone: "America/Chicago", mergeEvent: "chess-tutor-merged" });
+    expect(c.modules).toEqual({ progress: true, demo: true, events: true });
+  });
+
+  it("has the same requirement ID pattern the fetchers use today, so parity holds", () => {
+    expect(requirementPattern(loadConfig()).source).toBe(REQ_PATTERN.source);
+  });
+
+  it("lists in progress, then in review, as \"we're handling it\"", () => {
+    expect(handlingStatuses(loadConfig())).toEqual(["In Progress", "In Review"]);
+  });
+});
+
+describe("the my-team-is-better pilot config (phase 1b)", () => {
+  const path = new URL("fixtures/config/my-team-is-better.json", import.meta.url).pathname;
+
+  it("is valid with a missing In Review column, no glossary and every module off", () => {
+    const c = loadConfig(path);
+    expect(c.board.status.inReview).toBeUndefined();
+    expect(handlingStatuses(c)).toEqual(["In Progress"]);
+    expect(c.board.status.needsYou).toBe("Needs founder");
+    expect(c.app.health).toEqual({ path: "/health", reportsCommit: false });
+    expect(c.glossary).toBeUndefined();
+    expect(c.modules).toEqual({ progress: false, demo: false, events: false });
+    expect(c.page.upcoming).toEqual([]);
+  });
+
+  it("can be chosen with DASHBOARD_CONFIG", () => {
+    const before = process.env.DASHBOARD_CONFIG;
+    process.env.DASHBOARD_CONFIG = path;
+    try {
+      expect(loadConfig().project.name).toBe("My Team Is Better");
+    } finally {
+      if (before === undefined) delete process.env.DASHBOARD_CONFIG;
+      else process.env.DASHBOARD_CONFIG = before;
+    }
+  });
+});
+
+describe("a broken config stops with a plain-words reason (K-5, P-2)", () => {
+  const fails = (text: string) => {
+    try {
+      parseConfig(text);
+    } catch (err) {
+      expect(err).toBeInstanceOf(ConfigError);
+      return (err as Error).message;
+    }
+    throw new Error("expected a ConfigError");
+  };
+
+  it("names a missing field", () => {
+    expect(fails(withChange((c) => delete c.board.number))).toContain('/board is missing "number"');
+  });
+  it("names an unknown field, so a typo isn't silently ignored", () => {
+    expect(fails(withChange((c) => (c.board.colour = "x")))).toContain('/board has an unknown field "colour"');
+  });
+  it("names a wrong type", () => {
+    expect(fails(withChange((c) => (c.board.number = "5")))).toContain("/board/number must be integer");
+  });
+  it("needs the glossary source when progress is on", () => {
+    expect(fails(withChange((c) => delete c.glossary))).toContain('is missing "glossary"');
+  });
+  it("needs the demo settings when the demo is on", () => {
+    expect(fails(withChange((c) => delete c.demo))).toContain('is missing "demo"');
+  });
+  it("refuses an organization-owned board, which isn't read yet", () => {
+    expect(fails(withChange((c) => (c.board.ownerType = "organization")))).toContain("/board/ownerType must be equal to one of the allowed values");
+  });
+  it("refuses a bad regular expression and an unknown time zone", () => {
+    expect(fails(withChange((c) => (c.requirements.idPattern = "(FR")))).toContain("idPattern is not a valid regular expression");
+    expect(fails(withChange((c) => (c.dashboard.timezone = "Mars/Olympus")))).toContain('"Mars/Olympus" is not a known time zone');
+  });
+  it("says when the JSON itself is broken or the file is missing", () => {
+    expect(fails("{ not json")).toContain("is not valid JSON");
+    expect(() => loadConfig("/nonexistent/dashboard.config.json")).toThrow("does not exist");
+  });
+});
