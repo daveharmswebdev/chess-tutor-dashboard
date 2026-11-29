@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-29",
-  "generatedAt": "2026-11-29T22:04:06.754Z",
+  "generatedAt": "2026-11-29T23:02:24.017Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46315443174",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46315443174"
+    "label": "Run 46321035842",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46321035842"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-29T22:04:07.063Z",
+      "checkedAt": "2026-11-29T23:02:24.433Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 81,
+      "ms": 306,
       "error": null
     },
     "deploy": {
@@ -33,7 +33,7 @@
     }
   },
   "digest": {
-    "windowStart": "2026-11-28T22:04:06.754Z",
+    "windowStart": "2026-11-28T23:02:24.017Z",
     "shippedToday": [],
     "shippedThisWeek": [
       {
@@ -1136,17 +1136,17 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-29T22:04:07.686Z",
+    "checkedAt": "2026-11-29T23:02:25.052Z",
     "events": [],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-11-29T22:04:06.754Z",
+    "checkedAt": "2026-11-29T23:02:24.017Z",
     "stats": {
       "version": 1,
       "date": "2026-11-28",
-      "generatedAt": "2026-11-29T22:04:07.754Z",
+      "generatedAt": "2026-11-29T23:02:25.221Z",
       "player": {
         "gamesStarted": 1,
         "tutorReplies": 3,
