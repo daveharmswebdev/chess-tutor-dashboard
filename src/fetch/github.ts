@@ -23,8 +23,13 @@ export interface GitHubOptions {
  * `short` is the same message with the body cut to BODY_CHARS, for the retry warning.
  */
 class Transient extends Error {
-  constructor(message: string, readonly waitMs?: number, readonly short: string = message) {
+  // Plain fields, not parameter properties: Node's type stripping refuses those.
+  readonly waitMs?: number;
+  readonly short: string;
+  constructor(message: string, waitMs?: number, short: string = message) {
     super(message);
+    this.waitMs = waitMs;
+    this.short = short;
   }
 }
 /** A failure that will not clear by itself (no token, bad token, not found, bad query): thrown at once. */
