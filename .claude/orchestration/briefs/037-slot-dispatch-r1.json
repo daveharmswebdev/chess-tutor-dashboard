@@ -1,0 +1,33 @@
+{
+  "brief_id": "037-slot-dispatch-r1",
+  "agent": "page-agent",
+  "issue": 33,
+  "base_sha": "cfd00cd",
+  "scratch_dir": "/private/tmp/claude-501/-Users-daveharms-personal-workspace-dashboard-chess-tutor/84fa0b6b-a501-42a8-8c96-7dbb862305bf/scratchpad/037-slot-dispatch-r1",
+  "objective": "Issue #33 (O-1, D-1): make the dashboard server a clock that starts the refresh on time. New module src/dispatch.ts (now in your ownership) plus wiring in src/server.ts. (1) Pure, tested function nextFireAt(now: Date, times: string[] /* HH:MM */, timeZone: string): Date = the next instant strictly after now that is one of `times` in `timeZone` plus 2 minutes (DST-correct, e.g. a time that doesn`t exist that day is skipped). (2) dispatchSlot({ token, repo, fetch }): for each workflow file of [\"snapshot.yml\", \"demo.yml\"] POST https://api.github.com/repos/<repo>/actions/workflows/<file>/dispatches with JSON {\"ref\":\"main\",\"inputs\":{\"slot\":\"true\"}}, headers Authorization: Bearer <token>, Accept: application/vnd.github+json, X-GitHub-Api-Version: 2022-11-28, 30 s timeout; 204 is success. Each result is logged as one plain line (workflow, ok or HTTP status / network error); one failing workflow never stops the other; it never throws. (3) startSlotClock({ env, log, fetch, setTimeout, now }): reads GH_DISPATCH_TOKEN (empty or unset: log once \"Slot dispatch off: GH_DISPATCH_TOKEN is not set; GitHub`s own schedule still runs.\" and do nothing else), DASHBOARD_REPO (default daveharmswebdev/chess-tutor-dashboard), DISPATCH_TIMES (default \"07:00 16:00 17:00\"; malformed: log the reason and stay off), DASHBOARD_TZ (default America/Chicago; unknown zone: log and stay off). On start it dispatches once after 60 s (catch-up: the server restarts on every snapshot commit; the workflows` plan jobs skip when nothing is due), then at every nextFireAt, rescheduling after each. Timers are unref()`d so they never keep a process or test alive. (4) In src/server.ts, call startSlotClock only in the `if (isEntry())` block after listen, never from buildApp, so tests and inject() never dispatch. The token never appears in any log line or error (P-6).",
+  "requirements": [
+    "O-1",
+    "D-1",
+    "P-2",
+    "P-6"
+  ],
+  "contract": "Coordinator part on branch issue-33-slot-dispatch at cfd00cd (your base): snapshot.yml and demo.yml accept workflow_dispatch input `slot` (boolean); with slot=true their plan jobs decide exactly like a scheduled tick and the glossary mirror is skipped. Verified live 2026-11-28 15:22Z from this branch: Snapshot run 46159565141 `Already fresh: built at 2026-11-28T15:22:19.660Z, after the slot that started at 2026-11-28T13:00:00Z.` (skipped); Demo run 46159567455 `Not yet: today`s recording is planned for 16:00 America/Chicago (2026-11-28T22:00:00Z).` (skipped). So dispatching at any time is safe: the plan jobs dedupe. Slot times: SLOT_TIMES \"07:00 17:00\" in snapshot.yml, DEMO_TIME default 16:00, all America/Chicago. GH_DISPATCH_TOKEN is set in the dashboard`s Render env (fine-grained, this repo only, Actions read/write); render.yaml lists it with sync: false. GitHub REST: POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches, body { ref, inputs }, returns 204 No Content; inputs values are strings. src/server.ts at cfd00cd: entry block at lines 220-228 (`if (isEntry()) { const refusal = startupRefusal(process.env); ... await app.listen(...) }`). Gate at cfd00cd: pnpm test 454 passed, typecheck clean.",
+  "scope": [
+    "src/page.ts",
+    "src/server.ts",
+    "src/dispatch.ts",
+    "public/**",
+    "test/page/**"
+  ],
+  "negative": [
+    "Do not edit files outside scope: src/types.ts, glossary.json, snapshots/, test/fixtures/, docs, .github, render.yaml, root files and the lockfile belong to the coordinator.",
+    "No new dependencies. No live network calls in tests. Never read, print or commit a token or key (P-6)."
+  ],
+  "rubric": [
+    "Tests first (red then green) in test/page/ with stubbed fetch and injected timers/clock, no network: nextFireAt for morning, between slots, after the last slot (next day 07:02), across both DST changes (America/Chicago 2026-03-08 and 2026-11-01); dispatchSlot sends exactly two POSTs with the right URL, body and headers; 204 ok; 401, 404, 422 and a network error each logged plainly and the other workflow still sent; startSlotClock with no token logs the off line once and sets no timer; with a token sets a 60 s catch-up then the next slot; malformed DISPATCH_TIMES and unknown DASHBOARD_TZ stay off with a reason; buildApp never starts the clock; the token string appears in no log line.",
+    "pnpm test and pnpm typecheck clean from the repo root.",
+    "files_changed lists every file changed in cfd00cd..your head. Commit message references the requirement IDs and #33."
+  ],
+  "concurrency": "Nothing else is in flight. The coordinator owns the workflows and render.yaml (already done on this branch).",
+  "round": 1
+}

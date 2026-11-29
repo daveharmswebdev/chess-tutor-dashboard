@@ -119,3 +119,52 @@
 {"ts":"2026-11-19T15:17:57.842Z","event":"coordinator_verdict","brief_id":"028-closed-issue-label-r2","agent":"page-agent","verdict":"accepted","reason":"diff = files_changed; 351 passed; closed-not-Done listed first per reviewer 027 P-7 note","tokens":51556,"duration_ms":43102}
 {"ts":"2026-11-19T15:21:50.074Z","event":"shipped","issue":33,"pr":34}
 {"ts":"2026-11-19T15:21:50.074Z","event":"shipped","issue":14,"pr":35}
+{"ts":"2026-11-28T01:00:41.418Z","event":"dispatch","subagent_type":"data-agent","brief_id":"029-mirrored-glossary-r1","base_sha":"1395336","spoke":true}
+{"ts":"2026-11-28T01:01:10.219Z","event":"dispatch","subagent_type":"page-agent","brief_id":"030-glossary-source-link-r1","base_sha":"1395336","spoke":true}
+{"ts":"2026-11-28T01:01:10.440Z","event":"agent_complete","subagent_type":"data-agent","brief_id":"029-mirrored-glossary-r1","agent_id":"a36e6b57851a1688c","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T01:01:10.463Z","event":"agent_complete","subagent_type":"page-agent","brief_id":"030-glossary-source-link-r1","agent_id":"afae04a95de4ae40a","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T01:03:24.798Z","event":"return_valid","agent_id":"a36e6b57851a1688c","agent_type":"data-agent","via":"handback"}
+{"ts":"2026-11-28T01:03:28.363Z","event":"return_valid","agent_id":"afae04a95de4ae40a","agent_type":"page-agent","via":"handback"}
+{"ts":"2026-11-28T01:04:43.957Z","event":"dispatch","subagent_type":"reviewer","brief_id":"031-review-glossary-mirror-r1","base_sha":"aae3905","spoke":true}
+{"ts":"2026-11-28T01:04:44.190Z","event":"agent_complete","subagent_type":"reviewer","brief_id":"031-review-glossary-mirror-r1","agent_id":"ae6895889683d143d","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T01:04:50.502Z","event":"coordinator_verdict","brief_id":"029-mirrored-glossary-r1 data-agent accepted 40205 134721 diff matches files_changed, gate 391 on combined branch, snapshot total 46 with glossarySource; finding taken: mirror now validates entries","agent":"029-mirrored-glossary-r1 data-agent accepted 40205 134721 diff matches files_changed, gate 391 on combined branch, snapshot total 46 with glossarySource; finding taken: mirror now validates entries","tokens":null,"duration_ms":null}
+{"ts":"2026-11-28T01:04:50.519Z","event":"coordinator_verdict","brief_id":"030-glossary-source-link-r1 page-agent accepted 39121 138285 one-line footer change, gate green, byte-identical footer without field","agent":"030-glossary-source-link-r1 page-agent accepted 39121 138285 one-line footer change, gate green, byte-identical footer without field","tokens":null,"duration_ms":null}
+{"ts":"2026-11-28T01:04:55.873Z","event":"coordinator_verdict","brief_id":"029-mirrored-glossary-r1","agent":"data-agent","verdict":"accepted","reason":"diff matches files_changed; gate 391 on combined branch; snapshot total 46 with glossarySource; its finding taken: mirror now validates entries","tokens":40205,"duration_ms":134721}
+{"ts":"2026-11-28T01:04:55.873Z","event":"coordinator_verdict","brief_id":"030-glossary-source-link-r1","agent":"page-agent","verdict":"accepted","reason":"one-line footer change; gate green; footer byte-identical without the field","tokens":39121,"duration_ms":138285}
+{"ts":"2026-11-28T01:07:03.815Z","event":"return_valid","agent_id":"ae6895889683d143d","agent_type":"reviewer","via":"handback"}
+{"ts":"2026-11-28T01:07:53.671Z","event":"coordinator_verdict","brief_id":"031-review-glossary-mirror-r1","agent":"reviewer","verdict":"review","reason":"1 major (jq looser than JSON.parse) fixed inline with validate-glossary.ts; 2 minors fixed (no-op commits, !cancelled()); rollback-via-PR and untested-validator noted in PR","tokens":43909,"duration_ms":139935}
+{"ts":"2026-11-28T01:11:44.850Z","event":"shipped","issue":21,"pr":38}
+{"ts":"2026-11-28T14:34:35.235Z","event":"dispatch","subagent_type":"data-agent","brief_id":"032-app-events-r1","base_sha":"8f94647","spoke":true}
+{"ts":"2026-11-28T14:35:10.749Z","event":"dispatch","subagent_type":"page-agent","brief_id":"033-app-events-section-r1","base_sha":"8f94647","spoke":true}
+{"ts":"2026-11-28T14:35:11.247Z","event":"agent_complete","subagent_type":"data-agent","brief_id":"032-app-events-r1","agent_id":"a6112e4aea74512e7","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T14:35:11.248Z","event":"agent_complete","subagent_type":"page-agent","brief_id":"033-app-events-section-r1","agent_id":"a1f7048f8ba7c7d0a","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T14:38:02.138Z","event":"return_invalid","agent_id":"a6112e4aea74512e7","agent_type":"data-agent","attempt":1,"errors":["/brief_defects/0: must be string"]}
+{"ts":"2026-11-28T14:38:15.579Z","event":"return_valid","agent_id":"a6112e4aea74512e7","agent_type":"data-agent","via":"handback"}
+{"ts":"2026-11-28T14:38:27.825Z","event":"coordinator_verdict","brief_id":"032-app-events-r1","agent":"data-agent","verdict":"accepted","reason":"diff matches files_changed; secrets hits are header/test only; gate re-run on combined branch","tokens":48675,"duration_ms":184731}
+{"ts":"2026-11-28T14:39:00.002Z","event":"return_invalid","agent_id":"a1f7048f8ba7c7d0a","agent_type":"page-agent","attempt":1,"errors":["/brief_defects/0: must be string"]}
+{"ts":"2026-11-28T14:39:12.720Z","event":"return_valid","agent_id":"a1f7048f8ba7c7d0a","agent_type":"page-agent","via":"handback"}
+{"ts":"2026-11-28T14:39:23.467Z","event":"coordinator_verdict","brief_id":"033-app-events-section-r1","agent":"page-agent","verdict":"accepted","reason":"diff matches; code never printed; byte-identical golden without appEvents; gate on combined branch","tokens":64098,"duration_ms":241863}
+{"ts":"2026-11-28T14:40:13.388Z","event":"dispatch","subagent_type":"reviewer","brief_id":"034-review-app-events-r1","base_sha":"584314f","spoke":true}
+{"ts":"2026-11-28T14:40:13.765Z","event":"agent_complete","subagent_type":"reviewer","brief_id":"034-review-app-events-r1","agent_id":"acab47887fc746947","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T14:42:36.745Z","event":"return_valid","agent_id":"acab47887fc746947","agent_type":"reviewer","via":"handback"}
+{"ts":"2026-11-28T14:43:15.355Z","event":"coordinator_verdict","brief_id":"034-review-app-events-r1","agent":"reviewer","verdict":"review","reason":"1 major (no-events line contradicts unworded count) + 4 minors sent to round 2; demo.yml token note accepted","tokens":52009,"duration_ms":143360}
+{"ts":"2026-11-28T14:44:28.604Z","event":"return_valid","agent_id":"a1f7048f8ba7c7d0a","agent_type":"page-agent","via":"handback"}
+{"ts":"2026-11-28T14:44:34.292Z","event":"coordinator_verdict","brief_id":"035-app-events-section-r2","agent":"page-agent","verdict":"accepted","reason":"major fixed; singular fold; golden replaced with targeted checks; diff matches","tokens":73904,"duration_ms":42256}
+{"ts":"2026-11-28T14:45:03.252Z","event":"return_valid","agent_id":"a6112e4aea74512e7","agent_type":"data-agent","via":"handback"}
+{"ts":"2026-11-28T14:45:22.334Z","event":"coordinator_verdict","brief_id":"036-app-events-r2","agent":"data-agent","verdict":"accepted","reason":"demo fails closed; 400 skew window; comment; diff matches; gate 454 combined","tokens":60773,"duration_ms":76831}
+{"ts":"2026-11-28T14:59:57.977Z","event":"shipped","issue":20,"pr":39}
+{"ts":"2026-11-28T15:24:02.522Z","event":"dispatch","subagent_type":"page-agent","brief_id":"037-slot-dispatch-r1","base_sha":"cfd00cd","spoke":true}
+{"ts":"2026-11-28T15:24:02.736Z","event":"agent_complete","subagent_type":"page-agent","brief_id":"037-slot-dispatch-r1","agent_id":"a89f873d2a500a9a4","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T15:26:45.566Z","event":"return_valid","agent_id":"a89f873d2a500a9a4","agent_type":"page-agent","via":"handback"}
+{"ts":"2026-11-28T15:26:57.082Z","event":"coordinator_verdict","brief_id":"037-slot-dispatch-r1","agent":"page-agent","verdict":"accepted","reason":"diff matches; clock only in entry block; logs carry no token or body; gate 481","tokens":38872,"duration_ms":163140}
+{"ts":"2026-11-28T15:27:27.057Z","event":"dispatch","subagent_type":"reviewer","brief_id":"038-review-slot-dispatch-r1","base_sha":"42c90b2","spoke":true}
+{"ts":"2026-11-28T15:27:27.383Z","event":"agent_complete","subagent_type":"reviewer","brief_id":"038-review-slot-dispatch-r1","agent_id":"a5b225155416c2c29","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T15:30:30.988Z","event":"return_valid","agent_id":"a5b225155416c2c29","agent_type":"reviewer","via":"handback"}
+{"ts":"2026-11-28T15:30:43.534Z","event":"coordinator_verdict","brief_id":"038-review-slot-dispatch-r1","agent":"reviewer","verdict":"review","reason":"0 blocking/major; 4 minors: docs fixed inline, rest noted in PR","tokens":0,"duration_ms":0}
+{"ts":"2026-11-28T15:30:59.583Z","event":"coordinator_verdict","brief_id":"038-review-slot-dispatch-r1","agent":"reviewer","verdict":"review","reason":"cost for the entry above (written before the notification)","tokens":50060,"duration_ms":184095}
+{"ts":"2026-11-28T15:33:47.074Z","event":"shipped","issue":33,"pr":40}
+{"ts":"2026-11-28T16:54:47.757Z","event":"dispatch","subagent_type":"page-agent","brief_id":"039-latest-video-r1","base_sha":"d1b7f98","spoke":true}
+{"ts":"2026-11-28T16:54:48.057Z","event":"agent_complete","subagent_type":"page-agent","brief_id":"039-latest-video-r1","agent_id":"a4730d61e27648264","status":"async_launched","contract":"pending"}
+{"ts":"2026-11-28T16:56:53.797Z","event":"return_valid","agent_id":"a4730d61e27648264","agent_type":"page-agent","via":"handback"}
+{"ts":"2026-11-28T17:20:34.612Z","event":"coordinator_verdict","brief_id":"039-latest-video-r1","verdict":"accept","notes":"gate 495 re-run, files match, real snapshots rendered; no reviewer (50-line diff)"}
+{"ts":"2026-11-28T17:20:34.612Z","event":"shipped","issue":41,"pr":42}
