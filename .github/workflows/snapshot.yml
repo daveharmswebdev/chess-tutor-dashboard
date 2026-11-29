@@ -4,12 +4,15 @@
 # 17:00 America/Chicago). GitHub starts top-of-hour schedules hours late or drops them, so the
 # schedule ticks every 20 minutes, off the hour, and the `plan` job decides: a scheduled tick builds
 # only once a slot has started today and today's snapshot hasn't been generated since that slot
-# started. Any newer build counts (a chess-tutor merge, the Demo's snapshot, a manual run), because
+# started. Any newer build counts (an app merge, the Demo's snapshot, a manual run), because
 # what matters is that the page is fresh. Manual and dispatched runs always build. If every tick is
 # skipped, the page still prints when it was updated and warns past 26 hours (#3, P-2, P-7).
 #
-# Glossary (#21): on a chess-tutor merge or a manual run, the `mirror` job first copies chess-tutor's
-# docs/glossary.json at that commit into glossary.json (and the commit into glossary.source.json).
+# Glossary (#21): on an app merge or a manual run, the `mirror` job first copies the app repo's
+# glossary at that commit into glossary.json (and the commit into glossary.source.json).
+#
+# Project values (#50, K-1): the branch, time zone, merge event type and glossary source come from
+# dashboard.config.json, read by the plan job (.github/scripts/config-env.sh), not from this file.
 name: Snapshot
 
 on:
@@ -21,8 +24,9 @@ on:
         description: "Started by the dashboard server at a planned slot (#33): decide like a scheduled tick"
         type: boolean
         default: false
+  # The app repo sends dashboard.mergeEvent on each merge. Any type starts a run; the plan job
+  # builds only for that one (a type filter can't read the config).
   repository_dispatch:
-    types: [chess-tutor-merged] # sent by chess-tutor on each merge to main
 
 permissions:
   contents: write
@@ -30,8 +34,7 @@ permissions:
 env:
   SLOT_TIMES: "07:00 17:00" # local times of the morning and evening refresh; keep in step with the
   # dashboard server's DISPATCH_TIMES (Render env, default "07:00 16:00 17:00"), which starts them on time (#33)
-  # One zone for both "today"s: the plan's slot day and the snapshot's file name (scripts/snapshot.ts).
-  DASHBOARD_TZ: America/Chicago
+  # The zone for both "today"s (the plan's slot day and the snapshot's file name) is dashboard.timezone.
 
 jobs:
   plan:
@@ -41,15 +44,39 @@ jobs:
       contents: read # only reads today's snapshot; the 72 daily ticks get a read-only token
     outputs:
       go: ${{ steps.plan.outputs.go }}
+      mirror: ${{ steps.plan.outputs.mirror }}
+      branch: ${{ steps.config.outputs.dashboard_branch }}
+      glossary_repo: ${{ steps.config.outputs.glossary_repo }}
     steps:
+      - uses: actions/checkout@v4 # only the config and its reader
+        with:
+          sparse-checkout: |
+            dashboard.config.json
+            .github/scripts/config-env.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Read the config
+        id: config
+        run: bash .github/scripts/config-env.sh
       - name: Decide whether to build now
         id: plan
         env:
           # A slot run from the dashboard server (#33) decides exactly like a scheduled tick.
           EVENT: ${{ inputs.slot && 'schedule' || github.event_name }}
+          ACTION: ${{ github.event.action }}
+          MERGE_EVENT: ${{ steps.config.outputs.merge_event }}
+          PROGRESS: ${{ steps.config.outputs.progress }}
+          BRANCH: ${{ steps.config.outputs.dashboard_branch }}
+          DASHBOARD_TZ: ${{ steps.config.outputs.dashboard_tz }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          if [ "$EVENT" = "repository_dispatch" ] && [ "$ACTION" != "$MERGE_EVENT" ]; then
+            echo "Not building: dispatch type '$ACTION' isn't the app's merge event '$MERGE_EVENT'."
+            { echo "go=false"; echo "mirror=false"; } >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # A merge or a manual run mirrors the glossary first, when the progress section uses one (#21).
+          if [ "$EVENT" != "schedule" ] && [ "$PROGRESS" = "true" ]; then echo "mirror=true" >> "$GITHUB_OUTPUT"; else echo "mirror=false" >> "$GITHUB_OUTPUT"; fi
           if [ "$EVENT" != "schedule" ]; then
             echo "Run by $EVENT: building now."; echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -65,7 +92,7 @@ jobs:
             echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
           # Only a 404 (no snapshot for today yet) means "never built"; other API errors fail the tick.
-          if snap=$(gh api "repos/$GITHUB_REPOSITORY/contents/snapshots/$today.json?ref=main" \
+          if snap=$(gh api "repos/$GITHUB_REPOSITORY/contents/snapshots/$today.json?ref=$BRANCH" \
               -H "Accept: application/vnd.github.raw" 2> gh-error.txt); then
             generated=$(jq -r '.generatedAt // ""' <<< "$snap")
           elif grep -q "HTTP 404" gh-error.txt; then
@@ -81,11 +108,12 @@ jobs:
           echo "Building: the slot started at $slot, last build ${generated:-none today}."
           echo "go=true" >> "$GITHUB_OUTPUT"
 
-  # On a chess-tutor merge (or a manual run), copy chess-tutor's docs/glossary.json at that commit (#21,
-  # O-1, P-1). If the fetch fails this job goes red with the reason and the snapshot still builds from
-  # the copy already here, so the glossary is never emptied (P-2).
+  # On an app merge (or a manual run), copy the app repo's glossary at that commit (#21, O-1, P-1).
+  # If the fetch fails this job goes red with the reason and the snapshot still builds from the copy
+  # already here, so the glossary is never emptied (P-2). Slot runs are clock ticks, not merges (#33).
   mirror:
-    if: github.event_name != 'schedule' && !inputs.slot # slot runs are clock ticks, not merges (#33)
+    needs: plan
+    if: needs.plan.outputs.mirror == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -97,7 +125,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ needs.plan.outputs.branch }}
       - uses: actions/setup-node@v4 # validate-glossary.ts needs Node 22's type stripping; no install
         with:
           node-version-file: .nvmrc
@@ -105,22 +133,24 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           DISPATCH_SHA: ${{ github.event.client_payload.sha }}
+          GLOSSARY_REPO: ${{ needs.plan.outputs.glossary_repo }}
+          BRANCH: ${{ needs.plan.outputs.branch }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha="$DISPATCH_SHA"
-          # A manual run mirrors chess-tutor's current main (public, read with the run's own token).
-          if [ "$EVENT" = "workflow_dispatch" ]; then sha=$(gh api repos/daveharmswebdev/chess-tutor/commits/main --jq .sha); fi
+          # A manual run mirrors the glossary repo's default branch (public, read with the run's own token).
+          if [ "$EVENT" = "workflow_dispatch" ]; then sha=$(gh api "repos/$GLOSSARY_REPO/commits/HEAD" --jq .sha); fi
           bash .github/scripts/mirror-glossary.sh "$sha"
           git add glossary.json glossary.source.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "dashboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "glossary: mirror chess-tutor@${sha:0:7} docs/glossary.json (#21)"
-          # main may have moved (a snapshot commit); those never touch the glossary, so rebase and retry.
+          git commit -q -m "glossary: mirror ${GLOSSARY_REPO#*/}@${sha:0:7} $(jq -r .path glossary.source.json) (#21)"
+          # The branch may have moved (a snapshot commit); those never touch the glossary, so rebase and retry.
           for attempt in 1 2 3; do
-            if git push -q origin HEAD:main; then echo "Pushed"; exit 0; fi
-            git pull -q --rebase origin main
+            if git push -q origin "HEAD:$BRANCH"; then echo "Pushed"; exit 0; fi
+            git pull -q --rebase origin "$BRANCH"
           done
           echo "::error::Could not push the glossary mirror after 3 attempts." >&2; exit 1
 
@@ -138,7 +168,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main # includes the mirror job's glossary commit, which is newer than the event's sha
+          ref: ${{ needs.plan.outputs.branch }} # includes the mirror job's glossary commit, newer than the event's sha
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -149,7 +179,7 @@ jobs:
       - name: Build snapshot
         run: pnpm snapshot
         env:
-          GH_TOKEN: ${{ secrets.DASHBOARD_GH_TOKEN }} # reads chess-tutor + Project 5
+          GH_TOKEN: ${{ secrets.DASHBOARD_GH_TOKEN }} # reads the app repo and its board
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           OPS_STATS_TOKEN: ${{ secrets.OPS_STATS_TOKEN }} # GET /ops/events (#20)
           APP_URL: ${{ vars.APP_URL }}
