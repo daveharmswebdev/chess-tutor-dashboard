@@ -56,6 +56,7 @@ jobs:
     outputs:
       go: ${{ steps.plan.outputs.go }}
       date: ${{ steps.plan.outputs.date }}
+      branch: ${{ steps.config.outputs.dashboard_branch }}
       planned_at: ${{ steps.plan.outputs.planned_at }}
       started_at: ${{ steps.plan.outputs.started_at }}
       app_repo: ${{ steps.config.outputs.app_repo }}
@@ -81,7 +82,7 @@ jobs:
           DEMO_MODULE: ${{ steps.config.outputs.demo }}
           BRANCH: ${{ steps.config.outputs.dashboard_branch }}
           DEMO_TIME: ${{ vars.DEMO_TIME || '16:00' }}
-          DEMO_TZ: ${{ vars.DEMO_TZ || 'America/Chicago' }}
+          DEMO_TZ: ${{ vars.DEMO_TZ || steps.config.outputs.dashboard_tz }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
@@ -134,6 +135,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.plan.outputs.branch }}
           persist-credentials: false # the app's install and demo run in this workspace; no token on disk
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -172,7 +174,8 @@ jobs:
           : "${DEMO_BASE_URL:?no confirmed app URL}"
           pnpm install --frozen-lockfile
           pnpm --filter "$DEMO_WORKSPACE" exec playwright install --with-deps chromium
-          $DEMO_COMMAND 2>&1 | tee "$GITHUB_WORKSPACE/demo.log"
+          : "${DEMO_COMMAND:?dashboard.config.json has no demo.command}"
+          bash -c "$DEMO_COMMAND" 2>&1 | tee "$GITHUB_WORKSPACE/demo.log"
         env:
           DEMO_WORKSPACE: ${{ needs.plan.outputs.demo_workspace }}
           DEMO_COMMAND: ${{ needs.plan.outputs.demo_command }}

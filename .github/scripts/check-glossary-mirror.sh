@@ -4,6 +4,7 @@
 # the wording is changed in the app repo. A config without a glossary (no progress section) skips.
 set -euo pipefail
 fail() { echo "::error file=glossary.json::$1" >&2; exit 1; }
+[ -f dashboard.config.json ] || fail "dashboard.config.json is missing, so the glossary source isn't known."
 want_repo=$(jq -r '.glossary.mirror.repo // empty' dashboard.config.json)
 want_path=$(jq -r '.glossary.mirror.path // empty' dashboard.config.json)
 if [ -z "$want_repo" ]; then echo "No glossary.mirror in dashboard.config.json: nothing to check."; exit 0; fi
