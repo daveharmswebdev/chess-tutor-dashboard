@@ -1,5 +1,5 @@
 import { loadConfig, type DashboardConfig } from "./config.ts";
-import type { AppEvent, BoardItem, Demo, Progress, RequirementProgress, ShippedPr, Snapshot } from "./types.ts";
+import type { AppEvent, BoardItem, Demo, Progress, RequirementProgress, ShippedPr, Snapshot, UsageCounts } from "./types.ts";
 
 const esc = (s: string | number | null | undefined) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -27,7 +27,7 @@ const time = (iso: string | null | undefined, tz: string) => (iso ? fmt(iso, tz,
 const day = (iso: string | null | undefined, tz: string) => (iso ? fmt(iso, tz, { weekday: "short", month: "short", day: "numeric" }) : "unknown");
 const when = (iso: string | null | undefined, tz: string) => (iso ? `${day(iso, tz)}, ${time(iso, tz)}` : "unknown");
 
-type Tone = "good" | "bad" | "warn" | "muted" | "star";
+type Tone = "good" | "bad" | "warn" | "muted" | "star" | "plain";
 
 function metric(label: string, value: string, tone: Tone, detail: string): string {
   return `<div class="metric">
@@ -203,6 +203,54 @@ function appEvents(s: Snapshot, n: string): string {
   return `<section class="block app-events">${sectionHead(n, "In the app", "What the app <em>did</em>")}${body}${unworded}<p class="fine">${esc(`Recorded by the app · checked ${time(ae.checkedAt, tz)}`)}</p></section>`;
 }
 
+const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+
+/** USD (#7): "$0.42"; exactly 0 is "$0.00"; above 0 but under half a cent, "under $0.01". */
+const usd = (n: unknown) => (!finite(n) ? "unknown" : n > 0 && n < 0.005 ? "under $0.01" : `$${n.toFixed(2)}`);
+/** A latency in ms: "2.1 s", "640 ms"; null means there were no replies. */
+const latency = (ms: unknown) => (ms === null ? "No replies" : !finite(ms) ? "unknown" : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
+const count = (n: unknown) => (finite(n) ? Math.round(n).toLocaleString("en-US") : "unknown");
+/** The total of the app's error counts; the codes themselves are never shown (P-7). */
+const errorTotal = (c: UsageCounts) => Object.values(c.errors ?? {}).reduce((t, n) => t + (finite(n) ? n : 0), 0);
+
+/** The app's usage and AI cost for one UTC day (#7, D-7). Only rendered when the snapshot carries usage (O-4). */
+function usage(s: Snapshot, n: string): string {
+  const u = s.usage!;
+  const tz = s.timezone;
+  const checked = `<p class="fine">${esc(`Counted by the app · checked ${time(u.checkedAt, tz)}`)}</p>`;
+  const head = sectionHead(n, "Running costs", "What the app <em>cost</em>");
+  const st = u.stats;
+  if (!st) {
+    // Never zeros in place of missing numbers (P-2).
+    return `<section class="block usage">${head}<p class="quiet">${esc(`The app's usage numbers aren't available: ${u.unavailable ?? "unknown"}`)}</p>${checked}</section>`;
+  }
+  const p = st.player;
+  const playerUsd = p.claude?.spendUsd;
+  const demoUsd = st.demo?.claude?.spendUsd;
+  const total = finite(playerUsd) && finite(demoUsd) ? playerUsd + demoUsd : null;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(st.date) ? fmt(`${st.date}T00:00:00Z`, "UTC", { month: "short", day: "numeric" }) : "unknown";
+  const errors = errorTotal(p);
+  const prices = httpsUrl(u.pricesUrl);
+  return `<section class="block usage">
+    ${head}
+    <div class="usage-lead">
+      <span class="mono-label">${esc("AI cost")}</span>
+      <span class="metric-value big tone-star">${esc(usd(total))}</span>
+      <span class="mono-label">${esc(`${date} (UTC day)`)}</span>
+      <p class="quiet">${esc(`${usd(playerUsd)} from people using the app · ${usd(demoUsd)} from the dashboard's daily demo`)}</p>
+    </div>
+    <div class="usage-figures gap-grid-segmented">${[
+      metric("Games started", count(p.gamesStarted), "plain", ""),
+      metric("Tutor replies", count(p.tutorReplies), "plain", ""),
+      metric("Typical reply time", latency(p.tutorLatencyMs?.p50), "plain", ""),
+      metric("Slowest replies (95th percentile)", latency(p.tutorLatencyMs?.p95), "plain", ""),
+      metric("Errors", count(errors), errors > 0 ? "bad" : "plain", ""),
+    ].join("")}</div>
+    <p class="fine">${esc("AI cost is the app's own estimate: the tokens each request used, priced per model")}${prices ? ` (${a(prices, "prices")})` : ""}${esc(". It isn't an invoice.")}</p>
+    ${checked}
+  </section>`;
+}
+
 function work(s: Snapshot, n: string): string {
   const d = s.digest;
   const needs = d.needsYou.length
@@ -278,12 +326,15 @@ const COUNT_WORDS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eig
 
 /**
  * The config's upcoming cards (#48, K-1), in order. A card marked untilSnapshotHas "demo" leaves once
- * the snapshot carries the demo field, because the demo card then lives in Shipped (#6). With no card
+ * the snapshot carries the demo field, because the demo card then lives in Shipped (#6); one marked
+ * "usage" leaves once it carries usage, even unavailable, because that feature has shipped (#7). With no card
  * shown the section is left out (empty string) and takes no section number.
  */
 function comingNext(s: Snapshot, num: () => string, upcoming: DashboardConfig["page"]["upcoming"]): string {
   const issue = (n: number) => a(`https://github.com/${s.repo}/issues/${n}`, `#${n}`);
-  const shown = upcoming.filter((c) => !(c.untilSnapshotHas === "demo" && s.demo !== undefined));
+  const shown = upcoming.filter((c) => !(
+    (c.untilSnapshotHas === "demo" && s.demo !== undefined) || (c.untilSnapshotHas === "usage" && s.usage !== undefined)
+  ));
   if (shown.length === 0) return "";
   const count = COUNT_WORDS[shown.length - 1] ?? String(shown.length);
   const heading = `${count} more <em>${shown.length === 1 ? "window" : "windows"}</em> in`;
@@ -385,7 +436,8 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
   </section>
   <div class="container">
     ${shipped(s, opts.now ? calendarDate(opts.now, tz) === s.date : isLatest, config.page.prTitleNote, opts.latestVideo)}${s.appEvents === undefined ? "" : `
-    ${appEvents(s, num())}`}
+    ${appEvents(s, num())}`}${s.usage === undefined ? "" : `
+    ${usage(s, num())}`}
     ${work(s, num())}${s.progress === undefined ? "" : `
     ${progress(s, s.progress, num())}`}${comingNext(s, num, config.page.upcoming)}
   </div>
