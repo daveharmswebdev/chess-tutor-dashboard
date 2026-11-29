@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chess-tutor-dashboard/dashboard.config.schema.json",
+  "title": "Client dashboard config",
+  "description": "Everything that differs between one project's dashboard and another's (#46, K-1). Read by the fetchers, the page, the server and the workflows instead of hardcoded values. Secrets never go here (P-6): tokens and keys stay in Actions secrets and the host's env. Client-facing words here are hand-written and printed word for word (P-1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "project", "dashboard", "app", "board", "requirements", "clientNote", "modules", "page"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The project's name as the client knows it: the page title and heading, e.g. \"Chess Tutor\"." }
+      }
+    },
+    "dashboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "branch", "timezone", "mergeEvent"],
+      "description": "This dashboard's own repo, where snapshots are committed.",
+      "properties": {
+        "repo": { "$ref": "#/$defs/repo", "description": "owner/name of the dashboard repo: footer links to raw data, slot dispatch target." },
+        "branch": { "$ref": "#/$defs/branch", "description": "The branch snapshots are committed to and the page is deployed from." },
+        "timezone": { "type": "string", "minLength": 1, "description": "IANA zone that decides which day a snapshot belongs to, e.g. \"America/Chicago\"." },
+        "mergeEvent": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+$", "description": "The repository_dispatch type the app repo sends on each merge, e.g. \"chess-tutor-merged\". Must match the app repo's dispatch workflow." }
+      }
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "branch", "ciWorkflow", "health"],
+      "description": "The project being reported on.",
+      "properties": {
+        "repo": { "$ref": "#/$defs/repo", "description": "owner/name of the app repo: merged PRs, CI, commit and issue links." },
+        "branch": { "$ref": "#/$defs/branch", "description": "The branch PRs merge into and CI runs on." },
+        "ciWorkflow": { "type": "string", "minLength": 1, "description": "Name of the workflow whose latest run is the status strip's automated tests." },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "reportsCommit"],
+          "properties": {
+            "path": { "type": "string", "pattern": "^/", "description": "Health endpoint path on the app URL, e.g. \"/api/health\"." },
+            "reportsCommit": { "type": "boolean", "description": "true when the health answer carries the live commit ({ ok, commit }). false: the status strip shows no version from health, and the demo can't wait for a version." }
+          }
+        },
+        "render": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["service"],
+          "description": "Optional: the Render service whose deploys are \"version live\". Absent: deploy status shows as not connected (P-2).",
+          "properties": {
+            "service": { "type": "string", "minLength": 1, "description": "Render service name, e.g. \"chess-tutor\". With several services, the one the client means by \"the app\"." }
+          }
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "ownerType", "number", "status", "fromClientLabel", "epicKind", "priorities"],
+      "description": "The GitHub Projects board the work split (D-4) and progress (D-3) read.",
+      "properties": {
+        "owner": { "type": "string", "minLength": 1 },
+        "ownerType": { "enum": ["user"], "description": "Only user-owned boards are read today. Organization boards come later (kit-plan.md §10, parked)." },
+        "number": { "type": "integer", "minimum": 1 },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["needsYou", "inProgress", "upNext", "done"],
+          "description": "Which Status option means what. inReview is optional: a board without that column leaves it out.",
+          "properties": {
+            "needsYou": { "type": "string", "minLength": 1 },
+            "inProgress": { "type": "string", "minLength": 1 },
+            "inReview": { "type": "string", "minLength": 1 },
+            "upNext": { "type": "string", "minLength": 1 },
+            "done": { "type": "string", "minLength": 1 }
+          }
+        },
+        "fromClientLabel": { "type": "string", "minLength": 1, "description": "The issue label that marks a request from the client." },
+        "epicKind": { "type": "string", "minLength": 1, "description": "The Kind value of umbrella issues, left out of \"up next\"." },
+        "priorities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true, "description": "Priority values, most urgent first." }
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["idPattern"],
+      "properties": {
+        "idPattern": { "type": "string", "minLength": 1, "description": "Regular expression (no slashes or flags) for requirement IDs in PR and issue text, e.g. \"\\\\b(?:FR|NFR)-\\\\d+\\\\b\"." }
+      }
+    },
+    "clientNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading"],
+      "properties": {
+        "heading": { "type": "string", "minLength": 1, "description": "The PR body heading whose first paragraph is the client note, matched at any level and in any case, e.g. \"Client note\"." }
+      }
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["progress", "demo", "events"],
+      "description": "Optional sections (#49). A section that's off isn't shown at all.",
+      "properties": {
+        "progress": { "type": "boolean", "description": "Progress vs plan (D-3). Needs the glossary and `glossary`." },
+        "demo": { "type": "boolean", "description": "The daily demo video (D-6). Needs `demo`." },
+        "events": { "type": "boolean", "description": "What the app did (D-8), from the app's events feed. Needs `events`." }
+      }
+    },
+    "glossary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mirror"],
+      "properties": {
+        "mirror": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repo", "path"],
+          "description": "Where glossary.json is mirrored from on each merge (#21).",
+          "properties": {
+            "repo": { "$ref": "#/$defs/repo" },
+            "path": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "demo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workspace", "command", "video"],
+      "description": "How the Demo workflow runs the app's demo (D-6).",
+      "properties": {
+        "workspace": { "type": "string", "minLength": 1, "description": "pnpm workspace in the app repo that installs the browser, e.g. \"@chess-tutor/web\"." },
+        "command": { "type": "string", "minLength": 1, "description": "The command that records the demo, run at the app repo's root, e.g. \"pnpm demo\"." },
+        "video": { "type": "string", "minLength": 1, "description": "Path of the recorded video, relative to the app repo's root." }
+      }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/", "description": "The app's events feed path, e.g. \"/ops/events\"." }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prTitleNote", "upcoming"],
+      "description": "Hand-written page wording that is specific to this project (P-1: printed word for word).",
+      "properties": {
+        "prTitleNote": { "type": "string", "minLength": 1, "description": "Hover text on the \"PR title\" tag, shown when a change has no client note." },
+        "upcoming": {
+          "type": "array",
+          "description": "The \"Coming next\" cards. Empty: no Coming next section.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "text", "issue"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "text": { "type": "string", "minLength": 1, "description": "Shown before \"Being built in #<issue>.\"" },
+              "issue": { "type": "integer", "minimum": 1, "description": "Issue number in the app repo." },
+              "untilSnapshotHas": { "enum": ["demo"], "description": "Hide the card on snapshots that carry this field (the feature has shipped)." }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "modules": { "properties": { "progress": { "const": true } } } } }, "then": { "required": ["glossary"] } },
+    { "if": { "properties": { "modules": { "properties": { "demo": { "const": true } } } } }, "then": { "required": ["demo"] } },
+    { "if": { "properties": { "modules": { "properties": { "events": { "const": true } } } } }, "then": { "required": ["events"] } }
+  ],
+  "$defs": {
+    "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+    "branch": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+$" }
+  }
+}
