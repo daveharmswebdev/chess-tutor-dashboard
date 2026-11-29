@@ -716,7 +716,9 @@ Briefs, commits and PRs cite these the same way they cite P/D/O today. They'd li
 | 1 | This repo's `.claude/`, next to the existing daily-ops tooling. During phase 1, `adapter-agent` takes over `data-agent`'s files in `.claude/ownership.json`. |
 | 2 onward | The `client-dashboard` repo gets its own `.claude/` with the kit set. This repo keeps only the daily-ops set it needs as a thin project repo. |
 
-**Build it as needed (revised Nov 29):** `/coupling-scan`, `/parity` and `/decouple` before phase 1 starts; phase 1's work goes to the existing `data-agent` and `page-agent`. `adapter-agent` and `/adapter` wait until the interfaces are built (Later). `/kit-orient` once there's enough to orient on. `wizard-agent` and `newcomer` at phase 3.
+**Orchestration (Nov 29):** no separate kit cycle. `/cycle kit` and `/orient kit` run the existing skills on board 7, with the kit gates (`/parity`, `/coupling-scan`) added to `/delegate`'s verification and a stop when the phase's "Done when" is met. `/orient kit` replaces the planned `/kit-orient`. `board.ts` picks the board from the `kit` label, and `ready.ts --kit` lists board 7.
+
+**Build it as needed (revised Nov 29):** `/coupling-scan`, `/parity` and `/decouple` before phase 1 starts; phase 1's work goes to the existing `data-agent` and `page-agent`. `adapter-agent` and `/adapter` wait until the interfaces are built (Later). `wizard-agent` and `newcomer` at phase 3.
 
 > Dave:
 
