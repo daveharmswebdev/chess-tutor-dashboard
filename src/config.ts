@@ -36,16 +36,18 @@ export interface DashboardConfig {
   };
   requirements: { idPattern: string };
   clientNote: { heading: string };
-  modules: { progress: boolean; demo: boolean; events: boolean };
+  modules: { progress: boolean; demo: boolean; events: boolean; usage?: boolean };
   /** Present when modules.progress is on. */
   glossary?: { mirror: { repo: string; path: string } };
   /** Present when modules.demo is on. */
   demo?: { workspace: string; command: string; video: string };
   /** Present when modules.events is on. */
   events?: { path: string };
+  /** Present when modules.usage is on (#7). pricing: path in the app repo of the per-model prices behind spend. */
+  usage?: { path: string; pricing?: string };
   page: {
     prTitleNote: string;
-    upcoming: Array<{ label: string; title: string; text: string; issue: number; untilSnapshotHas?: "demo" }>;
+    upcoming: Array<{ label: string; title: string; text: string; issue: number; untilSnapshotHas?: "demo" | "usage" }>;
   };
 }
 

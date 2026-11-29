@@ -26,15 +26,16 @@
   },
   "requirements": { "idPattern": "\\b(?:FR|NFR)-\\d+\\b" },
   "clientNote": { "heading": "Client note" },
-  "modules": { "progress": true, "demo": true, "events": true },
+  "modules": { "progress": true, "demo": true, "events": true, "usage": true },
   "glossary": { "mirror": { "repo": "daveharmswebdev/chess-tutor", "path": "docs/glossary.json" } },
   "demo": { "workspace": "@chess-tutor/web", "command": "pnpm demo", "video": "apps/web/demo-output/demo.webm" },
   "events": { "path": "/ops/events" },
+  "usage": { "path": "/ops/daily-stats", "pricing": "config/models.json" },
   "page": {
     "prTitleNote": "Plain-language client notes on every change are being added (chess-tutor #61). Until then this is the change's title.",
     "upcoming": [
       { "label": "Daily", "title": "Today's demo video", "text": "A short video of the live app each day, with the tutor catching a planned mistake.", "issue": 59, "untilSnapshotHas": "demo" },
-      { "label": "Daily", "title": "Usage and health", "text": "Games played, tutor replies, response times, errors and AI cost for the day.", "issue": 60 }
+      { "label": "Daily", "title": "Usage and health", "text": "Games played, tutor replies, response times, errors and AI cost for the day.", "issue": 60, "untilSnapshotHas": "usage" }
     ]
   }
 }

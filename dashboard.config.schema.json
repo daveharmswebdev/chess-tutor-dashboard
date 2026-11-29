@@ -109,7 +109,8 @@
       "properties": {
         "progress": { "type": "boolean", "description": "Progress vs plan (D-3). Needs the glossary and `glossary`." },
         "demo": { "type": "boolean", "description": "The daily demo video (D-6). Needs `demo`." },
-        "events": { "type": "boolean", "description": "What the app did (D-8), from the app's events feed. Needs `events`." }
+        "events": { "type": "boolean", "description": "What the app did (D-8), from the app's events feed. Needs `events`." },
+        "usage": { "type": "boolean", "description": "The app's usage and AI cost for a day (D-7), from its daily stats endpoint. Needs `usage`. Absent: off." }
       }
     },
     "glossary": {
@@ -148,6 +149,15 @@
         "path": { "type": "string", "pattern": "^/", "description": "The app's events feed path, e.g. \"/ops/events\"." }
       }
     },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^/", "description": "The app's daily stats path, e.g. \"/ops/daily-stats\"." },
+        "pricing": { "type": "string", "minLength": 1, "description": "Path in the app repo of the per-model prices the spend is computed from, e.g. \"config/models.json\" (linked as the source, P-4)." }
+      }
+    },
     "page": {
       "type": "object",
       "additionalProperties": false,
@@ -167,7 +177,7 @@
               "title": { "type": "string", "minLength": 1 },
               "text": { "type": "string", "minLength": 1, "description": "Shown before \"Being built in #<issue>.\"" },
               "issue": { "type": "integer", "minimum": 1, "description": "Issue number in the app repo." },
-              "untilSnapshotHas": { "enum": ["demo"], "description": "Hide the card on snapshots that carry this field (the feature has shipped)." }
+              "untilSnapshotHas": { "enum": ["demo", "usage"], "description": "Hide the card on snapshots that carry this field (the feature has shipped)." }
             }
           }
         }
@@ -177,7 +187,8 @@
   "allOf": [
     { "if": { "properties": { "modules": { "properties": { "progress": { "const": true } } } } }, "then": { "required": ["glossary"] } },
     { "if": { "properties": { "modules": { "properties": { "demo": { "const": true } } } } }, "then": { "required": ["demo"] } },
-    { "if": { "properties": { "modules": { "properties": { "events": { "const": true } } } } }, "then": { "required": ["events"] } }
+    { "if": { "properties": { "modules": { "properties": { "events": { "const": true } } } } }, "then": { "required": ["events"] } },
+    { "if": { "properties": { "modules": { "properties": { "usage": { "const": true } } , "required": ["usage"] } } }, "then": { "required": ["usage"] } }
   ],
   "$defs": {
     "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },

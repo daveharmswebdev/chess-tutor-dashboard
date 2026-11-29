@@ -34,6 +34,52 @@ export interface Snapshot {
   // What the app did on this snapshot's date (#20, D-8), from chess-tutor's GET /ops/events.
   // Absent: the snapshot predates #20.
   appEvents?: AppEvents;
+  // The app's usage and AI cost for one UTC day (#7, D-7), from chess-tutor's GET /ops/daily-stats.
+  // Absent: the usage module is off, or the snapshot predates #7.
+  usage?: Usage;
+}
+
+/**
+ * The app's own usage counts for one whole UTC day (#7, D-7, FR-29), copied from the app's daily
+ * stats endpoint (config.usage.path). The app splits every count into real use ("player") and the
+ * dashboard's own demo recordings ("demo"); both are kept, as the app sent them (P-1).
+ */
+export interface Usage {
+  checkedAt: string; // ISO timestamp the endpoint was read
+  // null when the stats couldn't be read (see `unavailable`).
+  stats: UsageStats | null;
+  unavailable: string | null; // why stats is null, in plain words (P-2)
+  // Where the per-model prices behind spendUsd live, e.g.
+  // https://github.com/<app repo>/blob/<branch>/config/models.json (P-4). null: not configured.
+  pricesUrl: string | null;
+}
+
+/** GET /ops/daily-stats response, version 1 (chess-tutor packages/chess-core/src/api.ts DailyStats). */
+export interface UsageStats {
+  version: 1;
+  date: string; // the UTC day YYYY-MM-DD the counts cover
+  generatedAt: string; // ISO timestamp, the app's
+  player: UsageCounts; // real use of the app
+  demo: UsageCounts; // the dashboard's own demo recordings (FR-28)
+}
+
+export interface UsageCounts {
+  gamesStarted: number;
+  tutorReplies: number; // tutor asks that ended with a validated reply
+  tutorLatencyMs: { p50: number | null; p95: number | null }; // null when there were no replies
+  // Failures by the app's category code (e.g. "invalid_reply", "bot_failed"), zero counts left out.
+  // Codes are never shown on the page as they are (P-7): the page shows the total.
+  errors: Record<string, number>;
+  claude: {
+    requests: number;
+    inputTokens: number;
+    outputTokens: number;
+    cacheReadInputTokens: number;
+    cacheCreationInputTokens: number;
+    // USD, 4 decimals: the app's estimate, tokens priced at the per-model prices in its config
+    // (see Usage.pricesUrl). Not an invoice.
+    spendUsd: number;
+  };
 }
 
 /**
