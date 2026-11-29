@@ -13,7 +13,6 @@ import { buildSnapshot, type BuildSnapshotInput } from "../../src/fetch/build-sn
 import type { Snapshot } from "../../src/types.ts";
 import { DEFAULT_CONFIG_PATH, loadConfig } from "../../src/config.ts";
 
-const repoRoot = new URL("../../", import.meta.url);
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 const GOLDEN = new URL("./fixtures/snapshot-golden.json", import.meta.url);
 const NOW = new Date("2026-11-29T13:02:25.538Z");
@@ -82,8 +81,10 @@ const warnings: string[] = [];
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "build-snapshot-"));
-  copyFileSync(new URL("glossary.json", repoRoot), join(root, "glossary.json"));
-  copyFileSync(new URL("glossary.source.json", repoRoot), join(root, "glossary.source.json"));
+  // Frozen copies (taken at 4f33dfb): the repo's own glossary changes with every mirror commit (#21),
+  // and the golden must change only when the code does.
+  copyFileSync(new URL("./fixtures/glossary-golden.json", import.meta.url), join(root, "glossary.json"));
+  copyFileSync(new URL("./fixtures/glossary-source-golden.json", import.meta.url), join(root, "glossary.source.json"));
   warnings.length = 0;
   // A fixed clock for generatedAt and every checkedAt; performance too, so health's ms is 0.
   vi.useFakeTimers({ now: NOW, toFake: ["Date", "performance"] });
