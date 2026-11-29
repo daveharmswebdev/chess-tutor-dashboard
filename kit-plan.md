@@ -1,6 +1,6 @@
 # Client dashboard kit: plan (draft)
 
-Nov 28, 2026 · @Dave · **Status: decisions 1–14 closed (Nov 29); 15 open (which CLIs in v1)**
+Nov 28, 2026 · @Dave · **Status: decisions 1–14 closed (Nov 29); 15 open (which CLIs in v1). Phase 1 slimmed and a first pilot added Nov 29 (section 10)**
 
 > **How to use this file.** Read it top to bottom. Wherever you see a `> Dave:` line, write your answer or reaction right there, or reply in chat. Either way, I fold your answers into the plan, move settled items to the decision log at the bottom, and repeat until we agree. Nothing gets built until the open decisions in section 12 are closed. My replies to your notes are on `> Claude:` lines.
 
@@ -204,6 +204,8 @@ flowchart LR
 ---
 
 ## 5. Architecture: no lock-in to one vendor
+
+> **Sequencing (Nov 29):** this section is the target design. The three interfaces, the `repo` snapshot source, the container recipe and the `pipeline` command are **not** built in phase 1. They wait until the first pilot (phase 1b) has shown what actually varies between projects (section 10).
 
 The key move is to **separate the code host from the work tracker**. They're different things, and they don't always come from the same vendor. Bitbucket teams usually track work in Jira, and GitLab has its own boards.
 
@@ -573,30 +575,52 @@ The chess-tutor POC made choices that are fine for a demo and not fine for a pay
 
 ## 10. Phases
 
-Abstract in place, then extract (decided Nov 28). Phase 1 happens in this repo; from phase 2 on, the engine lives in the new `client-dashboard` repo.
+Abstract in place, then extract (decided Nov 28). **Revised Nov 29:** phase 1 is slimmed to config only, and a first pilot on a second project (`my-team-is-better`) comes straight after it, before anything is packaged. Phases 1 and 1b happen in this repo and a copy of it; from phase 2 on, the engine lives in the new `client-dashboard` repo.
 
 ```mermaid
 flowchart LR
   subgraph Here["dashboard-chess-tutor"]
-    P1["Phase 1<br/>Abstract in place<br/>~3–4 days"]
+    P1["Phase 1<br/>Config only (slim)<br/>~1 week"]
   end
   subgraph New["client-dashboard repo"]
     P2["Phase 2<br/>Extract the package<br/>~2 days"] --> P3["Phase 3<br/>Wizard<br/>~3 days"]
   end
-  P1 --> P2
-  P3 --> P4["Phase 4<br/>Pilot on a 2nd project<br/>~1 week, elapsed"]
-  P4 --> P5["Later<br/>GitLab first, then Jira · Bitbucket<br/>other hosts · R2 video"]
+  P1 --> P1b["Phase 1b<br/>First pilot: my-team-is-better<br/>(a copy of this repo + its own config)<br/>~2 days"]
+  P1b --> P2
+  P3 --> P4["Phase 4<br/>Pilot with a 40AU dev<br/>~1 week, elapsed"]
+  P4 --> P5["Later<br/>Interfaces + GitLab · repo snapshot source<br/>pipeline command · container recipe<br/>Jira · Bitbucket · other hosts · R2 video"]
 ```
 
 | Phase | Repo | What gets done | Done when | Chess-tutor dashboard during it |
 | --- | --- | --- | --- | --- |
-| **1. Abstract in place** | This repo | Move every chess-tutor hardcode (about 15 files today) into `dashboard.config.json`. Add the `CodeHost`, `WorkTracker` and `DeployHost` interfaces with GitHub and Render adapters. Make demo and events optional modules. Remove the Render couplings from the server (section 5): the `repo` snapshot source, host-neutral startup checks, no vendor names in page text. Move the pipeline's logic (the slot decision, the glossary mirror, build and commit) out of the workflow YAML into one `pipeline` command, leaving the GitHub Action as a thin wrapper (decision 10). | The coupling scan finds no chess-tutor or Render name outside adapters and recipes; every committed snapshot renders the same HTML as before; the live page looks exactly the same | Keeps running: it's the proof nothing broke |
+| **1. Config only (slim)** | This repo | Move every chess-tutor hardcode into `dashboard.config.json`, read by the existing fetchers, page and server. Make demo and events optional modules (flags). Make Progress vs plan (D-3) optional, for a project with no glossary or requirement IDs. Reword page text that names chess-tutor or its issues. **Not in this phase:** the `CodeHost`, `WorkTracker` and `DeployHost` interfaces, the `repo` snapshot source, the container recipe, host-neutral startup and the `pipeline` command (all moved to Later). Render stays the deploy host and the page host. | The coupling scan finds no chess-tutor name and no `daveharmswebdev` outside the config; every committed snapshot renders the same HTML as before; the live page looks exactly the same; a config for `my-team-is-better` (below) passes validation and builds a snapshot locally | Keeps running: it's the proof nothing broke |
+| **1b. First pilot: `my-team-is-better`** | A copy of this repo (`dashboard-my-team-is-better`) | Copy this repo, swap in `my-team-is-better`'s config, start with no glossary and empty `snapshots/`, deploy a second Render service. Fix in **this** repo whatever the second project breaks, then copy again. | A second live dashboard exists; the two repos differ only in config, glossary, snapshots and service name (a diff of everything else is empty); the list of what broke is written down and feeds phases 2 and 3 | Unaffected |
 | **2. Extract the package** | `client-dashboard` repo | Move the engine, CSS, renderers and contract into `client-dashboard` (installed from `daveharmswebdev/client-dashboard` at a version tag), with their history. Write the generic sample snapshots and generate `reference/` from them, with a CI check that it matches the renderers. This repo deletes its `src/` and depends on the package. | This repo has no `src/`; the live page is built from the package and looks the same | Same page, now built from the package: the first thin project repo |
 | **3. Wizard** | `client-dashboard` repo | `AGENTS.md` interview, `init`, `doctor`, `glossary` (pathways A, B and C), PR template installer, the AI tooling pack (`ai/`) and `ai install` for the v1 CLIs (decision 15) | A dev can go from nothing to a local preview without asking us | Unaffected |
-| **4. Pilot** | — | A 40AU dev who didn't build this sets up a dashboard for a different project | They finish setup; we fix whatever confused them | Unaffected |
-| **Later** | `client-dashboard` repo | GitLab first (code host, boards and a GitLab CI wrapper), then Bitbucket with Jira, deploy-status adapters for Railway, AWS, GCP and Azure, host-specific recipes, R2 video storage, usage module; Codex support in `ai install` (decision 15) | On demand | — |
+| **4. Pilot with a 40AU dev** | — | A 40AU dev who didn't build this sets up a dashboard for a different project | They finish setup; we fix whatever confused them | Unaffected |
+| **Later** | `client-dashboard` repo | **Moved from phase 1 (Nov 29):** the three interfaces (cut when the GitLab adapter is written, so they're shaped by two implementations), the `repo` snapshot source, the container recipe and host-neutral startup, the `pipeline` command. Then GitLab first (code host, boards and a GitLab CI wrapper), then Bitbucket with Jira, deploy-status adapters for Railway, AWS, GCP and Azure, host-specific recipes, R2 video storage, usage module; Codex support in `ai install` (decision 15) | On demand | — |
 
-Estimates are rough, not commitments.
+Estimates are rough, not commitments. The POC was planned at 5–7 days and took about two weeks, so read these the same way.
+
+### What the first pilot needs phase 1 to cover
+
+`my-team-is-better` is Dave's own project: same hub-and-spoke process, GitHub repo on `main`, user-owned Projects board, deployed on Render. Checked Nov 29:
+
+| The dashboard assumes today | `my-team-is-better` has | So phase 1 makes configurable |
+| --- | --- | --- |
+| Board 5, repo `daveharmswebdev/chess-tutor` | Board 4, repo `daveharmswebdev/my-team-is-better` | Repo, board owner and number |
+| Column "Needs you" | "Needs founder" | Column names |
+| Column "In Review" | No such column (Needs founder · Todo · In Progress · Done) | A column that may be absent |
+| Label `from-you` | `founder` | The from-the-client label |
+| Health at `/api/health`, reporting a commit | `/health`, no commit | The health URL; a health answer without a commit |
+| One Render service named `chess-tutor` | Two: `my-team-is-better-api` and `my-team-is-better-web` | Which service is "the app" for version live |
+| Requirement IDs (`FR-n`) and a glossary | Neither | Progress vs plan off; the ID pattern |
+| `## Client note` on PRs | None; its PR template is a verification record | Nothing in the engine: the digest prints PR titles, marked as titles. The tag's hover text names chess-tutor #61 today and has to go generic. |
+| Page title, headings, "being built in #59 / #60" cards, footer links | — | Project name; the not-built-yet cards; the dashboard repo's address |
+
+Same already, so **not** tested by this pilot: Priority P0–P3 and Kind (Epic) fields, a workflow named `CI`, base branch `main`, a user-owned board, Render, a public repo, and Dave doing the setup. An org-owned board, a private repo, another dev's conventions and the client's permission are first tested in phase 4.
+
+**Open for 1b:** whether to add a `## Client note` section to `my-team-is-better`'s PRs, or show its digest with PR titles and say why.
 
 ### From the critique: parked, with the phase it must be settled before
 
@@ -692,7 +716,7 @@ Briefs, commits and PRs cite these the same way they cite P/D/O today. They'd li
 | 1 | This repo's `.claude/`, next to the existing daily-ops tooling. During phase 1, `adapter-agent` takes over `data-agent`'s files in `.claude/ownership.json`. |
 | 2 onward | The `client-dashboard` repo gets its own `.claude/` with the kit set. This repo keeps only the daily-ops set it needs as a thin project repo. |
 
-**Build it as needed:** `/coupling-scan`, `/parity`, `/decouple` and `adapter-agent` before phase 1 starts. `/kit-orient` once there's enough to orient on. `wizard-agent` and `newcomer` at phase 3. `/adapter` when the first non-GitHub adapter is wanted.
+**Build it as needed (revised Nov 29):** `/coupling-scan`, `/parity` and `/decouple` before phase 1 starts; phase 1's work goes to the existing `data-agent` and `page-agent`. `adapter-agent` and `/adapter` wait until the interfaces are built (Later). `/kit-orient` once there's enough to orient on. `wizard-agent` and `newcomer` at phase 3.
 
 > Dave:
 
@@ -705,7 +729,7 @@ Briefs, commits and PRs cite these the same way they cite P/D/O today. They'd li
 | 1 | Where is the package published? | GitHub Packages (private to the 40AU org) · public npm | **GitHub Packages, private**: it carries the 40AU brand and isn't a public product yet | ✅ **Your GitHub, public, for now.** Later it moves to a 40AU repo, probably on GitLab. Note: GitHub's npm registry asks for a token even for public packages, so for now teams install from the public repo at a version tag (`pnpm add github:daveharmswebdev/client-dashboard#v0.1.0`), with no token needed. |
 | 2 | May the AI draft glossary wording? (section 7) | Strict · Draft and approve · Free | **Draft and approve** | ✅ **Draft and approve** |
 | 3 | Which GitHub org owns the new repo, and what's it called? | A 40AU org (name?) · your personal account for now, moved later | **A 40AU org, if you can create repos there.** The name could be `client-dashboard`. | ✅ **`daveharmswebdev/client-dashboard`**, public (with decision 1) |
-| 4 | Is there a second project and dev for the pilot? | Name them · not yet | — | ⏸ **Not yet: decide at phase 3.** The `newcomer` agent rehearses setup until then. |
+| 4 | Is there a second project and dev for the pilot? | Name them · not yet | — | ✅ **Revised Nov 29: two pilots.** First `my-team-is-better` (Dave's own project), straight after the slim phase 1, as phase 1b. The 40AU dev and project for phase 4 are still chosen at phase 3. |
 | 5 | Do we ship our hub-and-spoke dev setup (`.claude/` agents, hooks, `/cycle`) **to teams using the kit**? | Yes · No · Later, as a separate offering | **No**: it's how a dashboard gets built, not the product | ✅ **Not as-is.** Revised Nov 29: a small, CLI-neutral hub-and-spoke **example** is part of the AI tooling pack, offered at `init`'s last step (section 4). |
 | 6 | Which hosting recipes ship in v1? (section 5) | Container + Render · Container only · Container + Render + one named host | **Container + Render**: the container covers Railway, AWS, GCP and Azure; Render keeps chess-tutor working | ✅ **Container + Render** |
 | 7 | Did I get "HTML to model" right? (section 8) | Yes · you meant something else | — | ✅ **Clarified: a generic version of this dashboard's HTML becomes the model files** that AI CLIs are pointed at (section 8) |
@@ -726,6 +750,8 @@ Settled items move here with the date.
 
 | Date | Decision |
 | --- | --- |
+| 2026-11-29 | **Phase 1 slimmed to config only.** Hardcodes move into `dashboard.config.json`; demo, events and Progress vs plan become optional. The three interfaces, the `repo` snapshot source, the container recipe, host-neutral startup and the `pipeline` command move to Later, to be shaped by a second implementation instead of guessed from one. From the review in `kit-plan-critique.md`. |
+| 2026-11-29 | **Decision 4 revised: the first pilot is `my-team-is-better`, as phase 1b**, a copy of this repo with its own config, before the package is extracted. It tests different column names, a missing column, a different label and health URL, two Render services, and a project with no glossary or client notes. A 40AU dev's project remains the phase 4 pilot. |
 | 2026-11-28 | GitHub only for v1; leave room for GitLab and Bitbucket |
 | 2026-11-28 | Use the FortyAU design system (`DESIGN.md`, `tokens.css`) |
 | 2026-11-28 | Keep the current sections |
