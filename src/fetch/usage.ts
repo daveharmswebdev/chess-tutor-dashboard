@@ -1,8 +1,8 @@
 /**
  * The app's usage and AI cost for one whole UTC day (#7, D-7, FR-29), from the app's daily stats at
  * config.usage.path (chess-tutor: GET /ops/daily-stats?date=YYYY-MM-DD, DailyStats version 1).
- * The day is the UTC calendar day of (now - 24 h), passed explicitly so the snapshot records exactly
- * what it asked for. Only the fields the contract (src/types.ts UsageStats) declares are copied; the
+ * The day is the calendar day before the snapshot's local date (see usageDay), passed explicitly so
+ * the snapshot records exactly what it asked for, and every rebuild of a date asks the same day (P-5). Only the fields the contract (src/types.ts UsageStats) declares are copied; the
  * numbers pass through as the app sent them (P-1). Any failure gives stats null and one plain sentence
  * (P-2). Never throws. The token is only ever put in the Authorization header: no message here
  * mentions it or echoes a response (P-6).
@@ -15,6 +15,7 @@ export interface UsageInput {
   path: string; // the stats path on the app, from config.usage.path
   token: string | undefined;
   pricesUrl: string | null; // usagePricesUrl(config)
+  date: string; // YYYY-MM-DD, the snapshot's local date (Snapshot.date)
   now: Date;
 }
 
@@ -23,7 +24,19 @@ const DAY_MS = 86_400_000;
 const UNREADABLE = "The app's usage numbers came back in a form the dashboard could not read.";
 
 /** The most recent whole UTC day before `now`: the UTC calendar day of now - 24 h. */
-export const usageDay = (now: Date): string => new Date(now.getTime() - DAY_MS).toISOString().slice(0, 10);
+/**
+ * The UTC day whose usage a snapshot for local `date` shows: the calendar day before `date`, so any
+ * rebuild of the same date, morning or evening, asks the same day (P-5). That day must have ended in
+ * UTC by `now`; east of UTC early in the local day it has not, and the UTC day of (now - 24 h) is used.
+ */
+export function usageDay(date: string, now: Date): string {
+  const fallback = new Date(now.getTime() - DAY_MS).toISOString().slice(0, 10);
+  const start = Date.parse(`${date}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(start)) return fallback;
+  const before = new Date(start - DAY_MS).toISOString().slice(0, 10);
+  // `before` ends at `date` 00:00Z.
+  return start > now.getTime() ? fallback : before;
+}
 
 /** Where the per-model prices behind spendUsd live in the app repo (P-4); null when not configured. */
 export function usagePricesUrl(config: DashboardConfig): string | null {
@@ -74,14 +87,14 @@ function parseStats(v: unknown, day: string): UsageStats {
 }
 
 export async function fetchUsage(input: UsageInput): Promise<Usage> {
-  const { appUrl, path, token, pricesUrl, now } = input;
+  const { appUrl, path, token, pricesUrl, date, now } = input;
   const checkedAt = now.toISOString();
   const unavailable = (reason: string): Usage => ({ checkedAt, stats: null, unavailable: reason, pricesUrl });
   try {
     if (!appUrl) return unavailable("The app's address is not known, so its usage numbers could not be read.");
     if (!token || token.trim() === "") return unavailable("The dashboard's access to the app's usage numbers is not set up.");
 
-    const day = usageDay(now);
+    const day = usageDay(date, now);
     const url = new URL(path, appUrl);
     url.searchParams.set("date", day);
     let res: Response;

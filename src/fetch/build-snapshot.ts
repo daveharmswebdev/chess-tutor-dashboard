@@ -83,7 +83,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     if (appEvents.unavailable !== null) warn(`Warning: app events unavailable: ${appEvents.unavailable}`);
   }
 
-  // The app's usage and AI cost for yesterday UTC (#7, D-7): stats null with a plain reason when they
+  // The app's usage and AI cost for the UTC day before the snapshot's date (#7, D-7): stats null with a plain reason when they
   // can't be read (P-2). Only when the module is on; otherwise the snapshot has no usage key (K-2).
   let usage: Usage | undefined;
   if (modules.usage === true) {
@@ -92,7 +92,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     usage =
       path === undefined
         ? { checkedAt: now.toISOString(), stats: null, unavailable: "The address of the app's usage numbers is not set in the dashboard config.", pricesUrl: usagePricesUrl(config) }
-        : await fetchUsage({ appUrl: status.appUrl, path, token: env.OPS_STATS_TOKEN, pricesUrl: usagePricesUrl(config), now });
+        : await fetchUsage({ appUrl: status.appUrl, path, token: env.OPS_STATS_TOKEN, pricesUrl: usagePricesUrl(config), date, now });
     if (usage.unavailable !== null) warn(`Warning: usage unavailable: ${usage.unavailable}`);
   }
 

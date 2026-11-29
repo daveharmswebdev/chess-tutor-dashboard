@@ -36,7 +36,7 @@ function stubStats(answer: () => Response | Promise<Response>): Call[] {
 }
 
 function input(over: Partial<UsageInput> = {}): UsageInput {
-  return { appUrl: APP, path: "/ops/daily-stats", token: TOKEN, pricesUrl: PRICES, now: NOW, ...over };
+  return { appUrl: APP, path: "/ops/daily-stats", token: TOKEN, pricesUrl: PRICES, date: "2026-11-29", now: NOW, ...over };
 }
 
 afterEach(() => {
@@ -54,16 +54,10 @@ describe("fetchUsage reads the app's daily stats (D-7)", () => {
     expect(u).toEqual({ checkedAt: NOW.toISOString(), stats: JSON.parse(fixture("daily-stats.json")), unavailable: null, pricesUrl: PRICES });
   });
 
-  it("asks for the UTC day before now, with the bearer token", async () => {
+  it("asks for the day before the snapshot's date, with the bearer token", async () => {
     const calls = stubStats(() => body(fixture("daily-stats.json")));
     await fetchUsage(input());
     expect(calls).toEqual([{ url: `${APP}/ops/daily-stats?date=${DAY}`, auth: `Bearer ${TOKEN}` }]);
-  });
-
-  it("the day is the UTC calendar day of now minus 24 hours", () => {
-    expect(usageDay(new Date("2026-11-29T00:00:00.000Z"))).toBe("2026-11-28");
-    expect(usageDay(new Date("2026-11-29T23:59:59.999Z"))).toBe("2026-11-28");
-    expect(usageDay(new Date("2026-03-01T05:00:00.000Z"))).toBe("2026-02-28");
   });
 
   it("drops fields the app sends that the contract doesn't know (P-6)", async () => {
@@ -92,6 +86,41 @@ describe("fetchUsage reads the app's daily stats (D-7)", () => {
     stubStats(() => body(fixture("daily-stats.json")));
     expect((await fetchUsage(input({ pricesUrl: null }))).pricesUrl).toBeNull();
   });
+});
+
+describe("the usage day follows the snapshot's local date, not the run time (#7, P-5)", () => {
+  /** The ?date= fetchUsage actually asks for. */
+  const asked = async (date: string, now: string): Promise<string | null> => {
+    const calls = stubStats(() => body("{}", 500));
+    await fetchUsage(input({ date, now: new Date(now) }));
+    return new URL(calls[0]!.url).searchParams.get("date");
+  };
+
+  it("(a) Chicago, 07:00 CST on Nov 29: asks Nov 28", async () => {
+    expect(await asked("2026-11-29", "2026-11-29T13:00:00Z")).toBe("2026-11-28");
+    expect(usageDay("2026-11-29", new Date("2026-11-29T13:00:00Z"))).toBe("2026-11-28");
+  });
+
+  it("(b) Chicago, 19:30 CST on Nov 29 (01:30Z Nov 30): still asks Nov 28", async () => {
+    expect(await asked("2026-11-29", "2026-11-30T01:30:00Z")).toBe("2026-11-28");
+    expect(usageDay("2026-11-29", new Date("2026-11-30T01:30:00Z"))).toBe("2026-11-28");
+  });
+
+  it("(c) Chicago, 17:00 CST on Nov 29 (23:00Z): asks Nov 28", async () => {
+    expect(await asked("2026-11-29", "2026-11-29T23:00:00Z")).toBe("2026-11-28");
+  });
+
+  it("(d) Tokyo, 01:00 JST on Nov 30 (16:00Z Nov 29): Nov 29 has not ended in UTC, so asks Nov 28", async () => {
+    expect(await asked("2026-11-30", "2026-11-29T16:00:00Z")).toBe("2026-11-28");
+    // Once Nov 29 has ended in UTC (09:00 JST Nov 30), the day before the local date is used.
+    expect(usageDay("2026-11-30", new Date("2026-11-30T00:00:00Z"))).toBe("2026-11-29");
+  });
+
+  it("(e) across a month and year boundary: 2027-01-01 asks 2026-12-31", async () => {
+    expect(await asked("2027-01-01", "2027-01-01T13:00:00Z")).toBe("2026-12-31");
+    expect(usageDay("2026-03-01", new Date("2026-03-01T13:00:00Z"))).toBe("2026-02-28");
+  });
+
 });
 
 describe("usagePricesUrl links the app's per-model prices (P-4)", () => {
@@ -260,6 +289,15 @@ describe("buildSnapshot sets usage when config.modules.usage is true (#7, K-2)",
     expect(warnings).toEqual([]);
     // 0.4213 + 0.0871 = 0.5084
     expect(summaryLine("out.json", s)).toMatch(/, app events off, usage \$0\.51 AI \(2026-11-28\)$/);
+  });
+
+  it("an evening rebuild after 00:00Z asks the same day as the morning one (P-5)", async () => {
+    const urls = stubDay(() => body(fixture("daily-stats.json")));
+    const evening = new Date("2026-11-30T01:30:00Z"); // 19:30 CST on Nov 29
+    const s = await buildSnapshot({ config: usageOnly(), env: ENV, now: evening, root: "/nonexistent/", warn: () => {}, gitHubOptions: { sleep: async () => {} } });
+    expect(s.date).toBe("2026-11-29");
+    expect(urls).toContain(`${APP}/ops/daily-stats?date=${DAY}`);
+    expect(s.usage).toMatchObject({ unavailable: null, stats: { date: DAY } });
   });
 
   it("on without pricing: pricesUrl null", async () => {
