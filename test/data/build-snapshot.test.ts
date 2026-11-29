@@ -65,6 +65,7 @@ const CHESS = {
   deploys: "https://api.render.com/v1/services/srv-fixture-chess-tutor/deploys?limit=1",
   health: "https://chess-tutor-hyb9.onrender.com/api/health",
   events: "https://chess-tutor-hyb9.onrender.com/ops/events?date=2026-11-29",
+  usage: "https://chess-tutor-hyb9.onrender.com/ops/daily-stats?date=2026-11-28",
 };
 
 const recorded = (): Record<string, Route> => ({
@@ -75,6 +76,7 @@ const recorded = (): Record<string, Route> => ({
   [CHESS.deploys]: () => json(fixture("render-deploys.json")),
   [CHESS.health]: () => json(fixture("health.json")),
   [CHESS.events]: () => json(fixture("ops-events-2026-11-29.json")),
+  [CHESS.usage]: () => json(fixture("daily-stats.json")),
 });
 
 let root: string;
@@ -110,6 +112,7 @@ describe("buildSnapshot: chess-tutor from recorded responses (#47, O-4)", () => 
     expect(new Set(calls.map((c) => c.url))).toEqual(new Set(Object.values(CHESS)));
     expect(warnings).toEqual([]);
   });
+
 
   it("queries chess-tutor's board and never puts a token anywhere but a request header (P-6)", async () => {
     const calls = stubFetch(recorded());
@@ -288,7 +291,7 @@ describe("buildSnapshot: the my-team-is-better config (#47, K-1, K-2)", () => {
 // ---------------------------------------------------------------- optional modules (#49, K-2)
 
 /** Every optional-module field the snapshot can carry. */
-const MODULE_FIELDS = ["progress", "glossarySource", "demo", "demoPlannedAt", "appEvents"] as const;
+const MODULE_FIELDS = ["progress", "glossarySource", "demo", "demoPlannedAt", "appEvents", "usage"] as const;
 const present = (s: Snapshot) => MODULE_FIELDS.filter((f) => f in s);
 /** Env that would make the demo code fail if it ran: a result file that isn't there and a bad DEMO_TIME. */
 const DEMO_TRAPS = { DEMO_RESULT_FILE: "/nonexistent/demo-result.json", DEMO_TIME: "not-a-time" };
@@ -298,9 +301,9 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
   it("chess-tutor's config has every module on, so every module field is there", async () => {
     stubFetch(recorded());
     const s = await build();
-    expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt", "appEvents"]);
+    expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt", "appEvents", "usage"]);
     expect(summaryLine("out.json", s)).toBe(
-      `Wrote out.json: ${s.digest.shippedToday.length} shipped today, ${s.progress!.shipped}/${s.progress!.total} requirements shipped, health up, deploy ${s.status.deploy!.status}, app events ${s.appEvents!.events!.length} (0 unworded)`,
+      `Wrote out.json: ${s.digest.shippedToday.length} shipped today, ${s.progress!.shipped}/${s.progress!.total} requirements shipped, health up, deploy ${s.status.deploy!.status}, app events ${s.appEvents!.events!.length} (0 unworded), usage $0.51 AI (2026-11-28)`,
     );
   });
 
@@ -310,7 +313,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
     mkdirSync(join(root, "glossary.source.json"));
     stubFetch(recorded());
     const s = await build({ config: testConfig((c) => (c.modules.progress = false)) });
-    expect(present(s)).toEqual(["demo", "demoPlannedAt", "appEvents"]);
+    expect(present(s)).toEqual(["demo", "demoPlannedAt", "appEvents", "usage"]);
     expect(warnings).toEqual([]);
     // Events still take their wording from glossary.json.
     expect(s.appEvents).toMatchObject({ unavailable: null });
@@ -321,7 +324,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
   it("demo off: no demo or demoPlannedAt, and the demo result and plan are never looked at (D-6)", async () => {
     stubFetch(recorded());
     const s = await build({ config: testConfig((c) => (c.modules.demo = false)), env: { ...ENV, ...DEMO_TRAPS } });
-    expect(present(s)).toEqual(["progress", "glossarySource", "appEvents"]);
+    expect(present(s)).toEqual(["progress", "glossarySource", "appEvents", "usage"]);
     expect(warnings).toEqual([]);
   });
 
@@ -333,10 +336,10 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
   it("events off: no appEvents and no request to the event feed (D-8)", async () => {
     const calls = stubFetch(recorded());
     const s = await build({ config: testConfig((c) => (c.modules.events = false)) });
-    expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt"]);
+    expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt", "usage"]);
     expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
-    expect(calls.some((c) => c.url.includes("/ops/"))).toBe(false);
-    expect(summaryLine("out.json", s)).toMatch(/, app events off$/);
+    expect(calls.some((c) => c.url.includes("/ops/events"))).toBe(false);
+    expect(summaryLine("out.json", s)).toContain(", app events off, usage ");
   });
 
   it("events on reads the feed at config.events.path", async () => {
@@ -376,8 +379,9 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
     expect(present(s)).toEqual([]);
     expect(new Set(calls.map((c) => c.url))).toEqual(new Set(Object.values(MTIB)));
     expect(warnings).toEqual([]);
+    expect("usage" in s).toBe(false);
     const line = summaryLine("out.json", s);
     expect(line).toContain("1 shipped today, progress off, ");
-    expect(line).toMatch(/, app events off$/);
+    expect(line).toMatch(/, app events off, usage off$/);
   });
 });
