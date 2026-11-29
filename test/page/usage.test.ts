@@ -35,8 +35,12 @@ const withUsage = (u: Partial<Usage> = {}, base: Snapshot = fixture()): Snapshot
   ...base,
   usage: { checkedAt: "2026-11-29T14:00:00Z", unavailable: null, pricesUrl: PRICES, stats: stats(), ...u },
 });
-const spend = (playerUsd: number, demoUsd: number) =>
-  stats({ claude: { ...player().claude, spendUsd: playerUsd } }, { claude: { ...demo().claude, spendUsd: demoUsd } });
+/** Spend per part; requests default to the example's (45 and 3), so a 0 spend there is "not priced". */
+const spend = (playerUsd: number, demoUsd: number, playerRequests = 45, demoRequests = 3) =>
+  stats(
+    { claude: { ...player().claude, spendUsd: playerUsd, requests: playerRequests } },
+    { claude: { ...demo().claude, spendUsd: demoUsd, requests: demoRequests } },
+  );
 
 /** The usage section only, so assertions don't match text elsewhere on the page. */
 function section(html: string): string {
@@ -88,12 +92,19 @@ describe("usage and AI cost section (#7, D-7)", () => {
     expect(html.indexOf("02 · In the app")).toBeLessThan(html.indexOf("03 · Running costs"));
   });
 
-  it("unavailable: head, the reason and the checked line, no figures", () => {
-    const html = section(render(withUsage({ stats: null, unavailable: "the app returned 503" })));
+  it.each([
+    "The app's usage numbers are switched off.",
+    "The app did not accept the dashboard's access to its usage numbers.",
+    "The app's usage numbers answered with an error (HTTP 500).",
+  ])("unavailable: the head, the reason once and unprefixed, the checked line, no figures (%s)", (reason) => {
+    const html = section(render(withUsage({ stats: null, unavailable: reason })));
     expect(html).toContain("What the app <em>cost</em>");
-    expect(html).toContain("The app&#39;s usage numbers aren&#39;t available: the app returned 503");
+    const escaped = reason.replace(/'/g, "&#39;");
+    expect(html).toContain(`<p class="quiet">${escaped}</p>`);
+    expect(html.split(escaped).length - 1).toBe(1);
+    expect(html).not.toContain("aren&#39;t available");
     expect(html).toContain("Counted by the app · checked 8:00 AM CST");
-    for (const t of ["AI cost", "Games started", "Tutor replies", "Errors", "$", "metric-value", "prices"]) expect(html).not.toContain(t);
+    for (const t of ["AI cost", "Games started", "Tutor replies", "Errors", "$", "metric-value", "prices", "People using the app"]) expect(html).not.toContain(t);
   });
 
   it("escapes the unavailable reason", () => {
@@ -102,24 +113,68 @@ describe("usage and AI cost section (#7, D-7)", () => {
     expect(html).toContain("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;");
   });
 
-  it("zero spend reads $0.00; a tiny spend reads under $0.01", () => {
-    const zero = section(render(withUsage({ stats: spend(0, 0) })));
-    expect(zero).toContain(">$0.00<");
+  it("a real zero (no AI requests, no spend) reads $0.00", () => {
+    const zero = section(render(withUsage({ stats: spend(0, 0, 0, 0) })));
+    expect(zero).toMatch(/AI cost<\/span>\s*<span class="metric-value big tone-star">\$0\.00</);
     expect(zero).toContain("$0.00 from people using the app · $0.00 from the dashboard&#39;s daily demo");
-    const tiny = section(render(withUsage({ stats: spend(0.002, 0) })));
-    expect(tiny).toContain(">under $0.01<");
-    expect(tiny).toContain("under $0.01 from people using the app · $0.00 from the dashboard&#39;s daily demo");
-    const big = section(render(withUsage({ stats: spend(1234.3, 0) })));
-    expect(big).toContain("$1234.30");
+    expect(zero).not.toContain("Not priced");
   });
 
-  it("null latency reads No replies; sub-second latency is in ms", () => {
+  it("requests with zero spend read Not priced, with one explanation line and no dollar figure", () => {
+    const html = section(render(withUsage({ stats: spend(0, 0.031) })));
+    expect(html).toMatch(/AI cost<\/span>\s*<span class="metric-value big tone-plain">Not priced</);
+    expect(html).toContain("Nov 28 (UTC day)");
+    expect(html).toContain(`<p class="quiet">The app used AI on this day but has no price for the model it used, so the cost can&#39;t be shown.</p>`);
+    expect(html).not.toContain("$");
+    expect(html).not.toContain("from people using the app");
+    expect(html).not.toContain("tone-star");
+    // The demo part unpriced is just as unpriced.
+    const demoOnly = section(render(withUsage({ stats: spend(0.42, 0) })));
+    expect(demoOnly).toContain(">Not priced<");
+    expect(demoOnly).not.toContain("$");
+  });
+
+  it("rounds each part to cents first and totals the rounded parts", () => {
+    const html = section(render(withUsage({ stats: spend(0.006, 0.006) })));
+    expect(html).toContain(">$0.02<");
+    expect(html).toContain("$0.01 from people using the app · $0.01 from the dashboard&#39;s daily demo");
+  });
+
+  it("parts under half a cent read under $0.01, and so does their total", () => {
+    const html = section(render(withUsage({ stats: spend(0.004, 0.004) })));
+    expect(html).toContain(">under $0.01<");
+    expect(html).toContain("under $0.01 from people using the app · under $0.01 from the dashboard&#39;s daily demo");
+    const one = section(render(withUsage({ stats: spend(0.002, 0, 45, 0) })));
+    expect(one).toContain(">under $0.01<");
+    expect(one).toContain("under $0.01 from people using the app · $0.00 from the dashboard&#39;s daily demo");
+  });
+
+  it("money rounds half up to the cent and has thousands separators", () => {
+    const half = section(render(withUsage({ stats: spend(1.005, 0, 45, 0) })));
+    expect(half).toContain(">$1.01<");
+    expect(half).toContain("$1.01 from people using the app");
+    const big = section(render(withUsage({ stats: spend(1234.3, 0, 45, 0) })));
+    expect(big).toContain(">$1,234.30<");
+    expect(big).toContain("$1,234.30 from people using the app");
+  });
+
+  it("labels the five figures as real use", () => {
+    const html = section(render(withUsage()));
+    expect(html).toContain(`<p class="mono-label sub">People using the app</p>`);
+    expect(html.indexOf("People using the app</p>")).toBeLessThan(html.indexOf("Games started"));
+  });
+
+  it("null latency reads No replies; the unit follows the rounded ms", () => {
     const none = section(render(withUsage({ stats: stats({ tutorReplies: 0, tutorLatencyMs: { p50: null, p95: null } }) })));
     expect(none).toMatch(/Typical reply time<\/span>\s*<span class="metric-value[^"]*">No replies</);
     expect(none).toMatch(/Slowest replies \(95th percentile\)<\/span>\s*<span class="metric-value[^"]*">No replies</);
     const fast = section(render(withUsage({ stats: stats({ tutorLatencyMs: { p50: 640, p95: 999 } }) })));
     expect(fast).toContain(">640 ms<");
     expect(fast).toContain(">999 ms<");
+    const edge = section(render(withUsage({ stats: stats({ tutorLatencyMs: { p50: 999.4, p95: 999.6 } }) })));
+    expect(edge).toMatch(/Typical reply time<\/span>\s*<span class="metric-value[^"]*">999 ms</);
+    expect(edge).toMatch(/\(95th percentile\)<\/span>\s*<span class="metric-value[^"]*">1\.0 s</);
+    expect(edge).not.toContain("1000 ms");
   });
 
   it("counts use thousands separators", () => {

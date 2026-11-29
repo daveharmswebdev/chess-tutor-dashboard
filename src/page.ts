@@ -205,10 +205,26 @@ function appEvents(s: Snapshot, n: string): string {
 
 const finite = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 
-/** USD (#7): "$0.42"; exactly 0 is "$0.00"; above 0 but under half a cent, "under $0.01". */
-const usd = (n: unknown) => (!finite(n) ? "unknown" : n > 0 && n < 0.005 ? "under $0.01" : `$${n.toFixed(2)}`);
-/** A latency in ms: "2.1 s", "640 ms"; null means there were no replies. */
-const latency = (ms: unknown) => (ms === null ? "No replies" : !finite(ms) ? "unknown" : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
+/**
+ * USD rounded half up to the cent. x * 100 is first cut to 12 significant digits, so binary noise
+ * doesn't decide the cent (1.005 * 100 is 100.49999999999999 in floating point; this gives 1.01).
+ */
+const cents = (x: number) => Math.round(Number((x * 100).toPrecision(12))) / 100;
+/** USD for display (#7): `rounded` is in cents; `raw` above 0 that rounds to 0 is "under $0.01"; 0 is "$0.00". */
+const usd = (rounded: number, raw: boolean) =>
+  rounded === 0 && raw ? "under $0.01" : `$${rounded.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** A latency in ms: "2.1 s", "640 ms", with the unit chosen on the rounded ms; null means there were no replies. */
+const latency = (ms: unknown) => {
+  if (ms === null) return "No replies";
+  if (!finite(ms)) return "unknown";
+  const whole = Math.round(ms);
+  return whole < 1000 ? `${whole} ms` : `${(ms / 1000).toFixed(1)} s`;
+};
+/**
+ * The app prices a model missing from its price list at 0 without saying so, so AI requests with no
+ * spend are not a real zero: that part's cost is unknown (#7, P-2).
+ */
+const notPriced = (c: UsageCounts) => finite(c.claude?.requests) && c.claude.requests > 0 && c.claude.spendUsd === 0;
 const count = (n: unknown) => (finite(n) ? Math.round(n).toLocaleString("en-US") : "unknown");
 /** The total of the app's error counts; the codes themselves are never shown (P-7). */
 const errorTotal = (c: UsageCounts) => Object.values(c.errors ?? {}).reduce((t, n) => t + (finite(n) ? n : 0), 0);
@@ -221,13 +237,31 @@ function usage(s: Snapshot, n: string): string {
   const head = sectionHead(n, "Running costs", "What the app <em>cost</em>");
   const st = u.stats;
   if (!st) {
-    // Never zeros in place of missing numbers (P-2).
-    return `<section class="block usage">${head}<p class="quiet">${esc(`The app's usage numbers aren't available: ${u.unavailable ?? "unknown"}`)}</p>${checked}</section>`;
+    // Never zeros in place of missing numbers (P-2). The fetcher's reason is a whole sentence: printed alone.
+    return `<section class="block usage">${head}<p class="quiet">${esc(u.unavailable ?? "Unavailable")}</p>${checked}</section>`;
   }
   const p = st.player;
   const playerUsd = p.claude?.spendUsd;
   const demoUsd = st.demo?.claude?.spendUsd;
-  const total = finite(playerUsd) && finite(demoUsd) ? playerUsd + demoUsd : null;
+  // Each part is rounded to the cent first and the total is the sum of the rounded parts, so the split adds up.
+  let value: string;
+  let tone: Tone = "star";
+  let split: string;
+  if (notPriced(p) || (st.demo && notPriced(st.demo))) {
+    // A partial total would understate the bill, so no dollar figure at all (P-2, P-7).
+    value = "Not priced";
+    tone = "plain";
+    split = "The app used AI on this day but has no price for the model it used, so the cost can't be shown.";
+  } else if (finite(playerUsd) && finite(demoUsd)) {
+    const pc = cents(playerUsd);
+    const dc = cents(demoUsd);
+    value = usd(cents(pc + dc), playerUsd > 0 || demoUsd > 0);
+    split = `${usd(pc, playerUsd > 0)} from people using the app · ${usd(dc, demoUsd > 0)} from the dashboard's daily demo`;
+  } else {
+    value = "unknown";
+    tone = "plain";
+    split = "unknown";
+  }
   const date = /^\d{4}-\d{2}-\d{2}$/.test(st.date) ? fmt(`${st.date}T00:00:00Z`, "UTC", { month: "short", day: "numeric" }) : "unknown";
   const errors = errorTotal(p);
   const prices = httpsUrl(u.pricesUrl);
@@ -235,10 +269,11 @@ function usage(s: Snapshot, n: string): string {
     ${head}
     <div class="usage-lead">
       <span class="mono-label">${esc("AI cost")}</span>
-      <span class="metric-value big tone-star">${esc(usd(total))}</span>
+      <span class="metric-value big tone-${tone}">${esc(value)}</span>
       <span class="mono-label">${esc(`${date} (UTC day)`)}</span>
-      <p class="quiet">${esc(`${usd(playerUsd)} from people using the app · ${usd(demoUsd)} from the dashboard's daily demo`)}</p>
+      <p class="quiet">${esc(split)}</p>
     </div>
+    <p class="mono-label sub">${esc("People using the app")}</p>
     <div class="usage-figures gap-grid-segmented">${[
       metric("Games started", count(p.gamesStarted), "plain", ""),
       metric("Tutor replies", count(p.tutorReplies), "plain", ""),
