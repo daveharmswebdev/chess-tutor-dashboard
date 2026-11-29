@@ -45,7 +45,7 @@ export interface DashboardConfig {
   events?: { path: string };
   page: {
     prTitleNote: string;
-    upcoming: Array<{ title: string; text: string; issue: number; untilSnapshotHas?: "demo" }>;
+    upcoming: Array<{ label: string; title: string; text: string; issue: number; untilSnapshotHas?: "demo" }>;
   };
 }
 

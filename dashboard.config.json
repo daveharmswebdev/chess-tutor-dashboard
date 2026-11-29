@@ -33,8 +33,8 @@
   "page": {
     "prTitleNote": "Plain-language client notes on every change are being added (chess-tutor #61). Until then this is the change's title.",
     "upcoming": [
-      { "title": "Today's demo video", "text": "A short video of the live app each day, with the tutor catching a planned mistake.", "issue": 59, "untilSnapshotHas": "demo" },
-      { "title": "Usage and health", "text": "Games played, tutor replies, response times, errors and AI cost for the day.", "issue": 60 }
+      { "label": "Daily", "title": "Today's demo video", "text": "A short video of the live app each day, with the tutor catching a planned mistake.", "issue": 59, "untilSnapshotHas": "demo" },
+      { "label": "Daily", "title": "Usage and health", "text": "Games played, tutor replies, response times, errors and AI cost for the day.", "issue": 60 }
     ]
   }
 }

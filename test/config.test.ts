@@ -22,6 +22,10 @@ describe("dashboard.config.json (chess-tutor)", () => {
     expect(c.app.render?.service).toBe("chess-tutor");
     expect(c.dashboard).toMatchObject({ repo: "daveharmswebdev/chess-tutor-dashboard", timezone: "America/Chicago", mergeEvent: "chess-tutor-merged" });
     expect(c.modules).toEqual({ progress: true, demo: true, events: true });
+    expect(c.page.upcoming.map((u) => [u.label, u.title, u.issue])).toEqual([
+      ["Daily", "Today's demo video", 59],
+      ["Daily", "Usage and health", 60],
+    ]);
   });
 
   it("has the same requirement ID pattern the fetchers use today, so parity holds", () => {

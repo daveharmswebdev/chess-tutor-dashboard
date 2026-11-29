@@ -161,8 +161,9 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["title", "text", "issue"],
+            "required": ["label", "title", "text", "issue"],
             "properties": {
+              "label": { "type": "string", "minLength": 1, "description": "The small label above the card's title, e.g. \"Daily\"." },
               "title": { "type": "string", "minLength": 1 },
               "text": { "type": "string", "minLength": 1, "description": "Shown before \"Being built in #<issue>.\"" },
               "issue": { "type": "integer", "minimum": 1, "description": "Issue number in the app repo." },
