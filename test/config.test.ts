@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ConfigError, handlingStatuses, loadConfig, parseConfig, requirementPattern, type DashboardConfig } from "../src/config.ts";
-import { REQ_PATTERN } from "../src/fetch/digest.ts";
 
 /** The config contract (#46, K-1, K-5). Files only; no network (P-6). */
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
@@ -28,8 +27,8 @@ describe("dashboard.config.json (chess-tutor)", () => {
     ]);
   });
 
-  it("has the same requirement ID pattern the fetchers use today, so parity holds", () => {
-    expect(requirementPattern(loadConfig()).source).toBe(REQ_PATTERN.source);
+  it("has the requirement ID pattern the fetchers hardcoded before #47, so parity holds", () => {
+    expect(requirementPattern(loadConfig()).source).toBe(/\b(?:FR|NFR)-\d+\b/.source);
   });
 
   it("lists in progress, then in review, as \"we're handling it\"", () => {
