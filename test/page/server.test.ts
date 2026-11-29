@@ -121,7 +121,7 @@ describe("server with no snapshots (P-2)", () => {
 
 describe("server with a damaged snapshot (#10, P-2, P-7, P-4)", () => {
   const TRUNCATED = `{"schemaVersion":1,"da`;
-  const dashRepo = process.env.DASHBOARD_REPO ?? "daveharmswebdev/chess-tutor-dashboard";
+  const dashRepo = "daveharmswebdev/chess-tutor-dashboard"; // dashboard.config.json dashboard.repo (#48)
   const auth = { authorization: basic(PASSWORD) };
   const notice = (failed: string, shown: string) =>
     `<p class="old">The status saved for ${failed} could not be opened, so this shows ${shown}, the most recent healthy file. ` +

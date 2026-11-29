@@ -3,13 +3,13 @@
  * time, because GitHub's own schedule can run late. Each workflow's plan job decides whether
  * anything is due, so a dispatch at any time is safe.
  *
+ * The target repo, the dispatched branch and the time zone come from the dashboard config (#48, K-1).
  * The token is only ever sent in the Authorization header; it never goes into a log line (P-6).
  */
+import { loadConfig, type DashboardConfig } from "./config.ts";
 
 export const WORKFLOWS = ["snapshot.yml", "demo.yml"] as const;
-export const DEFAULT_REPO = "daveharmswebdev/chess-tutor-dashboard";
 export const DEFAULT_TIMES = "07:00 16:00 17:00";
-export const DEFAULT_TZ = "America/Chicago";
 /** Minutes after each slot time that the dispatch fires. */
 const OFFSET_MS = 2 * 60_000;
 const CATCH_UP_MS = 60_000;
@@ -109,7 +109,7 @@ const safeLog = (log: Log, line: string) => {
 };
 
 /** Starts each workflow with slot=true. One failure never stops the other; never throws. */
-export async function dispatchSlot({ token, repo, fetch, log }: { token: string; repo: string; fetch: typeof globalThis.fetch; log: Log }): Promise<void> {
+export async function dispatchSlot({ token, repo, ref, fetch, log }: { token: string; repo: string; ref: string; fetch: typeof globalThis.fetch; log: Log }): Promise<void> {
   for (const workflow of WORKFLOWS) {
     let line: string;
     try {
@@ -121,7 +121,7 @@ export async function dispatchSlot({ token, repo, fetch, log }: { token: string;
           "X-GitHub-Api-Version": "2022-11-28",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ref: "main", inputs: { slot: "true" } }),
+        body: JSON.stringify({ ref, inputs: { slot: "true" } }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       await res.body?.cancel().catch(() => {});
@@ -140,6 +140,8 @@ export interface SlotClock {
 
 interface ClockOptions {
   env: Record<string, string | undefined>;
+  /** The dashboard config (#48, K-1). Absent: the repo's own dashboard.config.json. */
+  config?: DashboardConfig;
   log: Log;
   fetch?: typeof globalThis.fetch;
   setTimeout?: typeof globalThis.setTimeout;
@@ -148,11 +150,12 @@ interface ClockOptions {
 }
 
 /**
- * Reads its settings from `env`; when they are missing or wrong it logs why once and stays off.
+ * Reads the token and times from `env` and the repo, branch and time zone from the config; when a
+ * setting is missing or wrong it logs why once and stays off.
  * Otherwise dispatches 60 s after start (catch-up), then at every slot. Timers are unref'd.
  */
 export function startSlotClock({
-  env, log, fetch = globalThis.fetch, setTimeout = globalThis.setTimeout, clearTimeout = globalThis.clearTimeout, now = () => new Date(),
+  env, config = loadConfig(), log, fetch = globalThis.fetch, setTimeout = globalThis.setTimeout, clearTimeout = globalThis.clearTimeout, now = () => new Date(),
 }: ClockOptions): SlotClock {
   const off = (reason: string): SlotClock => {
     safeLog(log, `Slot dispatch off: ${reason}`);
@@ -160,19 +163,18 @@ export function startSlotClock({
   };
   const token = env.GH_DISPATCH_TOKEN;
   if (!token) return off("GH_DISPATCH_TOKEN is not set; GitHub's own schedule still runs.");
-  const repo = env.DASHBOARD_REPO || DEFAULT_REPO;
-  if (!REPO.test(repo)) return off(`DASHBOARD_REPO "${repo}" is not in owner/name form.`);
+  const { repo, branch: ref, timezone: timeZone } = config.dashboard;
+  if (!REPO.test(repo)) return off(`dashboard.repo "${repo}" is not in owner/name form.`);
   const times = (env.DISPATCH_TIMES || DEFAULT_TIMES).split(/[\s,]+/).filter(Boolean);
   try {
     parseTimes(times);
   } catch (err) {
     return off(`DISPATCH_TIMES is not usable: ${(err as Error).message}.`);
   }
-  const timeZone = env.DASHBOARD_TZ || DEFAULT_TZ;
   try {
     partsIn(timeZone);
   } catch {
-    return off(`DASHBOARD_TZ "${timeZone}" is not a known time zone.`);
+    return off(`dashboard.timezone "${timeZone}" is not a known time zone.`);
   }
 
   let handle: ReturnType<typeof setTimeout> | undefined;
@@ -188,7 +190,7 @@ export function startSlotClock({
     const next = nextFireAt(new Date(from), times, timeZone);
     arm(() => fire(next.getTime()), next.getTime() - now().getTime());
     safeLog(log, `Slot dispatch: next at ${next.toISOString()}`);
-    void dispatchSlot({ token, repo, fetch, log });
+    void dispatchSlot({ token, repo, ref, fetch, log });
   };
   arm(() => fire(null), CATCH_UP_MS);
   safeLog(log, `Slot dispatch on: ${WORKFLOWS.join(" and ")} in ${repo} at ${times.join(" ")} ${timeZone} (+2 min), first in 60 s.`);
