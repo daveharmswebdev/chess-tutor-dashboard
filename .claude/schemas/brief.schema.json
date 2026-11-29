@@ -56,9 +56,9 @@
       "type": "array",
       "items": {
         "type": "string",
-        "pattern": "^(P|D|O)-[0-9]+$"
+        "pattern": "^(P|D|O|K)-[0-9]+$"
       },
-      "description": "Requirement IDs from docs/requirements.md this round implements or must keep (P = principles, D = what the client sees, O = how it runs). Empty for pure research or review."
+      "description": "Requirement IDs this round implements or must keep: from docs/requirements.md (P = principles, D = what the client sees, O = how it runs) or docs/kit-requirements.md (K = the client-dashboard kit). Empty for pure research or review."
     },
     "contract": {
       "type": "string",
