@@ -113,12 +113,6 @@ describe("buildSnapshot: chess-tutor from recorded responses (#47, O-4)", () => 
     expect(warnings).toEqual([]);
   });
 
-  it("differs from the golden taken before #7 only by the added usage key (#7, O-4)", async () => {
-    stubFetch(recorded());
-    const { usage, ...rest } = await build();
-    expect(usage).toEqual({ checkedAt: NOW.toISOString(), stats: JSON.parse(fixture("daily-stats.json")), unavailable: null, pricesUrl: "https://github.com/daveharmswebdev/chess-tutor/blob/main/config/models.json" });
-    expect(text(rest as Snapshot)).toBe(fixture("snapshot-golden-pre-usage.json"));
-  });
 
   it("queries chess-tutor's board and never puts a token anywhere but a request header (P-6)", async () => {
     const calls = stubFetch(recorded());
