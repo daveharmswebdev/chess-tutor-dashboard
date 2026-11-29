@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "date": "2026-11-28",
+  "generatedAt": "2026-11-29T13:02:20.000Z",
+  "player": {
+    "gamesStarted": 4,
+    "tutorReplies": 11,
+    "tutorLatencyMs": { "p50": 1840, "p95": 4210 },
+    "errors": { "invalid_reply": 1 },
+    "claude": {
+      "requests": 13,
+      "inputTokens": 52310,
+      "outputTokens": 4120,
+      "cacheReadInputTokens": 31000,
+      "cacheCreationInputTokens": 6200,
+      "spendUsd": 0.4213
+    }
+  },
+  "demo": {
+    "gamesStarted": 1,
+    "tutorReplies": 2,
+    "tutorLatencyMs": { "p50": 1500, "p95": 1900 },
+    "errors": {},
+    "claude": {
+      "requests": 2,
+      "inputTokens": 8100,
+      "outputTokens": 640,
+      "cacheReadInputTokens": 4000,
+      "cacheCreationInputTokens": 0,
+      "spendUsd": 0.0871
+    }
+  }
+}

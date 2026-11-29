@@ -6,7 +6,7 @@
  */
 import { readFile } from "node:fs/promises";
 import type { DashboardConfig } from "../config.ts";
-import type { AppEvents, Snapshot } from "../types.ts";
+import type { AppEvents, Snapshot, Usage } from "../types.ts";
 import { loadSnapshotDemo, planDemo } from "./demo.ts";
 import { buildDigest, fetchBoard, fetchMergedPrs } from "./digest.ts";
 import { fetchAppEvents } from "./events.ts";
@@ -15,6 +15,7 @@ import { parseGlossarySource } from "./glossary-source.ts";
 import { buildProgress, type Glossary } from "./progress.ts";
 import { snapshotDate } from "./snapshot-date.ts";
 import { fetchStatus } from "./status.ts";
+import { fetchUsage, usagePricesUrl } from "./usage.ts";
 
 export interface BuildSnapshotInput {
   /** The loaded dashboard config (src/config.ts): every project-specific value comes from here. */
@@ -82,6 +83,19 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     if (appEvents.unavailable !== null) warn(`Warning: app events unavailable: ${appEvents.unavailable}`);
   }
 
+  // The app's usage and AI cost for yesterday UTC (#7, D-7): stats null with a plain reason when they
+  // can't be read (P-2). Only when the module is on; otherwise the snapshot has no usage key (K-2).
+  let usage: Usage | undefined;
+  if (modules.usage === true) {
+    // The schema requires config.usage whenever the module is on; checked again here so nothing is guessed.
+    const path = config.usage?.path;
+    usage =
+      path === undefined
+        ? { checkedAt: now.toISOString(), stats: null, unavailable: "The address of the app's usage numbers is not set in the dashboard config.", pricesUrl: usagePricesUrl(config) }
+        : await fetchUsage({ appUrl: status.appUrl, path, token: env.OPS_STATS_TOKEN, pricesUrl: usagePricesUrl(config), now });
+    if (usage.unavailable !== null) warn(`Warning: usage unavailable: ${usage.unavailable}`);
+  }
+
   const run =
     env.GITHUB_RUN_ID && env.GITHUB_REPOSITORY
       ? { label: `Run ${env.GITHUB_RUN_ID}`, url: `${env.GITHUB_SERVER_URL ?? "https://github.com"}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` }
@@ -101,6 +115,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     ...(plan === null || plan.at === null ? {} : { demoPlannedAt: plan.at }),
     ...(glossarySource === null || glossarySource.source === null ? {} : { glossarySource: glossarySource.source }),
     ...(appEvents === undefined ? {} : { appEvents }),
+    ...(usage === undefined ? {} : { usage }),
   };
 }
 
@@ -108,11 +123,13 @@ const NO_EVENT_WORDING = "The dashboard's wording for app events (glossary.json)
 
 /** The line the CLI prints after writing the snapshot. */
 export function summaryLine(out: string, snapshot: Snapshot): string {
-  const { status, progress, appEvents } = snapshot;
+  const { status, progress, appEvents, usage } = snapshot;
   const progressPart = progress ? `${progress.shipped}/${progress.total} requirements shipped` : "progress off";
   const eventsPart = appEvents === undefined ? "off" : appEvents.events ? `${appEvents.events.length} (${appEvents.unworded} unworded)` : "unavailable";
+  const spend = usage?.stats ? (usage.stats.player.claude.spendUsd + usage.stats.demo.claude.spendUsd).toFixed(2) : null;
+  const usagePart = usage === undefined ? "off" : usage.stats && spend !== null ? "$" + `${spend} AI (${usage.stats.date})` : "unavailable";
   return (
     `Wrote ${out}: ${snapshot.digest.shippedToday.length} shipped today, ${progressPart}, ` +
-    `health ${status.health ? (status.health.ok ? "up" : "DOWN") : "unchecked"}, deploy ${status.deploy?.status ?? status.deployUnavailable}, app events ${eventsPart}`
+    `health ${status.health ? (status.health.ok ? "up" : "DOWN") : "unchecked"}, deploy ${status.deploy?.status ?? status.deployUnavailable}, app events ${eventsPart}, usage ${usagePart}`
   );
 }
