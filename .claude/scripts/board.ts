@@ -1,6 +1,8 @@
 /**
- * Put an issue on the Chess Tutor Dashboard project board (github.com/users/daveharmswebdev/projects/6)
- * and set its Status, Kind and Priority. The board is the user's view of progress.
+ * Put an issue on its project board and set its Status, Kind and Priority. The board is the
+ * user's view of progress. Issues labelled `kit` (the client-dashboard kit, kit-plan.md) go to
+ * board 7 (github.com/users/daveharmswebdev/projects/7); everything else to board 6, the Chess
+ * Tutor Dashboard board. The label decides, so /triage, /ship and /cycle never pick the board.
  *
  *   node .claude/scripts/board.ts 12 --kind Feature --status Todo
  *   node .claude/scripts/board.ts 12 --status "In Progress"
@@ -14,7 +16,8 @@ import { parseArgs } from "node:util";
 
 const OWNER = "daveharmswebdev";
 const REPO = "chess-tutor-dashboard";
-const PROJECT = "6";
+/** Board 7 for `kit` issues, board 6 for the rest (same fields and options on both). */
+const boardFor = (labels: string[]) => (labels.includes("kit") ? "7" : "6");
 export const STATUSES = ["Needs you", "Todo", "In Progress", "In Review", "Done"] as const;
 export const KINDS = ["Epic", "Feature", "Bug", "Engineering"] as const;
 export const PRIORITIES = ["P0", "P1", "P2", "P3"] as const;
@@ -42,6 +45,8 @@ function main(): void {
     throw new Error(`${values.priority} is the user's call: propose it, and pass --user-approved only once they agree`);
   }
 
+  const labels = (JSON.parse(gh(["issue", "view", String(issue), "--repo", `${OWNER}/${REPO}`, "--json", "labels"])) as { labels: { name: string }[] }).labels.map((l) => l.name);
+  const PROJECT = boardFor(labels);
   const project = JSON.parse(gh(["project", "view", PROJECT, "--owner", OWNER, "--format", "json"])) as { id: string };
   const url = `https://github.com/${OWNER}/${REPO}/issues/${issue}`;
   const item = JSON.parse(gh(["project", "item-add", PROJECT, "--owner", OWNER, "--url", url, "--format", "json"])) as { id: string };
@@ -58,7 +63,7 @@ function main(): void {
     gh(["project", "item-edit", "--id", item.id, "--project-id", project.id, "--field-id", field.id, "--single-select-option-id", opt.id]);
   }
   const set = wanted.filter(([, v]) => v).map(([f, v]) => `${f}=${v}`).join(" ");
-  console.log(`#${issue} on board: ${set || "(added)"}`);
+  console.log(`#${issue} on board ${PROJECT}: ${set || "(added)"}`);
 }
 
 main();

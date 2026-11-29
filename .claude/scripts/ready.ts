@@ -9,14 +9,21 @@
  * (GitHub can't link across repos), a body line "Waits on owner/repo#n" (several allowed).
  * Sorted READY first, then by priority. Used by /orient.
  *
- *   node .claude/scripts/ready.ts            # human-readable
+ *   node .claude/scripts/ready.ts            # board 6 (running the dashboard), human-readable
  *   node .claude/scripts/ready.ts --json
+ *   node .claude/scripts/ready.ts --kit      # board 7 (the client-dashboard kit, label `kit`)
+ *
+ * Two boards share this repo's issues: board 6 lists everything except `kit` issues, and
+ * `--kit` lists only `kit` issues, from board 7. So an issue "NOT ON BOARD" is really
+ * untracked, not just tracked on the other board.
  */
 import { execFileSync } from "node:child_process";
 
 const OWNER = "daveharmswebdev";
 const REPO = "chess-tutor-dashboard";
-const PROJECT = "6";
+const KIT = process.argv.includes("--kit");
+const PROJECT = KIT ? "7" : "6";
+const KIT_LABEL = "kit";
 
 const gh = (args: string[]) => execFileSync("gh", args, { encoding: "utf8" });
 
@@ -37,9 +44,10 @@ const items = JSON.parse(gh(["project", "item-list", PROJECT, "--owner", OWNER, 
 };
 const board = new Map(items.items.filter((i) => i.content.type === "Issue").map((i) => [i.content.number!, i]));
 
-const open = JSON.parse(
+const all = JSON.parse(
   gh(["issue", "list", "--repo", `${OWNER}/${REPO}`, "--state", "open", "--limit", "300", "--json", "number,title,labels,body"]),
 ) as { number: number; title: string; labels: { name: string }[]; body: string }[];
+const open = all.filter((i) => i.labels.some((l) => l.name === KIT_LABEL) === KIT);
 
 /** Cross-repo blockers from "Waits on owner/repo#n" lines, e.g. "Waits on daveharmswebdev/chess-tutor#58 (...) and daveharmswebdev/chess-tutor#59". */
 function crossRepoBlockers(body: string): { ref: string; state: string }[] {

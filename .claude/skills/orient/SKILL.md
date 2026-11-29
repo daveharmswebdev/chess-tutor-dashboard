@@ -3,13 +3,20 @@ name: orient
 description: Reconstruct chess-tutor-dashboard's current state at the start of a session or after /clear — what is in flight (worktrees, PRs, claimed issues), what landed recently and what it flagged, which issues are READY (unblocked and unclaimed), whether the snapshot pipeline and the live page are healthy, and untracked gaps. Read-only. Used by /cycle; also on its own when the user asks "where are we?".
 context: fork
 agent: general-purpose
-allowed-tools: Bash(git *) Bash(gh *) Bash(node --no-warnings .claude/scripts/ready.ts*) Bash(curl *) Bash(ls *) Bash(jq *) Read Grep Glob
+argument-hint: "[kit]"
+allowed-tools: Bash(git *) Bash(gh *) Bash(node --no-warnings .claude/scripts/ready.ts*) Bash(node --no-warnings .claude/scripts/coupling-scan.ts*) Bash(curl *) Bash(ls *) Bash(jq *) Read Grep Glob
 ---
 
 You are orienting a coordinator session that is about to start work on
 chess-tutor-dashboard, the client status page for the chess-tutor build. Its memory is
 GitHub plus git, not conversation history. You are **read-only**: never file, label,
 comment, commit or push.
+
+**Mode:** arguments `$ARGUMENTS`. With `kit`, you're orienting for the **client-dashboard
+kit** (`kit-plan.md`): **Ready now**, **Blocked** and **Suggested next** come from board 7
+(the `kit` issues), and you add a **Kit** line (below). Without it, they come from board 6,
+as always. Pipeline and page health are reported in both modes: the live client page is
+never less important than the kit.
 
 ## Snapshot taken just before you started
 
@@ -20,9 +27,15 @@ Worktrees (spokes run in `.claude/worktrees/agent-*`): !`git worktree list`
 Open pull requests:
 !`gh pr list --state open --limit 30 --json number,title,headRefName,isDraft --template '{{range .}}#{{.number}} {{.headRefName}} draft={{.isDraft}} :: {{.title}}{{"\n"}}{{end}}'`
 
-Issues and readiness (from the board, project 6, and GitHub "blocked by" links; READY =
-Todo, unclaimed, every blocker closed):
+Issues and readiness (from the board and GitHub "blocked by" links; READY = Todo,
+unclaimed, every blocker closed). Board 6, running the dashboard:
 !`node --no-warnings .claude/scripts/ready.ts`
+
+Board 7, the client-dashboard kit (`kit` issues):
+!`node --no-warnings .claude/scripts/ready.ts --kit`
+
+Kit coupling (K-1; phase 1 is done at 0 counted hits):
+!`node --no-warnings .claude/scripts/coupling-scan.ts --summary 2>&1 | head -1`
 
 Recently merged:
 !`gh pr list --state merged --limit 8 --json number,title,mergedAt --template '{{range .}}#{{.number}} {{.mergedAt}} {{.title}}{{"\n"}}{{end}}'`
@@ -53,7 +66,8 @@ Newest snapshots: !`ls -1 snapshots | tail -3`
 4. Look for real gaps with no issue: `git grep -nE "TODO|FIXME|not yet|to be verified"` in
    `src/`, `scripts/`, `docs/` and `CLAUDE.md`; requirement IDs in `docs/requirements.md`
    for phase 1 that no code or test covers; open decisions in `dashboard-plan.md`
-   ("Parking lot"). Confirm with `gh issue list --state all --search "<keywords>"` before
+   ("Parking lot"). In kit mode, also `kit-plan.md`: its parked list (§10, "From the critique")
+   is **known, not filed** until the phase it names begins. Confirm with `gh issue list --state all --search "<keywords>"` before
    calling one untracked.
 5. Read the cycle ledger (`.git/cycle-ledger.md`, if it exists) and collect every gap listed
    under **Not filed** in any cycle, with its reason. A gap from step 2 or 4 that matches one
@@ -69,6 +83,7 @@ Newest snapshots: !`ls -1 snapshots | tail -3`
 ## Repo state — <date>
 **This checkout:** <branch>, <ahead/behind>, <clean|dirty>   **CI on main:** <green|red|running>
 **Client page:** snapshot <date> (<run green|red>) · live /healthz <code> · auth <401 ok|OPEN> · sources down: <none | list>
+**Kit** (kit mode only): phase <n> (from `kit-plan.md` §10) · coupling <counted> hits (baseline 56) · <k> of <m> phase issues closed
 
 **In flight**
 | Worktree / PR | Branch | Issue | Files touched (top 5) |

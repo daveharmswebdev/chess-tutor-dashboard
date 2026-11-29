@@ -103,6 +103,9 @@ The hooks have already checked the shape, and `post-agent` tells you the verdict
   4. `git diff <base>..<head> | grep -iE "token|secret|password|authorization|api[_-]?key"`
      and read every hit: the repo is public (P-6).
   5. Read `brief_defects` and `contract_gaps`: these are *your* errors to fix.
+  6. **Kit issues (label `kit`)**, run in the spoke's worktree: `/parity` must pass (the client
+     sees the same page, K-2), and `/coupling-scan`'s counted total must be lower than at the
+     brief's base, with no new rule appearing (K-1). Put both numbers in the PR.
 - Only after verification passes, run the reviewer if the change warrants it (anything
   beyond a trivial change does). Blocking findings mean another round, not a merge. Ask for
   severities as `blocking` / `major` / `minor`. Non-blocking findings go to `/triage`.

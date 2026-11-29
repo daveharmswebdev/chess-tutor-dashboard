@@ -40,7 +40,9 @@ issue number in the dashboard issue that waits on it.
      IDs), and a collapsed `<details><summary>Technical notes</summary>` with the evidence
      (command and output, file:line, snapshot field), how it was found (issue, round,
      agent), and a suggested fix if it's obvious.
-4. **Put it on the board:**
+4. **Put it on the board.** A gap in the client-dashboard kit's work (from `/cycle kit` or
+   `/orient kit`) is created with `--label kit` first. `board.ts` reads the label and puts
+   `kit` issues on board 7, everything else on board 6:
    ```bash
    node --no-warnings .claude/scripts/board.ts <n> --kind <Kind> --priority <P> --status Todo
    ```
