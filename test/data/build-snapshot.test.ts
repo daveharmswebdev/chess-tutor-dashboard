@@ -173,6 +173,17 @@ describe("buildSnapshot: chess-tutor from recorded responses (#47, O-4)", () => 
     expect((err as Error).message).not.toContain(ENV.GH_TOKEN);
   });
 
+  it("passes GitHub retry warnings to its warn sink, without any secret, and still matches the golden file (#60)", async () => {
+    let pullsCalls = 0;
+    stubFetch({ ...recorded(), [CHESS.pulls]: (call) => (++pullsCalls === 1 ? json("<html>Bad gateway</html>", 502) : recorded()[CHESS.pulls]!(call)) });
+    const snapshot = await build();
+    expect(pullsCalls).toBe(2);
+    expect(text(snapshot)).toBe(readFileSync(GOLDEN, "utf8"));
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/^Warning: GitHub \/repos\/daveharmswebdev\/chess-tutor\/pulls\?.*: 502 <html>Bad gateway<\/html>; retry 1 of 3 in \d+\.\d s$/);
+    for (const secret of SECRETS) expect(warnings.join("\n")).not.toContain(secret);
+  });
+
   it("ignores the old env overrides: the config decides (#47, K-1)", async () => {
     stubFetch(recorded());
     const old = { TARGET_REPO: "x/y", PROJECT_NUMBER: "9", DASHBOARD_TZ: "UTC", RENDER_SERVICE_NAME: "nope", CI_WORKFLOW_NAME: "Nope" };

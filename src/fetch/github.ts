@@ -14,7 +14,21 @@ export interface GitHub {
 export interface GitHubOptions {
   sleep?: (ms: number) => Promise<void>;
   now?: () => number;
+  /** Where to report each retry (one line each, never headers or the token). Default: silent. */
+  warn?: (message: string) => void;
 }
+
+/**
+ * A failure worth trying again; `waitMs` is GitHub's own ask (retry-after or rate-limit reset), if it gave one.
+ * `short` is the same message with the body cut to BODY_CHARS, for the retry warning.
+ */
+class Transient extends Error {
+  constructor(message: string, readonly waitMs?: number, readonly short: string = message) {
+    super(message);
+  }
+}
+/** A failure that will not clear by itself (no token, bad token, not found, bad query): thrown at once. */
+class Permanent extends Error {}
 
 /** GH_TOKEN in CI; locally falls back to the logged-in gh CLI. */
 function token(env: Env): string {
@@ -23,7 +37,8 @@ function token(env: Env): string {
   try {
     return execFileSync("gh", ["auth", "token"], { encoding: "utf8" }).trim();
   } catch {
-    throw new Error("No GitHub token: set GH_TOKEN or log in with `gh auth login`.");
+    // Permanent: no retry can produce a token (#60).
+    throw new Permanent("No GitHub token: set GH_TOKEN or log in with `gh auth login`.");
   }
 }
 
@@ -32,6 +47,10 @@ const TIMEOUT_MS = 30_000;
 const ATTEMPTS = 4;
 /** Longest single wait: if GitHub asks for more, give up rather than hang the job (snapshot.yml allows 10 minutes). */
 const MAX_WAIT_MS = 60_000;
+/** Most waiting one call may do across its retries, so retries alone cannot reach the job timeout. */
+const WAIT_BUDGET_MS = 90_000;
+/** How much of a response body goes into a warning or a non-JSON error. */
+const BODY_CHARS = 200;
 /** Backoff without a hint from GitHub: 1 s, 2 s, 4 s, plus a little jitter. */
 const BACKOFF_MS = 1_000;
 const JITTER_MS = 250;
@@ -39,14 +58,6 @@ const JITTER_MS = 250;
 /** The User-Agent GitHub asks for: the name part of the dashboard's own repo (config.dashboard.repo). */
 export const userAgent = (dashboardRepo: string): string => dashboardRepo.split("/").pop()!;
 
-/** A failure worth trying again; `waitMs` is GitHub's own ask (retry-after or rate-limit reset), if it gave one. */
-class Transient extends Error {
-  constructor(message: string, readonly waitMs?: number) {
-    super(message);
-  }
-}
-/** A failure that will not clear by itself (bad token, not found, bad query): thrown at once. */
-class Permanent extends Error {}
 
 const TRANSIENT_STATUS = new Set([429, 500, 502, 503, 504]);
 
@@ -59,6 +70,7 @@ const transientStatus = (res: Response): boolean => TRANSIENT_STATUS.has(res.sta
 export function gitHub(env: Env, userAgentName: string, options: GitHubOptions = {}): GitHub {
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const now = options.now ?? Date.now;
+  const warn = options.warn ?? (() => {});
 
   const headers = () => ({
     Authorization: `Bearer ${token(env)}`,
@@ -79,6 +91,7 @@ export function gitHub(env: Env, userAgentName: string, options: GitHubOptions =
 
   /** Runs `attempt` up to ATTEMPTS times; a network error or timeout counts as transient, like a 5xx. */
   async function withRetry<T>(label: string, attempt: () => Promise<T>): Promise<T> {
+    let waited = 0;
     for (let n = 1; ; n++) {
       let failure: Transient;
       try {
@@ -91,6 +104,9 @@ export function gitHub(env: Env, userAgentName: string, options: GitHubOptions =
       if (n >= ATTEMPTS) throw new Error(`${failure.message} (gave up after ${tries})`);
       const wait = failure.waitMs ?? BACKOFF_MS * 2 ** (n - 1) + Math.floor(Math.random() * JITTER_MS);
       if (wait > MAX_WAIT_MS) throw new Error(`${failure.message} (GitHub asked to wait ${Math.ceil(wait / 1000)} s; gave up after ${tries})`);
+      if (waited + wait > WAIT_BUDGET_MS) throw new Error(`${failure.message} (wait budget of ${WAIT_BUDGET_MS / 1000} s ran out; gave up after ${tries})`);
+      warn(`Warning: ${failure.short}; retry ${n} of ${ATTEMPTS - 1} in ${(wait / 1000).toFixed(1)} s`);
+      waited += wait;
       await sleep(wait);
     }
   }
@@ -99,12 +115,17 @@ export function gitHub(env: Env, userAgentName: string, options: GitHubOptions =
     const label = `GitHub ${path}`;
     return withRetry(label, async () => {
       const res = await fetch(`https://api.github.com${path}`, { headers: headers(), signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const text = await res.text();
       if (!res.ok) {
-        const message = `${label}: ${res.status} ${await res.text()}`;
-        if (transientStatus(res)) throw new Transient(message, askedWait(res));
+        const message = `${label}: ${res.status} ${text}`;
+        if (transientStatus(res)) throw new Transient(message, askedWait(res), `${label}: ${res.status} ${text.slice(0, BODY_CHARS)}`);
         throw new Permanent(message);
       }
-      return (await res.json()) as T;
+      try {
+        return JSON.parse(text) as T;
+      } catch {
+        throw new Permanent(`${label}: ${res.status} non-JSON body: ${text.slice(0, BODY_CHARS)}`);
+      }
     });
   }
 
@@ -134,14 +155,15 @@ export function gitHub(env: Env, userAgentName: string, options: GitHubOptions =
         body = JSON.parse(text) as { data?: T; errors?: unknown };
       } catch {
         // A 502 often comes back as an HTML page: not JSON, but still transient.
-        const message = `${label}: ${res.status} non-JSON body: ${text.slice(0, 200)}`;
+        const message = `${label}: ${res.status} non-JSON body: ${text.slice(0, BODY_CHARS)}`;
         if (transientStatus(res)) throw new Transient(message, askedWait(res));
         throw new Permanent(message);
       }
       if (!res.ok || body.errors) {
-        const message = `${label}: ${res.status} ${JSON.stringify(body.errors)}`;
+        const errors = JSON.stringify(body.errors);
+        const message = `${label}: ${res.status} ${errors}`;
         const rateLimited = Array.isArray(body.errors) && body.errors.some((e) => (e as { type?: unknown } | null)?.type === "RATE_LIMITED");
-        if (transientStatus(res) || rateLimited) throw new Transient(message, askedWait(res));
+        if (transientStatus(res) || rateLimited) throw new Transient(message, askedWait(res), `${label}: ${res.status} ${String(errors).slice(0, BODY_CHARS)}`);
         throw new Permanent(message);
       }
       return body.data as T;
