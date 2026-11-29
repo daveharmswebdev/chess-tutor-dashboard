@@ -1,0 +1,11 @@
+[
+  {
+    "cursor": "fixture",
+    "service": {
+      "id": "srv-fixture-chess-tutor",
+      "name": "chess-tutor",
+      "type": "web_service",
+      "serviceDetails": { "url": "https://chess-tutor-hyb9.onrender.com" }
+    }
+  }
+]

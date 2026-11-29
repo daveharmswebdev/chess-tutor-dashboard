@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildDigest, clientNote, fetchBoard, requirementIds, type BoardIssue, type OpenIssue } from "../../src/fetch/digest.ts";
 import { buildProgress } from "../../src/fetch/progress.ts";
+import { gitHub } from "../../src/fetch/github.ts";
 import type { ShippedPr } from "../../src/types.ts";
 
 const pr = (n: number, mergedAt: string, extra: Partial<ShippedPr> = {}): ShippedPr => ({
@@ -208,7 +209,7 @@ describe("fetchBoard (D-2, D-3, #4)", () => {
   it("returns every board issue for this repo (any state) and only the open ones for the digest; other repos are ignored", async () => {
     vi.stubEnv("GH_TOKEN", "test-token");
     stub(() => new Response(page, { status: 200 }));
-    const b = await fetchBoard("o/r", "o", 5);
+    const b = await fetchBoard(gitHub(process.env), "o/r", "o", 5);
     expect(b.url).toBe("https://github.com/users/o/projects/5");
     expect(b.issues.map((i) => [i.number, i.state, i.status])).toEqual([[1, "CLOSED", "Done"], [2, "OPEN", "Todo"], [4, "CLOSED", null]]);
     expect(b.open).toEqual([{ number: 2, title: "Hints", url: "https://github.com/o/r/issues/2", status: "Todo", priority: "P1", kind: null, fromClient: true, requirements: ["FR-2"] }]);
@@ -221,20 +222,20 @@ describe("fetchBoard (D-2, D-3, #4)", () => {
   it("returns empty lists for an empty board", async () => {
     vi.stubEnv("GH_TOKEN", "test-token");
     stub(() => Response.json({ data: { user: { projectV2: { url: "https://github.com/users/o/projects/5", items: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] } } } } }));
-    const b = await fetchBoard("o/r", "o", 5);
+    const b = await fetchBoard(gitHub(process.env), "o/r", "o", 5);
     expect([b.issues, b.open]).toEqual([[], []]);
   });
   it("throws without leaking the token when GitHub fails", async () => {
     vi.stubEnv("GH_TOKEN", "test-token");
     stub(() => Response.json({ message: "Bad credentials" }, { status: 401 }));
-    const err = await fetchBoard("o/r", "o", 5).catch((e: unknown) => e);
+    const err = await fetchBoard(gitHub(process.env), "o/r", "o", 5).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(Error);
     expect((err as Error).message).not.toContain("test-token");
   });
   it("leaves buildDigest unchanged when the board includes closed issues", async () => {
     vi.stubEnv("GH_TOKEN", "test-token");
     stub(() => new Response(page, { status: 200 }));
-    const b = await fetchBoard("o/r", "o", 5);
+    const b = await fetchBoard(gitHub(process.env), "o/r", "o", 5);
     const now = new Date("2026-11-16T22:00:00Z");
     const d = buildDigest([], b, now);
     expect(d).toEqual(buildDigest([], { url: b.url, open: b.open }, now));

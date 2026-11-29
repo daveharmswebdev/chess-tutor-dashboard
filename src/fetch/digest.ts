@@ -1,5 +1,5 @@
 import type { BoardItem, Digest, ShippedPr } from "../types.ts";
-import { graphql, restAll } from "./github.ts";
+import type { GitHub } from "./github.ts";
 
 export const REQ_PATTERN = /\b(?:FR|NFR)-\d+\b/g;
 
@@ -28,8 +28,8 @@ export function requirementIds(text: string | null): string[] {
 }
 
 /** Every merged PR into main, newest first. */
-export async function fetchMergedPrs(repo: string): Promise<ShippedPr[]> {
-  const prs = await restAll<RestPr>(`/repos/${repo}/pulls?state=closed&base=main&sort=updated&direction=desc`);
+export async function fetchMergedPrs(gh: GitHub, repo: string): Promise<ShippedPr[]> {
+  const prs = await gh.restAll<RestPr>(`/repos/${repo}/pulls?state=closed&base=main&sort=updated&direction=desc`);
   return prs
     .filter((p) => p.merged_at)
     .map((p) => ({
@@ -96,6 +96,7 @@ export interface BoardIssue extends OpenIssue {
  * `issues` holds every one (any state, for progress, #4), `open` only the open ones (for the digest).
  */
 export async function fetchBoard(
+  gh: GitHub,
   repo: string,
   owner: string,
   projectNumber: number,
@@ -105,7 +106,7 @@ export async function fetchBoard(
   let after: string | null = null;
   do {
     const data: { user: { projectV2: { url: string; items: { pageInfo: { hasNextPage: boolean; endCursor: string }; nodes: BoardNode[] } } } } =
-      await graphql(BOARD_QUERY, { login: owner, number: projectNumber, after });
+      await gh.graphql(BOARD_QUERY, { login: owner, number: projectNumber, after });
     const proj = data.user.projectV2;
     url = proj.url;
     for (const n of proj.items.nodes) {

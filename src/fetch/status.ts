@@ -1,5 +1,5 @@
 import type { Status } from "../types.ts";
-import { rest } from "./github.ts";
+import type { Env, GitHub } from "./github.ts";
 
 interface RenderService {
   service: { id: string; name: string; serviceDetails?: { url?: string } };
@@ -32,10 +32,10 @@ async function checkHealth(appUrl: string): Promise<NonNullable<Status["health"]
   }
 }
 
-export async function fetchStatus(repo: string): Promise<Status> {
-  const key = process.env.RENDER_API_KEY;
-  const serviceName = process.env.RENDER_SERVICE_NAME ?? "chess-tutor";
-  let appUrl = process.env.APP_URL || null; // an unset Actions variable arrives as ""
+export async function fetchStatus(gh: GitHub, repo: string, env: Env): Promise<Status> {
+  const key = env.RENDER_API_KEY;
+  const serviceName = env.RENDER_SERVICE_NAME ?? "chess-tutor";
+  let appUrl = env.APP_URL || null; // an unset Actions variable arrives as ""
   let deploy: Status["deploy"] = null;
   let deployUnavailable: string | null = null;
 
@@ -68,10 +68,10 @@ export async function fetchStatus(repo: string): Promise<Status> {
 
   let ci: Status["ci"] = null;
   try {
-    const runs = await rest<{ workflow_runs: Array<{ conclusion: string | null; html_url: string; updated_at: string; head_sha: string; name: string }> }>(
+    const runs = await gh.rest<{ workflow_runs: Array<{ conclusion: string | null; html_url: string; updated_at: string; head_sha: string; name: string }> }>(
       `/repos/${repo}/actions/runs?branch=main&status=completed&per_page=10`,
     );
-    const run = runs.workflow_runs.find((r) => r.name === (process.env.CI_WORKFLOW_NAME ?? "CI")) ?? runs.workflow_runs[0];
+    const run = runs.workflow_runs.find((r) => r.name === (env.CI_WORKFLOW_NAME ?? "CI")) ?? runs.workflow_runs[0];
     if (run) ci = { conclusion: run.conclusion, url: run.html_url, finishedAt: run.updated_at, commit: run.head_sha };
   } catch {
     ci = null;
