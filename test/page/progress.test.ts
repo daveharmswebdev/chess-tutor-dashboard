@@ -15,9 +15,9 @@ const link = (n: number, text: string) => `<a href="${repo}/issues/${n}" target=
 /** A one-requirement every-issue-done snapshot built from the fixture. */
 function withRow(row: Partial<RequirementProgress>): Snapshot {
   const s = fixture();
-  const base = s.progress.requirements[0]!;
+  const base = s.progress!.requirements[0]!;
   s.progress = {
-    ...s.progress,
+    ...s.progress!,
     rule: "every-issue-done",
     requirements: [{ ...base, id: "FR-5", state: "in-progress", prs: [], doneIssues: [], openIssues: [], ...row }],
   };
@@ -50,7 +50,7 @@ describe("remaining issue refs: closed label and +k (#14)", () => {
 
   it("without closedIssues (an older snapshot), labels every ref open and still counts +k (O-4)", () => {
     const s = withRow({ openIssues: [12, 13, 14] });
-    delete s.progress.requirements[0]!.closedIssues;
+    delete s.progress!.requirements[0]!.closedIssues;
     const r = refs(s);
     expect(r).toBe(`${link(12, "#12 open")} ${link(13, "#13 open")} <span class="mono-label">+1</span>`);
     expect(r).not.toContain("closed");
@@ -68,7 +68,7 @@ describe("remaining issue refs: closed label and +k (#14)", () => {
 
   it("without closedIssues, keeps openIssues in their original order (O-4)", () => {
     const s = withRow({ openIssues: [33, 31, 32] });
-    delete s.progress.requirements[0]!.closedIssues;
+    delete s.progress!.requirements[0]!.closedIssues;
     expect(refs(s)).toBe(`${link(33, "#33 open")} ${link(31, "#31 open")} <span class="mono-label">+1</span>`);
   });
 
@@ -81,7 +81,7 @@ describe("remaining issue refs: closed label and +k (#14)", () => {
 
   it("applies to older snapshots without a rule too (open issues next to PR refs)", () => {
     const s = withRow({ prs: [40], openIssues: [12, 13, 14, 15] });
-    delete s.progress.rule;
+    delete s.progress!.rule;
     expect(refs(s)).toBe(`<a href="${repo}/pull/40" target="_blank" rel="noopener">#40</a> ${link(12, "#12 open")} ${link(13, "#13 open")} <span class="mono-label">+2</span>`);
   });
 });
