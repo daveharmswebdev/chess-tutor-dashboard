@@ -1,7 +1,7 @@
 ---
 name: cycle
 description: One full coordinator cycle with the user's standing answers already given — orient, file untracked gaps through /triage without asking, then work the READY issues in parallel (one spoke worktree each) through /delegate and /ship. Can repeat for N rounds or until the work runs out. Use when the user says "cycle", "the usual", or "keep going".
-argument-hint: "[#issue ...] [max-parallel, default 2] [rounds: a number or 'all', default 1]"
+argument-hint: "[kit] [#issue ...] [max-parallel, default 2] [rounds: a number or 'all', default 1]"
 ---
 
 # Cycle
@@ -16,6 +16,18 @@ rounds (a number, or `all` until a stop condition in step 6 fires; default 1). S
 `/cycle #26 #28` means focus #26 then #28, 2 at once, 1 round; `/cycle #9 1 all` means
 focus #9, 1 at a time, until a stop condition.
 
+The token `kit` (any position) runs the cycle on the **client-dashboard kit** (`kit-plan.md`,
+board 7, label `kit`): `/cycle kit 2 all` works phase 1 until it's done. In kit mode:
+
+- Run `/orient kit`, and pick only from its board 7 **Ready now**.
+- Every kit pick also passes the kit gates in `/delegate` step 6: `/parity` and `/coupling-scan`.
+- Issues that only the coordinator may change (the config contract, `.github/`, `docs/`) are
+  done inline between rounds, as any coordinator-owned dependency is (step 3).
+- Gaps go to `/triage` with the `kit` label, so they land on board 7.
+- An extra stop condition: **the current phase is done** (`kit-plan.md` §10 "Done when", e.g.
+  phase 1: `coupling-scan.ts --max 0` exits 0 and `/parity` passes). Stop there, even
+  with rounds left. The next phase starts with the user, not on its own.
+
 **Prerequisite:** the delegation hooks must be active (`.claude/settings.json` has a
 `hooks` block). If they aren't, stop and tell the user. Parallel spokes without the
 contract gates are exactly the case the gates exist for.
@@ -28,7 +40,7 @@ gaps judged not worth filing (and why), and the spokes in flight. It lives at
 
 - **Read it first** whenever it exists, at the start and straight after any compaction.
   A gap under **Not filed** stays unfiled unless there's new evidence.
-- A new `/cycle` appends `# Cycle <date> — args <max-parallel> <rounds>`, plus
+- A new `/cycle` appends `# Cycle <date> — args <max-parallel> <rounds>` (with `kit` when in kit mode), plus
   `focus #a #b` when focus issues were given. After a compaction, the focus list comes
   from this header.
 - **Keep In flight current**, one line per pick: issue, agent, agent ID, worktree,
@@ -37,7 +49,7 @@ gaps judged not worth filing (and why), and the spokes in flight. It lives at
 
 ## 1. Orient
 
-Run `/orient`. Its report is this round's state; don't re-derive it.
+Run `/orient` (`/orient kit` in kit mode). Its report is this round's state; don't re-derive it.
 
 ## 2. Triage the untracked gaps, without asking
 
