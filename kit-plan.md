@@ -1,6 +1,6 @@
 # Client dashboard kit: plan (draft)
 
-Nov 28, 2026 · @Dave · **Status: decisions 1–13 closed (Nov 29); 14 open (Claude plugin)**
+Nov 28, 2026 · @Dave · **Status: decisions 1–14 closed (Nov 29); 15 open (which CLIs in v1)**
 
 > **How to use this file.** Read it top to bottom. Wherever you see a `> Dave:` line, write your answer or reaction right there, or reply in chat. Either way, I fold your answers into the plan, move settled items to the decision log at the bottom, and repeat until we agree. Nothing gets built until the open decisions in section 12 are closed. My replies to your notes are on `> Claude:` lines.
 
@@ -20,9 +20,9 @@ The COO saw the chess-tutor dashboard and wants other 40AU devs to have one for 
 | --- | --- | --- | --- | --- |
 | 1 | **The package** (the main deliverable) | An npm-style package installed from the repo at a version tag. It holds the engine, CSS, page templates, `reference/`, blueprints and the commands: `start`, `init`, `doctor`, `glossary`, `pipeline`, `module add`. | Every project's dashboard repo depends on it | v1 |
 | 2 | **`AGENTS.md`** (the wizard) | The interview script, written once in plain markdown. Codex and Copilot CLI read `AGENTS.md`, and Claude Code can be pointed at it. | Any AI CLI | v1 |
-| 3 | **A Claude Code plugin** (optional convenience) | A `.claude-plugin/` folder in the same repo, so Claude Code users can add it from the marketplace and get a `/client-dashboard` command that runs the same interview from `AGENTS.md` | Claude Code users only | Decision 14 |
+| 3 | **The AI tooling pack** (decision 14) | Prompts, blueprints, and example agents and skills, written once in a neutral format. `init`'s last step writes them out in the format of whichever AI CLI the project uses: Claude Code, Copilot or Codex. | Whichever CLI the client allows | v1 |
 
-It isn't *only* a Claude marketplace plugin, because then Copilot CLI and Codex users couldn't use it, and the engine (the code that builds snapshots and serves the page) has to run in CI and on a server, where no AI CLI exists. It isn't *only* an npm package either: something has to run the interview.
+It isn't a Claude marketplace plugin. Most 40AU devs use Claude, but clients often don't allow it: at HCA, for example, the rule is Copilot with OpenAI models and no Anthropic models. The kit has to work just as well there. It isn't *only* an npm package either: something has to run the interview. **The dashboard itself never calls an AI model at all**: snapshots, the pipeline and the page are plain code. Only setup and building the demo or events involve an AI CLI, and that's whichever one the client allows.
 
 **How a dev starts:**
 
@@ -130,7 +130,9 @@ sequenceDiagram
   Kit-->>Dev: Green checklist, or plain-words fixes
   CLI->>Kit: snapshot (first run)
   Kit-->>Dev: Preview on localhost
-  Kit-->>Dev: Last step (optional): "Run this command to create<br/>a hub-and-spoke dev setup"
+  Kit->>Dev: Last step: "Which AI CLI does this project use?"<br/>(Claude Code · Copilot · Codex · none)
+  Dev-->>Kit: e.g. Copilot
+  Kit-->>Dev: Writes the AI tooling pack in Copilot's format,<br/>after showing the files and asking
 ```
 
 **Design choice:** the AI asks the questions, but a **deterministic script writes every file**. Whichever CLI or model runs the interview, the same answers give the same files. The AI never writes code or client wording into the project; it only collects answers.
@@ -155,10 +157,46 @@ sequenceDiagram
 | 9 | How should requirements reach the page? | Pathway A, B or C (section 7) | Yes | Progress vs plan (D-3) |
 | 10 | Add the client-note PR template and check to the app repo? | Yes | Defaulted yes | Daily digest (D-2) |
 | 11 | Turn on optional sections? | Demo: no · App events: no | Defaulted no | Modules (section 6) |
+| 12 | **Last:** which AI CLI does this project use? (The client may decide: e.g. Copilot with OpenAI models only.) | Claude Code · Copilot · Codex · none | Defaulted none | The AI tooling pack (below) |
 
 At the end, the wizard prints a checklist of what only a human can do: create the tokens, set the secrets, create the hosting service.
 
-**The last thing `init` prints (decision 5):** an optional next step, "Run this command to create a hub-and-spoke dev setup". The dev setup isn't part of the kit; `init` only points to it. That command needs the hub-and-spoke setup packaged on its own, which is a separate effort outside these phases. Until it exists, `init` leaves the line out rather than print a command that doesn't work (K-5).
+### The last step of `init`: the AI tooling pack (decisions 5 and 14)
+
+Most 40AU devs use Claude, but a client may not allow it. At HCA, for example, the rule is Copilot with OpenAI models. So the kit doesn't ship a Claude plugin. It ships **prompts, blueprints, and example agents and skills, written once in a neutral format**, and the last step of `init` writes them out for the CLI the project is allowed to use.
+
+```mermaid
+flowchart LR
+  subgraph Kit["In the kit: written once, neutral format (ai/)"]
+    AG["Example agents<br/>(role · files it owns · rules)"]
+    SK["Example skills<br/>(steps · commands it runs · done when)"]
+    BP["Blueprints and prompts<br/>(demo · events · glossary · client note)"]
+  end
+  Kit --> EM["ai install --cli &lt;cli&gt;<br/>(deterministic: same pack + same CLI = same files)"]
+  EM --> CC["Claude Code<br/>.claude/agents · .claude/skills"]
+  EM --> CP["Copilot<br/>.github/ agents · prompts · instructions"]
+  EM --> CX["Codex<br/>AGENTS.md · skills"]
+```
+
+| What's in the pack | Example | Written into |
+| --- | --- | --- |
+| **Glossary skill** | List requirement IDs missing client wording, draft labels marked `"draft": true`, open the PR (decision 2) | The dashboard repo |
+| **Doctor skill** | Run `doctor`, explain each failure, and fix what can be fixed locally | The dashboard repo |
+| **Client-note skill** | At PR time, draft the `## Client note` for the PR in plain words; approved by merging | The **app** repo |
+| **Demo builder** (agent + skill) | Work through `blueprints/demo.md` until `doctor demo` passes (decision 11) | The **app** repo |
+| **Events builder** (agent + skill) | Work through `blueprints/events.md` until `doctor events` passes | The **app** repo |
+| **Hub-and-spoke example** (optional) | A coordinator, two implementation agents and a read-only reviewer, with brief and return templates: a small version of how this dashboard was built (decision 5) | Either repo, if the dev wants it |
+
+**Rules for the pack:**
+
+| Rule | Why |
+| --- | --- |
+| No model names, and no step that only works with Claude | It has to work with Copilot on OpenAI models just as well |
+| Every skill ends in a command that checks the result (`doctor`, tests, CI) | The check is the same whichever model did the work |
+| The facts-only rules (P-1) are enforced in **CI**, not in CLI hooks | Only Claude Code has hooks. CI applies to every CLI: for example the glossary check fails a PR that adds a label without approval. |
+| The files are examples the team owns afterwards | They're written into the repo, and the team edits them freely; `ai install` never overwrites without showing a diff and asking |
+| The `newcomer` rehearsal (section 11) runs under **each** supported CLI and at least one non-Anthropic model before the pilot | Otherwise "works with Copilot" is a guess |
+
 
 > Dave: Sounds good.  But I don't want this package to be strongly coupled to Render.  What if the engineer is using Railyway or AWS or GCP or Azure.
 
@@ -554,9 +592,9 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | **1. Abstract in place** | This repo | Move every chess-tutor hardcode (about 15 files today) into `dashboard.config.json`. Add the `CodeHost`, `WorkTracker` and `DeployHost` interfaces with GitHub and Render adapters. Make demo and events optional modules. Remove the Render couplings from the server (section 5): the `repo` snapshot source, host-neutral startup checks, no vendor names in page text. Move the pipeline's logic (the slot decision, the glossary mirror, build and commit) out of the workflow YAML into one `pipeline` command, leaving the GitHub Action as a thin wrapper (decision 10). | The coupling scan finds no chess-tutor or Render name outside adapters and recipes; every committed snapshot renders the same HTML as before; the live page looks exactly the same | Keeps running: it's the proof nothing broke |
 | **2. Extract the package** | `client-dashboard` repo | Move the engine, CSS, renderers and contract into `client-dashboard` (installed from `daveharmswebdev/client-dashboard` at a version tag), with their history. Write the generic sample snapshots and generate `reference/` from them, with a CI check that it matches the renderers. This repo deletes its `src/` and depends on the package. | This repo has no `src/`; the live page is built from the package and looks the same | Same page, now built from the package: the first thin project repo |
-| **3. Wizard** | `client-dashboard` repo | `AGENTS.md` interview, `init`, `doctor`, `glossary` (pathways A, B and C), PR template installer | A dev can go from nothing to a local preview without asking us | Unaffected |
+| **3. Wizard** | `client-dashboard` repo | `AGENTS.md` interview, `init`, `doctor`, `glossary` (pathways A, B and C), PR template installer, the AI tooling pack (`ai/`) and `ai install` for the v1 CLIs (decision 15) | A dev can go from nothing to a local preview without asking us | Unaffected |
 | **4. Pilot** | — | A 40AU dev who didn't build this sets up a dashboard for a different project | They finish setup; we fix whatever confused them | Unaffected |
-| **Later** | `client-dashboard` repo | GitLab first (code host, boards and a GitLab CI wrapper), then Bitbucket with Jira, deploy-status adapters for Railway, AWS, GCP and Azure, host-specific recipes, R2 video storage, usage module; the hub-and-spoke dev setup packaged on its own, so `init` can offer it (decision 5) | On demand | — |
+| **Later** | `client-dashboard` repo | GitLab first (code host, boards and a GitLab CI wrapper), then Bitbucket with Jira, deploy-status adapters for Railway, AWS, GCP and Azure, host-specific recipes, R2 video storage, usage module; Codex support in `ai install` (decision 15) | On demand | — |
 
 Estimates are rough, not commitments.
 
@@ -652,7 +690,7 @@ Briefs, commits and PRs cite these the same way they cite P/D/O today. They'd li
 | 2 | May the AI draft glossary wording? (section 7) | Strict · Draft and approve · Free | **Draft and approve** | ✅ **Draft and approve** |
 | 3 | Which GitHub org owns the new repo, and what's it called? | A 40AU org (name?) · your personal account for now, moved later | **A 40AU org, if you can create repos there.** The name could be `client-dashboard`. | ✅ **`daveharmswebdev/client-dashboard`**, public (with decision 1) |
 | 4 | Is there a second project and dev for the pilot? | Name them · not yet | — | ⏸ **Not yet: decide at phase 3.** The `newcomer` agent rehearses setup until then. |
-| 5 | Do we ship our hub-and-spoke dev setup (`.claude/` agents, hooks, `/cycle`) **to teams using the kit**? (Separate from the tooling we use to *build* the kit, section 11.) | Yes · No · Later, as a separate offering | **No**: it's how a dashboard gets built, not the product | ✅ **Not in the kit, but `init` offers it as its last step:** "Run this command to create a hub-and-spoke dev setup." |
+| 5 | Do we ship our hub-and-spoke dev setup (`.claude/` agents, hooks, `/cycle`) **to teams using the kit**? | Yes · No · Later, as a separate offering | **No**: it's how a dashboard gets built, not the product | ✅ **Not as-is.** Revised Nov 29: a small, CLI-neutral hub-and-spoke **example** is part of the AI tooling pack, offered at `init`'s last step (section 4). |
 | 6 | Which hosting recipes ship in v1? (section 5) | Container + Render · Container only · Container + Render + one named host | **Container + Render**: the container covers Railway, AWS, GCP and Azure; Render keeps chess-tutor working | ✅ **Container + Render** |
 | 7 | Did I get "HTML to model" right? (section 8) | Yes · you meant something else | — | ✅ **Clarified: a generic version of this dashboard's HTML becomes the model files** that AI CLIs are pointed at (section 8) |
 | 8 | Agents and skills (section 11): is this the right set? | Yes · add · cut | **Yes**, built as needed | ✅ **Yes, as planned** |
@@ -661,7 +699,8 @@ Briefs, commits and PRs cite these the same way they cite P/D/O today. They'd li
 | 11 | How does the kit help teams build the demo and events? (section 6) | Contract + blueprint + setup issue · blueprint prompt only · setup issue only | **All three**: the issue is the handoff, the blueprint the how, the contract check the proof. The page section turns on only when the check passes. | ✅ **Contract + blueprint + setup issue** |
 | 12 | Who opens the setup issue in the app repo? | The kit, using the dev's own `gh` login, after showing the issue and asking · the kit prints the issue text for the dev to file | **The kit, after asking**: the dashboard's own token stays read-only. On GitLab later, the same with `glab`. | ✅ **The kit, after asking** |
 | 13 | Events carry generic `values` instead of named fields per code? (section 6) | Yes · keep named fields | **Yes**: otherwise each app's event codes end up written into the engine | ✅ **Generic values** |
-| 14 | Also ship a Claude Code plugin (marketplace) in the repo? (section 1) | Yes, in v1 · later · no | **Later**: `AGENTS.md` already works for all three CLIs; the plugin is a convenience for Claude Code users and one more thing to keep in step. Add it after the pilot shows whether people want it. | |
+| 14 | Also ship a Claude Code plugin (marketplace) in the repo? (section 1) | Yes, in v1 · later · no | **Later** | ✅ **No plugin. Instead, the AI tooling pack:** neutral prompts, blueprints, and example agents and skills that `init`'s last step writes in the format of the project's CLI (section 4) |
+| 15 | Which CLIs does `ai install` support in v1? | Claude Code + Copilot · all three · Claude Code only | **Claude Code + Copilot**: Claude Code is what most 40AU devs use, and Copilot is what clients like HCA require. Codex next. The researcher confirms each CLI's exact file layout first. | |
 
 ---
 
@@ -682,6 +721,8 @@ Settled items move here with the date.
 | 2026-11-28 | **Not coupled to Render.** Deploy status is an optional adapter; the page runs on any host from a container recipe; the server reads snapshots from the repo by default instead of relying on a redeploy (section 5) |
 | 2026-11-28 | Kit work gets its own agents and skills; `/cycle` and the other daily-ops skills aren't used for it (section 11) |
 | 2026-11-28 | **Abstract in place, then extract.** Phase 1 turns this repo into a generic engine plus chess-tutor's config, with the live page as the safety net. Phase 2 moves the engine to a new 40AU repo as the package, and this repo becomes the first thin project repo. |
+| 2026-11-29 | **Decision 14: no Claude Code plugin. The kit ships an AI tooling pack instead**: prompts, blueprints, and example agents and skills in a neutral format, written out by `init`'s last step for the project's CLI (Claude Code, Copilot or Codex). Clients may forbid Anthropic models (e.g. HCA: Copilot with OpenAI models), so nothing in the pack depends on Claude, and the facts-only rules are enforced in CI. |
+| 2026-11-29 | **Decision 5 revised:** the hub-and-spoke setup still doesn't ship as-is, but a small CLI-neutral example of it is in the AI tooling pack. |
 | 2026-11-29 | **Decision 13: events carry generic `values: { name: number }`**, and each glossary entry says which value to show and its unit. This is events feed version 2. The kit still reads chess-tutor's version 1 and maps it, and the deploy `commit` link stays a built-in field. |
 | 2026-11-29 | **Decision 12: the kit opens the setup issue with the dev's own `gh` login**, after showing the title and body and asking to confirm (`glab` on GitLab later). The dashboard's token stays read-only. |
 | 2026-11-29 | **Decision 11: the kit helps teams build the demo and events with a contract, a blueprint and a setup issue.** The issue (in the app repo) hands off the work, the blueprint prompt says how, and `doctor` checks the result. The page section turns on only when `doctor` passes. |
