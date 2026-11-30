@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-30",
-  "generatedAt": "2026-11-30T13:02:26.703Z",
+  "generatedAt": "2026-11-30T15:40:41.957Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46424319407",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46424319407"
+    "label": "Run 46452975821",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46452975821"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-30T13:02:27.088Z",
+      "checkedAt": "2026-11-30T15:40:42.369Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 360,
+      "ms": 243,
       "error": null
     },
     "deploy": {
@@ -27,12 +27,12 @@
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46185716683",
-      "finishedAt": "2026-11-28T20:20:34Z",
-      "commit": "a9189b14354927bafd60055f23f09098c000a6b0"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46452946895",
+      "finishedAt": "2026-11-30T15:40:12Z",
+      "commit": "5d13bae4a4c0112d42b97eb6916c744c0fe6a037"
     },
     "uptime": {
-      "checkedAt": "2026-11-30T13:02:26.703Z",
+      "checkedAt": "2026-11-30T15:40:41.957Z",
       "provider": "uptimerobot",
       "days": 1,
       "stats": {
@@ -40,15 +40,26 @@
         "downtimeSeconds": 0,
         "incidents": 0,
         "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-11-30T13:02:26.703Z"
+        "to": "2026-11-30T15:40:41.957Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-11-29T13:02:26.703Z",
-    "shippedToday": [],
+    "windowStart": "2026-11-29T15:40:41.957Z",
+    "shippedToday": [
+      {
+        "number": 121,
+        "title": "Daily stats say when some AI use wasn't priced (#115)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/121",
+        "mergedAt": "2026-11-30T15:39:59Z",
+        "clientNote": "The daily usage numbers now say how many AI requests could not be priced, so a cost figure that's too low no longer looks like the full bill.",
+        "requirements": [
+          "FR-29"
+        ]
+      }
+    ],
     "shippedThisWeek": [
       {
         "number": 114,
@@ -233,6 +244,15 @@
     ],
     "inProgress": [
       {
+        "number": 117,
+        "title": "New look, part 1: warm colours, serif headline, and a dark mode that follows your device",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/117",
+        "status": "In Progress",
+        "priority": "P3",
+        "kind": "Feature",
+        "fromClient": true
+      },
+      {
         "number": 1,
         "title": "Epic: Play a coached game against a realistic sparring bot",
         "url": "https://github.com/daveharmswebdev/chess-tutor/issues/1",
@@ -310,7 +330,8 @@
         "openIssues": [
           62,
           84,
-          112
+          112,
+          120
         ],
         "doneIssues": [
           5,
@@ -548,7 +569,9 @@
           46,
           80,
           84,
-          103
+          103,
+          116,
+          117
         ],
         "doneIssues": [
           7,
@@ -1038,12 +1061,14 @@
         "label": "Daily numbers: games, tutor replies, speed and AI cost",
         "state": "shipped",
         "prs": [
+          121,
           74
         ],
         "openIssues": [],
         "doneIssues": [
           60,
-          82
+          82,
+          115
         ],
         "closedIssues": []
       },
@@ -1135,17 +1160,24 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-30T13:02:27.763Z",
-    "events": [],
+    "checkedAt": "2026-11-30T15:40:43.128Z",
+    "events": [
+      {
+        "at": "2026-11-30T13:58:39.182Z",
+        "code": "tutor.reply",
+        "label": "The tutor answered a question",
+        "latencyMs": 7677
+      }
+    ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-11-30T13:02:26.703Z",
+    "checkedAt": "2026-11-30T15:40:41.957Z",
     "stats": {
       "version": 1,
       "date": "2026-11-29",
-      "generatedAt": "2026-11-30T13:02:28.315Z",
+      "generatedAt": "2026-11-30T15:40:43.317Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
