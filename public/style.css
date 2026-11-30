@@ -16,6 +16,7 @@
 
 /* Status strip: the case-study metric row, in a segmented grid */
 .strip { margin-top: var(--space-2xl); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.strip-uptime { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .metric { display: flex; flex-direction: column; gap: var(--space-sm); padding: var(--space-lg); min-width: 0; }
 .metric .metric-value { font-size: clamp(26px, 2.8vw, 36px); }
 .tone-good { color: var(--good); }
@@ -121,7 +122,7 @@
 /* Responsive */
 @media (max-width: 860px) {
   .strip, .usage-figures { grid-template-columns: 1fr 1fr; }
-  .usage-figures .metric:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .usage-figures .metric:last-child:nth-child(odd), .strip-uptime .metric:last-child { grid-column: 1 / -1; }
   .split, .groups, .footer-inner { grid-template-columns: 1fr; }
   .progress-head { grid-template-columns: 1fr; gap: var(--space-lg); }
 }
