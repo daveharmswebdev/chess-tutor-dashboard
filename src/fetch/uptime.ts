@@ -40,7 +40,20 @@ function parseStats(v: unknown): UptimeStats {
   if (!finite(uptime) || uptime < 0 || uptime > 100) throw new Unreadable();
   if (!finite(downtime) || downtime < 0) throw new Unreadable();
   if (!Number.isInteger(incidents) || (incidents as number) < 0) throw new Unreadable();
-  return { ratio: uptime, downtimeSeconds: downtime, incidents: incidents as number, from: text(v.from), to: text(v.to) };
+  const from = text(v.from);
+  const to = text(v.to);
+  const start = Date.parse(from);
+  const end = Date.parse(to);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) throw new Unreadable();
+  // Sanity checks against the reported window, so an answer that differs from the spec shows the
+  // unreadable reason rather than a wrong figure (P-2, P-7). The ratio is otherwise not cross-checked
+  // with the downtime: the monitor may count only the time it was monitoring.
+  const window = (end - start) / 1000;
+  if (downtime > window + 60) throw new Unreadable();
+  // A 0..1 fraction instead of a percentage: 1% or less is only plausible when the app was down for
+  // nearly the whole window.
+  if (uptime <= 1 && downtime < 0.98 * window) throw new Unreadable();
+  return { ratio: uptime, downtimeSeconds: downtime, incidents: incidents as number, from, to };
 }
 
 function statusReason(status: number): string {
