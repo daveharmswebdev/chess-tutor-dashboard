@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-30",
-  "generatedAt": "2026-11-30T15:44:47.956Z",
+  "generatedAt": "2026-11-30T16:05:19.473Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46453752674",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46453752674"
+    "label": "Run 46457656568",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46457656568"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-30T15:44:48.368Z",
+      "checkedAt": "2026-11-30T16:05:20.064Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 256,
+      "ms": 214,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "5d13bae4a4c0112d42b97eb6916c744c0fe6a037",
-      "commitMessage": "Daily stats say when some AI use wasn't priced (#115) (#121)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/5d13bae4a4c0112d42b97eb6916c744c0fe6a037",
-      "finishedAt": "2026-11-30T15:44:15.766989Z"
+      "commit": "8edcf304bd32cdac6bd015d18e06807cecf787b0",
+      "commitMessage": "Modern look foundation: tokens, fonts, top bar, code-written headline, cards and buttons (#117) (#122)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/8edcf304bd32cdac6bd015d18e06807cecf787b0",
+      "finishedAt": "2026-11-30T15:47:24.161665Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46452946264",
-      "finishedAt": "2026-11-30T15:42:53Z",
-      "commit": "5d13bae4a4c0112d42b97eb6916c744c0fe6a037"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46453726746",
+      "finishedAt": "2026-11-30T15:45:55Z",
+      "commit": "8edcf304bd32cdac6bd015d18e06807cecf787b0"
     },
     "uptime": {
-      "checkedAt": "2026-11-30T15:44:47.956Z",
+      "checkedAt": "2026-11-30T16:05:19.473Z",
       "provider": "uptimerobot",
       "days": 1,
       "stats": {
@@ -40,15 +40,23 @@
         "downtimeSeconds": 0,
         "incidents": 0,
         "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-11-30T15:44:47.956Z"
+        "to": "2026-11-30T16:05:19.473Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-11-29T15:44:47.956Z",
+    "windowStart": "2026-11-29T16:05:19.473Z",
     "shippedToday": [
+      {
+        "number": 123,
+        "title": "New look, part 2: a cream and tan board with hatched dark squares and red tutor arrows (#118)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/123",
+        "mergedAt": "2026-11-30T16:04:32Z",
+        "clientNote": "The chessboard has its new look: cream and tan squares with fine newspaper-style hatching, a soft red mark on the last move, and red tutor arrows, in both light and dark mode.",
+        "requirements": []
+      },
       {
         "number": 122,
         "title": "New look, part 1: warm colours, serif headline, and a dark mode that follows your device (#117)",
@@ -1162,7 +1170,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-30T15:44:50.405Z",
+    "checkedAt": "2026-11-30T16:05:20.986Z",
     "events": [
       {
         "at": "2026-11-30T13:58:39.182Z",
@@ -1176,17 +1184,24 @@
         "label": "A new version of the app went live",
         "commit": "5d13bae4a4c0112d42b97eb6916c744c0fe6a037",
         "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/5d13bae4a4c0112d42b97eb6916c744c0fe6a037"
+      },
+      {
+        "at": "2026-11-30T15:47:21.000Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "8edcf304bd32cdac6bd015d18e06807cecf787b0",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/8edcf304bd32cdac6bd015d18e06807cecf787b0"
       }
     ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-11-30T15:44:47.956Z",
+    "checkedAt": "2026-11-30T16:05:19.473Z",
     "stats": {
       "version": 1,
       "date": "2026-11-29",
-      "generatedAt": "2026-11-30T15:44:50.637Z",
+      "generatedAt": "2026-11-30T16:05:21.190Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
