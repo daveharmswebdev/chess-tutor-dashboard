@@ -620,7 +620,7 @@ Estimates are rough, not commitments. The POC was planned at 5–7 days and took
 
 Same already, so **not** tested by this pilot: Priority P0–P3 and Kind (Epic) fields, a workflow named `CI`, base branch `main`, a user-owned board, Render, a public repo, and Dave doing the setup. An org-owned board, a private repo, another dev's conventions and the client's permission are first tested in phase 4.
 
-**Open for 1b:** whether to add a `## Client note` section to `my-team-is-better`'s PRs, or show its digest with PR titles and say why.
+**Settled for 1b (Nov 30):** no `## Client note` in `my-team-is-better`; its digest shows PR titles, marked as titles (section 13).
 
 ### From the critique: parked, with the phase it must be settled before
 
@@ -754,6 +754,7 @@ Settled items move here with the date.
 | --- | --- |
 | 2026-11-29 | **Phase 1 slimmed to config only.** Hardcodes move into `dashboard.config.json`; demo, events and Progress vs plan become optional. The three interfaces, the `repo` snapshot source, the container recipe, host-neutral startup and the `pipeline` command move to Later, to be shaped by a second implementation instead of guessed from one. From the review in `kit-plan-critique.md`. |
 | 2026-11-29 | **Decision 4 revised: the first pilot is `my-team-is-better`, as phase 1b**, a copy of this repo with its own config, before the package is extracted. It tests different column names, a missing column, a different label and health URL, two Render services, and a project with no glossary or client notes. A 40AU dev's project remains the phase 4 pilot. |
+| 2026-11-30 | **Phase 1b settled:** the copy `dashboard-my-team-is-better` is **public** (its data is already public in `my-team-is-better`); its Render service uses the **`starter`** plan, same as here; **`my-team-is-better-api`** is "the app" for health and version live; the digest shows **PR titles, marked as titles**, with no `## Client note` added to `my-team-is-better` (settles "Open for 1b"). |
 | 2026-11-28 | GitHub only for v1; leave room for GitLab and Bitbucket |
 | 2026-11-28 | Use the FortyAU design system (`DESIGN.md`, `tokens.css`) |
 | 2026-11-28 | Keep the current sections |
