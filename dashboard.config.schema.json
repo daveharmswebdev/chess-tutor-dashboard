@@ -110,7 +110,8 @@
         "progress": { "type": "boolean", "description": "Progress vs plan (D-3). Needs the glossary and `glossary`." },
         "demo": { "type": "boolean", "description": "The daily demo video (D-6). Needs `demo`." },
         "events": { "type": "boolean", "description": "What the app did (D-8), from the app's events feed. Needs `events`." },
-        "usage": { "type": "boolean", "description": "The app's usage and AI cost for a day (D-7), from its daily stats endpoint. Needs `usage`. Absent: off." }
+        "usage": { "type": "boolean", "description": "The app's usage and AI cost for a day (D-7), from its daily stats endpoint. Needs `usage`. Absent: off." },
+        "uptime": { "type": "boolean", "description": "Uptime over the last 7 days on the status strip (D-1, O-3), from an external monitor. Needs `uptime`. Absent: off." }
       }
     },
     "glossary": {
@@ -158,6 +159,17 @@
         "pricing": { "type": "string", "minLength": 1, "description": "Path in the app repo of the per-model prices the spend is computed from, e.g. \"config/models.json\" (linked as the source, P-4)." }
       }
     },
+    "uptime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "monitorId", "statusPage"],
+      "description": "The external uptime monitor (#2, O-3). Its read-only API key is the UPTIME_API_KEY Actions secret, never here (P-6).",
+      "properties": {
+        "provider": { "const": "uptimerobot", "description": "The monitor service. Only UptimeRobot (API v3) for now." },
+        "monitorId": { "type": "integer", "minimum": 1, "description": "The monitor's ID, the number at the end of its dashboard address." },
+        "statusPage": { "type": "string", "pattern": "^https://", "description": "The monitor's public status page, linked as the uptime figure's source (P-4)." }
+      }
+    },
     "page": {
       "type": "object",
       "additionalProperties": false,
@@ -188,7 +200,8 @@
     { "if": { "properties": { "modules": { "properties": { "progress": { "const": true } } } } }, "then": { "required": ["glossary"] } },
     { "if": { "properties": { "modules": { "properties": { "demo": { "const": true } } } } }, "then": { "required": ["demo"] } },
     { "if": { "properties": { "modules": { "properties": { "events": { "const": true } } } } }, "then": { "required": ["events"] } },
-    { "if": { "properties": { "modules": { "properties": { "usage": { "const": true } } , "required": ["usage"] } } }, "then": { "required": ["usage"] } }
+    { "if": { "properties": { "modules": { "properties": { "usage": { "const": true } } , "required": ["usage"] } } }, "then": { "required": ["usage"] } },
+    { "if": { "properties": { "modules": { "properties": { "uptime": { "const": true } }, "required": ["uptime"] } } }, "then": { "required": ["uptime"] } }
   ],
   "$defs": {
     "repo": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },

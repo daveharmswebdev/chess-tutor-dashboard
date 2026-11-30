@@ -155,6 +155,33 @@ export interface Status {
     finishedAt: string;
     commit: string;
   } | null;
+  // How reliably the app was up over the last few days, from an external monitor (#2, D-1, O-3).
+  // Absent: the uptime module is off, or the snapshot predates #2.
+  uptime?: Uptime;
+}
+
+/**
+ * The app's uptime over a window ending when the snapshot was built, as an external monitor reported
+ * it (#2, O-3: outside the Action and outside Render). Copied from the monitor's API, never computed
+ * from the dashboard's own health checks (P-1).
+ */
+export interface Uptime {
+  checkedAt: string; // ISO timestamp the monitor's API was read
+  provider: "uptimerobot";
+  days: number; // length of the window asked for, e.g. 7
+  // null when the monitor couldn't be read (see `unavailable`).
+  stats: UptimeStats | null;
+  unavailable: string | null; // why stats is null, in plain words (P-2)
+  url: string; // the monitor's public status page, the source to link (P-4)
+}
+
+/** UptimeRobot v3 GET /monitors/{id}/stats/uptime (MonitorUptimeStatsDto), copied field by field. */
+export interface UptimeStats {
+  ratio: number; // uptime percentage 0-100, as reported (`uptime`); not rounded
+  downtimeSeconds: number; // `total_downtime_seconds`
+  incidents: number; // `incident_count`
+  from: string; // ISO, the window the monitor reported on (`from`)
+  to: string; // ISO (`to`)
 }
 
 export interface ShippedPr {

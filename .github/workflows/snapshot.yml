@@ -182,6 +182,7 @@ jobs:
           GH_TOKEN: ${{ secrets.DASHBOARD_GH_TOKEN }} # reads the app repo and its board
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           OPS_STATS_TOKEN: ${{ secrets.OPS_STATS_TOKEN }} # GET /ops/events (#20)
+          UPTIME_API_KEY: ${{ secrets.UPTIME_API_KEY }} # read-only UptimeRobot key (#2)
           APP_URL: ${{ vars.APP_URL }}
           DEMO_TIME: ${{ vars.DEMO_TIME }} # demoPlannedAt (#29); empty means the default
           DEMO_TZ: ${{ vars.DEMO_TZ }}
@@ -192,6 +193,7 @@ jobs:
           GH_TOKEN: ${{ secrets.DASHBOARD_GH_TOKEN }}
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
           OPS_STATS_TOKEN: ${{ secrets.OPS_STATS_TOKEN }} # GET /ops/events (#20)
+          UPTIME_API_KEY: ${{ secrets.UPTIME_API_KEY }} # read-only UptimeRobot key (#2)
           APP_URL: ${{ vars.APP_URL }}
           DEMO_TIME: ${{ vars.DEMO_TIME }} # demoPlannedAt (#29); empty means the default
           DEMO_TZ: ${{ vars.DEMO_TZ }}

@@ -26,11 +26,12 @@
   },
   "requirements": { "idPattern": "\\b(?:FR|NFR)-\\d+\\b" },
   "clientNote": { "heading": "Client note" },
-  "modules": { "progress": true, "demo": true, "events": true, "usage": true },
+  "modules": { "progress": true, "demo": true, "events": true, "usage": true, "uptime": true },
   "glossary": { "mirror": { "repo": "daveharmswebdev/chess-tutor", "path": "docs/glossary.json" } },
   "demo": { "workspace": "@chess-tutor/web", "command": "pnpm demo", "video": "apps/web/demo-output/demo.webm" },
   "events": { "path": "/ops/events" },
   "usage": { "path": "/ops/daily-stats", "pricing": "config/models.json" },
+  "uptime": { "provider": "uptimerobot", "monitorId": 804856909, "statusPage": "https://stats.uptimerobot.com/oCZnFjfe1c" },
   "page": {
     "prTitleNote": "Plain-language client notes on every change are being added (chess-tutor #61). Until then this is the change's title.",
     "upcoming": [

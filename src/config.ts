@@ -36,7 +36,7 @@ export interface DashboardConfig {
   };
   requirements: { idPattern: string };
   clientNote: { heading: string };
-  modules: { progress: boolean; demo: boolean; events: boolean; usage?: boolean };
+  modules: { progress: boolean; demo: boolean; events: boolean; usage?: boolean; uptime?: boolean };
   /** Present when modules.progress is on. */
   glossary?: { mirror: { repo: string; path: string } };
   /** Present when modules.demo is on. */
@@ -45,6 +45,8 @@ export interface DashboardConfig {
   events?: { path: string };
   /** Present when modules.usage is on (#7). pricing: path in the app repo of the per-model prices behind spend. */
   usage?: { path: string; pricing?: string };
+  /** Present when modules.uptime is on (#2). monitorId: the monitor's ID; statusPage: its public status page (the link, P-4). The API key is the UPTIME_API_KEY secret, never here. */
+  uptime?: { provider: "uptimerobot"; monitorId: number; statusPage: string };
   page: {
     prTitleNote: string;
     upcoming: Array<{ label: string; title: string; text: string; issue: number; untilSnapshotHas?: "demo" | "usage" }>;
