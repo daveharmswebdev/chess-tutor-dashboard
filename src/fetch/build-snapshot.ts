@@ -6,7 +6,7 @@
  */
 import { readFile } from "node:fs/promises";
 import type { DashboardConfig } from "../config.ts";
-import type { AppEvents, Snapshot, Usage } from "../types.ts";
+import type { AppEvents, Snapshot, Uptime, Usage } from "../types.ts";
 import { loadSnapshotDemo, planDemo } from "./demo.ts";
 import { buildDigest, fetchBoard, fetchMergedPrs } from "./digest.ts";
 import { fetchAppEvents } from "./events.ts";
@@ -15,6 +15,7 @@ import { parseGlossarySource } from "./glossary-source.ts";
 import { buildProgress, type Glossary } from "./progress.ts";
 import { snapshotDate } from "./snapshot-date.ts";
 import { fetchStatus } from "./status.ts";
+import { fetchUptime } from "./uptime.ts";
 import { fetchUsage, usagePricesUrl } from "./usage.ts";
 
 export interface BuildSnapshotInput {
@@ -68,7 +69,13 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
   // doesn't exist today; the snapshot is still written (P-2).
   const plan = modules.demo ? planDemo(date, env) : null;
   if (plan !== null && plan.at === null) warn(`Warning: demoPlannedAt omitted: ${plan.reason}`);
-  const [merged, board, status] = await Promise.all([fetchMergedPrs(gh, config), fetchBoard(gh, config), fetchStatus(gh, config, env)]);
+  // The app's uptime over the last 7 days from the external monitor (#2, D-1, O-3): stats null with a
+  // plain reason when it can't be read (P-2). Only when the module is on; otherwise status has no
+  // uptime key (K-2). The key goes only into the request header (P-6).
+  const uptimeRead: Promise<Uptime | undefined> = modules.uptime === true ? fetchUptime({ uptime: config.uptime, key: env.UPTIME_API_KEY, now }) : Promise.resolve(undefined);
+  const [merged, board, fetchedStatus, uptime] = await Promise.all([fetchMergedPrs(gh, config), fetchBoard(gh, config), fetchStatus(gh, config, env), uptimeRead]);
+  if (uptime !== undefined && uptime.unavailable !== null) warn(`Warning: uptime unavailable: ${uptime.unavailable}`);
+  const status = uptime === undefined ? fetchedStatus : { ...fetchedStatus, uptime };
 
   // What the app did today (#20, D-8): null with a plain reason when the feed can't be read (P-2). The
   // token goes only into the request header (P-6).
@@ -124,12 +131,14 @@ const NO_EVENT_WORDING = "The dashboard's wording for app events (glossary.json)
 /** The line the CLI prints after writing the snapshot. */
 export function summaryLine(out: string, snapshot: Snapshot): string {
   const { status, progress, appEvents, usage } = snapshot;
+  const { uptime } = status;
   const progressPart = progress ? `${progress.shipped}/${progress.total} requirements shipped` : "progress off";
   const eventsPart = appEvents === undefined ? "off" : appEvents.events ? `${appEvents.events.length} (${appEvents.unworded} unworded)` : "unavailable";
   const spend = usage?.stats ? (usage.stats.player.claude.spendUsd + usage.stats.demo.claude.spendUsd).toFixed(2) : null;
   const usagePart = usage === undefined ? "off" : usage.stats && spend !== null ? "$" + `${spend} AI (${usage.stats.date})` : "unavailable";
+  const uptimePart = uptime === undefined ? "off" : uptime.stats ? `${uptime.stats.ratio}% (${uptime.days} d)` : "unavailable";
   return (
     `Wrote ${out}: ${snapshot.digest.shippedToday.length} shipped today, ${progressPart}, ` +
-    `health ${status.health ? (status.health.ok ? "up" : "DOWN") : "unchecked"}, deploy ${status.deploy?.status ?? status.deployUnavailable}, app events ${eventsPart}, usage ${usagePart}`
+    `health ${status.health ? (status.health.ok ? "up" : "DOWN") : "unchecked"}, deploy ${status.deploy?.status ?? status.deployUnavailable}, app events ${eventsPart}, usage ${usagePart}, uptime ${uptimePart}`
   );
 }

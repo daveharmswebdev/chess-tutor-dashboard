@@ -288,7 +288,7 @@ describe("buildSnapshot sets usage when config.modules.usage is true (#7, K-2)",
     expect(s.usage).toEqual({ checkedAt: NOW.toISOString(), stats: JSON.parse(fixture("daily-stats.json")), unavailable: null, pricesUrl: PRICES });
     expect(warnings).toEqual([]);
     // 0.4213 + 0.0871 = 0.5084
-    expect(summaryLine("out.json", s)).toMatch(/, app events off, usage \$0\.51 AI \(2026-11-28\)$/);
+    expect(summaryLine("out.json", s)).toMatch(/, app events off, usage \$0\.51 AI \(2026-11-28\), uptime off$/);
   });
 
   it("an evening rebuild after 00:00Z asks the same day as the morning one (P-5)", async () => {
@@ -313,7 +313,7 @@ describe("buildSnapshot sets usage when config.modules.usage is true (#7, K-2)",
     const reason = "The app did not accept the dashboard's access to its usage numbers.";
     expect(s.usage).toMatchObject({ stats: null, unavailable: reason });
     expect(warnings).toEqual([`Warning: usage unavailable: ${reason}`]);
-    expect(summaryLine("out.json", s)).toMatch(/, usage unavailable$/);
+    expect(summaryLine("out.json", s)).toMatch(/, usage unavailable, uptime off$/);
     expect(JSON.stringify(s) + warnings.join("\n")).not.toContain(TOKEN);
   });
 
@@ -330,7 +330,7 @@ describe("buildSnapshot sets usage when config.modules.usage is true (#7, K-2)",
       const s = await build(usageOnly((c) => (c.modules.usage = usage)));
       expect("usage" in s).toBe(false);
       expect(urls.some((u) => u.includes("/ops/"))).toBe(false);
-      expect(summaryLine("out.json", s)).toMatch(/, usage off$/);
+      expect(summaryLine("out.json", s)).toMatch(/, usage off, uptime off$/);
     }
   });
 });

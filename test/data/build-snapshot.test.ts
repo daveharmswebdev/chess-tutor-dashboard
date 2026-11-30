@@ -22,12 +22,13 @@ const ENV = {
   GH_TOKEN: "test-gh-token",
   RENDER_API_KEY: "test-render-key",
   OPS_STATS_TOKEN: "test-ops-token",
+  UPTIME_API_KEY: "test-uptime-key",
   APP_URL: "",
   GITHUB_RUN_ID: "46265311889",
   GITHUB_REPOSITORY: "daveharmswebdev/chess-tutor-dashboard",
   GITHUB_SERVER_URL: "https://github.com",
 };
-const SECRETS = [ENV.GH_TOKEN, ENV.RENDER_API_KEY, ENV.OPS_STATS_TOKEN];
+const SECRETS = [ENV.GH_TOKEN, ENV.RENDER_API_KEY, ENV.OPS_STATS_TOKEN, ENV.UPTIME_API_KEY];
 
 interface Call {
   url: string;
@@ -66,6 +67,8 @@ const CHESS = {
   health: "https://chess-tutor-hyb9.onrender.com/api/health",
   events: "https://chess-tutor-hyb9.onrender.com/ops/events?date=2026-11-29",
   usage: "https://chess-tutor-hyb9.onrender.com/ops/daily-stats?date=2026-11-28",
+  // UptimeRobot v3, monitor 804856909, the 7 days ending at NOW (#2).
+  uptime: "https://api.uptimerobot.com/v3/monitors/804856909/stats/uptime?from=2026-11-22T13%3A02%3A25.538Z&to=2026-11-29T13%3A02%3A25.538Z",
 };
 
 const recorded = (): Record<string, Route> => ({
@@ -77,6 +80,7 @@ const recorded = (): Record<string, Route> => ({
   [CHESS.health]: () => json(fixture("health.json")),
   [CHESS.events]: () => json(fixture("ops-events-2026-11-29.json")),
   [CHESS.usage]: () => json(fixture("daily-stats.json")),
+  [CHESS.uptime]: () => json(fixture("uptimerobot-uptime.json")),
 });
 
 let root: string;
@@ -303,7 +307,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
     const s = await build();
     expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt", "appEvents", "usage"]);
     expect(summaryLine("out.json", s)).toBe(
-      `Wrote out.json: ${s.digest.shippedToday.length} shipped today, ${s.progress!.shipped}/${s.progress!.total} requirements shipped, health up, deploy ${s.status.deploy!.status}, app events ${s.appEvents!.events!.length} (0 unworded), usage $0.51 AI (2026-11-28)`,
+      `Wrote out.json: ${s.digest.shippedToday.length} shipped today, ${s.progress!.shipped}/${s.progress!.total} requirements shipped, health up, deploy ${s.status.deploy!.status}, app events ${s.appEvents!.events!.length} (0 unworded), usage $0.51 AI (2026-11-28), uptime 99.85119047619048% (7 d)`,
     );
   });
 
@@ -382,6 +386,6 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
     expect("usage" in s).toBe(false);
     const line = summaryLine("out.json", s);
     expect(line).toContain("1 shipped today, progress off, ");
-    expect(line).toMatch(/, app events off, usage off$/);
+    expect(line).toMatch(/, app events off, usage off, uptime off$/);
   });
 });

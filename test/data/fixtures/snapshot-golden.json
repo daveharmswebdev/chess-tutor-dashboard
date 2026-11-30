@@ -30,6 +30,20 @@
       "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46185716683",
       "finishedAt": "2026-11-28T20:20:34Z",
       "commit": "a9189b14354927bafd60055f23f09098c000a6b0"
+    },
+    "uptime": {
+      "checkedAt": "2026-11-29T13:02:25.538Z",
+      "provider": "uptimerobot",
+      "days": 7,
+      "stats": {
+        "ratio": 99.85119047619048,
+        "downtimeSeconds": 900,
+        "incidents": 2,
+        "from": "2026-11-22T13:02:25.538Z",
+        "to": "2026-11-29T13:02:25.538Z"
+      },
+      "unavailable": null,
+      "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
