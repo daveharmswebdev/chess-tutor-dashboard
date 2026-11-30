@@ -1,5 +1,5 @@
 import { loadConfig, type DashboardConfig } from "./config.ts";
-import type { AppEvent, BoardItem, Demo, Progress, RequirementProgress, ShippedPr, Snapshot, UsageCounts } from "./types.ts";
+import type { AppEvent, BoardItem, Demo, Progress, RequirementProgress, ShippedPr, Snapshot, Uptime, UsageCounts } from "./types.ts";
 
 const esc = (s: string | number | null | undefined) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -37,6 +37,32 @@ function metric(label: string, value: string, tone: Tone, detail: string): strin
   </div>`;
 }
 
+/** Uptime as a percentage, never rounded up (P-7): 99.96 reads 99.9%; only exactly 100 reads 100%. */
+const uptimePercent = (ratio: number) =>
+  ratio === 100 ? "100%" : `${(Math.floor(Number((ratio * 10).toPrecision(12))) / 10).toFixed(1)}%`;
+
+/** Downtime in plain words: "under 1 min", "14 min", "2 h 1 min", "1 h". */
+function downtime(seconds: number): string {
+  if (seconds < 60) return "under 1 min";
+  if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))} min`;
+  const h = Math.floor(seconds / 3600);
+  const m = Math.round((seconds % 3600) / 60);
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+/** The app's uptime over the monitor's window (#2, D-1), linked to the monitor's status page (P-4). */
+function uptimeMetric(u: Uptime): string {
+  const label = `Uptime, ${u.days} days`;
+  const source = a(u.url, "UptimeRobot");
+  const st = u.stats;
+  if (!st) return metric(label, "Unavailable", "muted", `${esc(u.unavailable)} · ${source}`);
+  const outages = st.incidents === 0
+    ? "No outages"
+    : `${st.incidents} ${st.incidents === 1 ? "outage" : "outages"}, ${downtime(st.downtimeSeconds)} down`;
+  const tone: Tone = st.ratio >= 99 ? "good" : st.ratio >= 95 ? "warn" : "bad";
+  return metric(label, uptimePercent(st.ratio), tone, `${esc(outages)} · ${source}`);
+}
+
 function statusStrip(s: Snapshot, stale: boolean): string {
   const { status, timezone: tz } = s;
   const h = status.health;
@@ -59,7 +85,9 @@ function statusStrip(s: Snapshot, stale: boolean): string {
 
   const updated = metric("Last updated", time(s.generatedAt, tz).replace(/ [A-Z]{2,4}$/, ""), stale ? "bad" : "star", esc(`${day(s.generatedAt, tz)} · ${time(s.generatedAt, tz).split(" ").pop()}`));
 
-  return `<section class="strip gap-grid-segmented" aria-label="Status">${app}${live}${tests}${updated}</section>`;
+  // Absent on older snapshots and with the module off: the strip stays exactly as it was (O-4).
+  const uptime = status.uptime ? uptimeMetric(status.uptime) : "";
+  return `<section class="strip${uptime ? " strip-uptime" : ""} gap-grid-segmented" aria-label="Status">${app}${uptime}${live}${tests}${updated}</section>`;
 }
 
 function sectionHead(n: string, label: string, title: string): string {
