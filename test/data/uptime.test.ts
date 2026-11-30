@@ -43,7 +43,7 @@ function stubMonitor(answer: () => Response | Promise<Response>): Call[] {
 }
 
 function input(over: Partial<UptimeInput> = {}): UptimeInput {
-  return { uptime: { provider: "uptimerobot", monitorId: MONITOR, statusPage: STATUS_PAGE }, key: KEY, now: NOW, ...over };
+  return { uptime: { provider: "uptimerobot", monitorId: MONITOR, statusPage: STATUS_PAGE }, key: KEY, now: NOW, date: "2026-11-29", timezone: "America/Chicago", ...over };
 }
 
 afterEach(() => {
@@ -268,10 +268,11 @@ function stubDay(uptimeAnswer: () => Response | Promise<Response>): string[] {
   });
   return urls;
 }
-/** Only the uptime module on, so the test needs no glossary files or app tokens. */
+/** Only the uptime module on, so the test needs no glossary files or app tokens. No `since` (the plain 7-day window) unless `edit` sets one. */
 const uptimeOnly = (edit?: Parameters<typeof testConfig>[0]) =>
   testConfig((c) => {
     c.modules = { progress: false, demo: false, events: false, usage: false, uptime: true };
+    delete c.uptime!.since;
     edit?.(c);
   });
 
@@ -342,5 +343,143 @@ describe("buildSnapshot sets status.uptime when config.modules.uptime is true (#
       expect(warnings).toEqual([]);
       expect(summaryLine("out.json", s)).toMatch(/, usage off, uptime off$/);
     }
+  });
+});
+
+// ---------------------------------------------------------------- since: the window counts up from the day monitoring began (#66, D-1, P-7)
+
+describe("fetchUptime counts the window from config.uptime.since, up to 7 days (#66, P-7)", () => {
+  const MONITORED = { provider: "uptimerobot" as const, monitorId: MONITOR, statusPage: STATUS_PAGE, since: "2026-11-30" };
+  const NOT_SET = "The uptime monitor is not set in the dashboard config.";
+  const neverCalled = () => {
+    throw new Error("should not be called");
+  };
+  const asked = (calls: Call[]) => {
+    expect(calls).toHaveLength(1);
+    const url = new URL(calls[0]!.url);
+    return { from: url.searchParams.get("from"), to: url.searchParams.get("to") };
+  };
+  const run = async (date: string, now: Date, since = MONITORED.since) => {
+    const calls = stubMonitor(() => body(fixture("uptimerobot-uptime.json")));
+    const u = await fetchUptime(input({ uptime: { ...MONITORED, since }, date, now }));
+    return { u, calls };
+  };
+
+  it("the day monitoring began: 1 day, from local midnight (CST) to now", async () => {
+    const now = new Date("2026-11-30T18:00:00.000Z");
+    const { u, calls } = await run("2026-11-30", now);
+    expect(u.days).toBe(1);
+    expect(u.unavailable).toBeNull();
+    expect(asked(calls)).toEqual({ from: "2026-11-30T06:00:00.000Z", to: now.toISOString() });
+  });
+
+  it("the next day: 2 days, still from the day monitoring began", async () => {
+    const now = new Date("2026-12-01T18:00:00.000Z");
+    const { u, calls } = await run("2026-12-01", now);
+    expect(u.days).toBe(2);
+    expect(asked(calls)).toEqual({ from: "2026-11-30T06:00:00.000Z", to: now.toISOString() });
+  });
+
+  it("the seventh day and after: 7 days, from the later of now - 7 d and the start", async () => {
+    // Dec 6 18:00Z: now - 7 d (Nov 29 18:00Z) is before the start, so the start wins.
+    const late = new Date("2026-12-06T18:00:00.000Z");
+    const a = await run("2026-12-06", late);
+    expect(a.u.days).toBe(7);
+    expect(asked(a.calls)).toEqual({ from: "2026-11-30T06:00:00.000Z", to: late.toISOString() });
+    // Dec 7 12:00Z: now - 7 d (Nov 30 12:00Z) is after the start, so it wins.
+    const after = new Date("2026-12-07T12:00:00.000Z");
+    const b = await run("2026-12-07", after);
+    expect(b.u.days).toBe(7);
+    expect(asked(b.calls)).toEqual({ from: "2026-11-30T12:00:00.000Z", to: after.toISOString() });
+  });
+
+  it("long after: 7 days, from now - 7 d", async () => {
+    const now = new Date("2026-12-20T18:00:00.000Z");
+    const { u, calls } = await run("2026-12-20", now);
+    expect(u.days).toBe(7);
+    expect(asked(calls)).toEqual({ from: "2026-12-13T18:00:00.000Z", to: now.toISOString() });
+    expect((await run("2027-01-15", new Date("2027-01-15T18:00:00.000Z"))).u.days).toBe(7);
+  });
+
+  it("a start across a DST change gives that day's local midnight (CST before, CDT after)", async () => {
+    // Clocks spring forward on 2026-03-08 in Chicago: midnight on Mar 7 is CST (UTC-6), on Mar 9 CDT (UTC-5).
+    const now = new Date("2026-03-09T18:00:00.000Z");
+    const first = await run("2026-03-09", now, "2026-03-07");
+    expect(first.u.days).toBe(3);
+    expect(asked(first.calls)).toEqual({ from: "2026-03-07T06:00:00.000Z", to: now.toISOString() });
+    const second = await run("2026-03-09", now, "2026-03-09");
+    expect(second.u.days).toBe(1);
+    expect(asked(second.calls)).toEqual({ from: "2026-03-09T05:00:00.000Z", to: now.toISOString() });
+  });
+
+  it("since absent: 7 days from now - 7 d (round 1 behaviour)", async () => {
+    const calls = stubMonitor(() => body(fixture("uptimerobot-uptime.json")));
+    const u = await fetchUptime(input({ date: "2026-12-01" }));
+    expect(u.days).toBe(7);
+    expect(asked(calls)).toEqual({ from: FROM, to: NOW.toISOString() });
+  });
+
+  it("since after the snapshot's date: the config reason and no request", async () => {
+    const calls = stubMonitor(neverCalled);
+    const u = await fetchUptime(input({ uptime: MONITORED, date: "2026-11-29" }));
+    expect(u).toMatchObject({ stats: null, unavailable: NOT_SET, url: STATUS_PAGE });
+    expect(calls).toEqual([]);
+  });
+
+  it("a start that is not before now: the config reason, no request", async () => {
+    const calls = stubMonitor(neverCalled);
+    // 05:00Z is still 23:00 on Nov 29 in Chicago, though the caller says the date is Nov 30.
+    const u = await fetchUptime(input({ uptime: MONITORED, date: "2026-11-30", now: new Date("2026-11-30T05:00:00.000Z") }));
+    expect(u).toMatchObject({ days: 1, stats: null, unavailable: NOT_SET });
+    expect(calls).toEqual([]);
+  });
+
+  it("a since that is not a calendar date: the config reason, no request", async () => {
+    const calls = stubMonitor(neverCalled);
+    for (const since of ["2026-11-31", "30/11/2026", ""]) {
+      const u = await fetchUptime(input({ uptime: { ...MONITORED, since }, date: "2026-12-01", now: new Date("2026-12-01T18:00:00.000Z") }));
+      expect(u).toMatchObject({ stats: null, unavailable: NOT_SET });
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it("unavailable results carry the computed days", async () => {
+    const now = new Date("2026-12-02T18:00:00.000Z");
+    const at = (over: Partial<UptimeInput> = {}) => fetchUptime(input({ uptime: MONITORED, date: "2026-12-02", now, ...over }));
+    stubMonitor(() => body('{"code":"999","message":"boom"}', 500));
+    expect(await at()).toEqual({ checkedAt: now.toISOString(), provider: "uptimerobot", days: 3, stats: null, unavailable: "The uptime monitor answered with an error (HTTP 500).", url: STATUS_PAGE });
+    expect(await at({ key: undefined })).toMatchObject({ days: 3, stats: null, unavailable: "The dashboard's access to the uptime monitor is not set up." });
+    stubMonitor(() => Promise.reject(Object.assign(new Error("t"), { name: "TimeoutError" })));
+    expect(await at()).toMatchObject({ days: 3, stats: null, unavailable: "The uptime monitor did not answer within 30 seconds." });
+    stubMonitor(() => body("[]"));
+    expect(await at()).toMatchObject({ days: 3, stats: null, unavailable: UNREADABLE });
+  });
+});
+
+describe("buildSnapshot passes the snapshot's date and timezone to fetchUptime (#66)", () => {
+  it("since and the dashboard timezone set days and the window; the summary prints them", async () => {
+    const now = new Date("2026-12-01T18:00:00.000Z");
+    const start = "2026-11-30T06:00:00.000Z";
+    const statsUrl = `${API}?from=${encodeURIComponent(start)}&to=${encodeURIComponent(now.toISOString())}`;
+    const urls: string[] = [];
+    const routes: Record<string, () => Response> = {
+      [GH.pulls]: () => body("[]"),
+      [GH.graphql]: () => body(EMPTY_BOARD),
+      [GH.runs]: () => body(JSON.stringify({ workflow_runs: [] })),
+      [GH.health]: () => body('{"status":"ok"}'),
+      [statsUrl]: () => body(JSON.stringify({ ...dto(), from: start, to: now.toISOString() })),
+    };
+    vi.stubGlobal("fetch", async (u: string | URL) => {
+      const url = String(u);
+      urls.push(url);
+      const route = routes[url];
+      if (!route) throw new Error(`unexpected network call in test: ${url}`);
+      return route();
+    });
+    const config = uptimeOnly((c) => (c.uptime!.since = "2026-11-30"));
+    const s = await buildSnapshot({ config, env: ENV, now, root: "/nonexistent/", warn: () => {}, gitHubOptions: { sleep: async () => {} } });
+    expect(urls.filter((u) => u.startsWith("https://api.uptimerobot.com/"))).toEqual([statsUrl]);
+    expect(s.status.uptime).toMatchObject({ days: 2, unavailable: null, stats: { from: start, to: now.toISOString() } });
+    expect(summaryLine("out.json", s)).toMatch(/, uptime 99\.85119047619048% \(2 d\)$/);
   });
 });

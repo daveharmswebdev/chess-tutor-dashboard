@@ -69,10 +69,11 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
   // doesn't exist today; the snapshot is still written (P-2).
   const plan = modules.demo ? planDemo(date, env) : null;
   if (plan !== null && plan.at === null) warn(`Warning: demoPlannedAt omitted: ${plan.reason}`);
-  // The app's uptime over the last 7 days from the external monitor (#2, D-1, O-3): stats null with a
+  // The app's uptime over the last 7 days (fewer until config.uptime.since is 7 days before `date`, #66)
+  // from the external monitor (#2, D-1, O-3): stats null with a
   // plain reason when it can't be read (P-2). Only when the module is on; otherwise status has no
   // uptime key (K-2). The key goes only into the request header (P-6).
-  const uptimeRead: Promise<Uptime | undefined> = modules.uptime === true ? fetchUptime({ uptime: config.uptime, key: env.UPTIME_API_KEY, now }) : Promise.resolve(undefined);
+  const uptimeRead: Promise<Uptime | undefined> = modules.uptime === true ? fetchUptime({ uptime: config.uptime, key: env.UPTIME_API_KEY, now, date, timezone }) : Promise.resolve(undefined);
   const [merged, board, fetchedStatus, uptime] = await Promise.all([fetchMergedPrs(gh, config), fetchBoard(gh, config), fetchStatus(gh, config, env), uptimeRead]);
   if (uptime !== undefined && uptime.unavailable !== null) warn(`Warning: uptime unavailable: ${uptime.unavailable}`);
   const status = uptime === undefined ? fetchedStatus : { ...fetchedStatus, uptime };

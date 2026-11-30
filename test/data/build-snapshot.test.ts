@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildSnapshot, summaryLine, type BuildSnapshotInput } from "../../src/fetch/build-snapshot.ts";
 import type { Snapshot } from "../../src/types.ts";
-import { DEFAULT_CONFIG_PATH, loadConfig } from "../../src/config.ts";
+import { loadConfig } from "../../src/config.ts";
 import { testConfig } from "./test-config.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
@@ -102,8 +102,18 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
+/**
+ * The repo's config without uptime.since: the recorded day (NOW, 2026-11-29) is before monitoring
+ * began, so the golden keeps the plain 7-day window. test/data/uptime.test.ts covers since (#66).
+ */
+const chessConfig = (edit?: Parameters<typeof testConfig>[0]) =>
+  testConfig((c) => {
+    delete c.uptime?.since;
+    edit?.(c);
+  });
+
 function build(over: Partial<BuildSnapshotInput> = {}): Promise<Snapshot> {
-  return buildSnapshot({ config: loadConfig(DEFAULT_CONFIG_PATH), env: ENV, now: NOW, root: `${root}/`, warn: (m) => warnings.push(m), gitHubOptions: { sleep: async () => {} }, ...over });
+  return buildSnapshot({ config: chessConfig(), env: ENV, now: NOW, root: `${root}/`, warn: (m) => warnings.push(m), gitHubOptions: { sleep: async () => {} }, ...over });
 }
 const text = (s: Snapshot) => JSON.stringify(s, null, 2) + "\n";
 
@@ -316,7 +326,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
     rmSync(join(root, "glossary.source.json"));
     mkdirSync(join(root, "glossary.source.json"));
     stubFetch(recorded());
-    const s = await build({ config: testConfig((c) => (c.modules.progress = false)) });
+    const s = await build({ config: chessConfig((c) => (c.modules.progress = false)) });
     expect(present(s)).toEqual(["demo", "demoPlannedAt", "appEvents", "usage"]);
     expect(warnings).toEqual([]);
     // Events still take their wording from glossary.json.
@@ -327,7 +337,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
 
   it("demo off: no demo or demoPlannedAt, and the demo result and plan are never looked at (D-6)", async () => {
     stubFetch(recorded());
-    const s = await build({ config: testConfig((c) => (c.modules.demo = false)), env: { ...ENV, ...DEMO_TRAPS } });
+    const s = await build({ config: chessConfig((c) => (c.modules.demo = false)), env: { ...ENV, ...DEMO_TRAPS } });
     expect(present(s)).toEqual(["progress", "glossarySource", "appEvents", "usage"]);
     expect(warnings).toEqual([]);
   });
@@ -339,7 +349,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
 
   it("events off: no appEvents and no request to the event feed (D-8)", async () => {
     const calls = stubFetch(recorded());
-    const s = await build({ config: testConfig((c) => (c.modules.events = false)) });
+    const s = await build({ config: chessConfig((c) => (c.modules.events = false)) });
     expect(present(s)).toEqual(["progress", "glossarySource", "demo", "demoPlannedAt", "usage"]);
     expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
     expect(calls.some((c) => c.url.includes("/ops/events"))).toBe(false);
@@ -350,7 +360,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
     const custom = "https://chess-tutor-hyb9.onrender.com/api/activity?date=2026-11-29";
     const { [CHESS.events]: _old, ...routes } = recorded();
     const calls = stubFetch({ ...routes, [custom]: () => json(fixture("ops-events-2026-11-29.json")) });
-    const s = await build({ config: testConfig((c) => (c.events = { path: "/api/activity" })) });
+    const s = await build({ config: chessConfig((c) => (c.events = { path: "/api/activity" })) });
     expect(calls.map((c) => c.url)).toContain(custom);
     expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
     expect(s.appEvents).toMatchObject({ unavailable: null });
@@ -360,7 +370,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
   it("events on without glossary.json: appEvents unavailable in plain words, no crash, no feed request (P-2)", async () => {
     rmSync(join(root, "glossary.json"));
     const calls = stubFetch(recorded());
-    const s = await build({ config: testConfig((c) => (c.modules.progress = false)) });
+    const s = await build({ config: chessConfig((c) => (c.modules.progress = false)) });
     expect(s.appEvents).toEqual({ checkedAt: NOW.toISOString(), events: null, unavailable: NO_WORDING, unworded: 0 });
     expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
     expect(warnings).toEqual([`Warning: app events unavailable: ${NO_WORDING}`]);
@@ -369,7 +379,7 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
   it("events on with a glossary.json that is not JSON: the same plain reason (P-2)", async () => {
     writeFileSync(join(root, "glossary.json"), "{ not json");
     stubFetch(recorded());
-    const s = await build({ config: testConfig((c) => (c.modules.progress = false)) });
+    const s = await build({ config: chessConfig((c) => (c.modules.progress = false)) });
     expect(s.appEvents).toMatchObject({ events: null, unavailable: NO_WORDING });
   });
 
