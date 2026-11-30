@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
   "date": "2026-11-30",
-  "generatedAt": "2026-11-30T15:40:41.957Z",
+  "generatedAt": "2026-11-30T15:44:47.956Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46452975821",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46452975821"
+    "label": "Run 46453752674",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46453752674"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-11-30T15:40:42.369Z",
+      "checkedAt": "2026-11-30T15:44:48.368Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 243,
+      "ms": 256,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "a9189b14354927bafd60055f23f09098c000a6b0",
-      "commitMessage": "Pick the bot's strength before a new game, and see the game's own strength (FR-1, NFR-14, #84) (#114)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/a9189b14354927bafd60055f23f09098c000a6b0",
-      "finishedAt": "2026-11-28T20:22:16.809648Z"
+      "commit": "5d13bae4a4c0112d42b97eb6916c744c0fe6a037",
+      "commitMessage": "Daily stats say when some AI use wasn't priced (#115) (#121)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/5d13bae4a4c0112d42b97eb6916c744c0fe6a037",
+      "finishedAt": "2026-11-30T15:44:15.766989Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46452946895",
-      "finishedAt": "2026-11-30T15:40:12Z",
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/46452946264",
+      "finishedAt": "2026-11-30T15:42:53Z",
       "commit": "5d13bae4a4c0112d42b97eb6916c744c0fe6a037"
     },
     "uptime": {
-      "checkedAt": "2026-11-30T15:40:41.957Z",
+      "checkedAt": "2026-11-30T15:44:47.956Z",
       "provider": "uptimerobot",
       "days": 1,
       "stats": {
@@ -40,15 +40,25 @@
         "downtimeSeconds": 0,
         "incidents": 0,
         "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-11-30T15:40:41.957Z"
+        "to": "2026-11-30T15:44:47.956Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-11-29T15:40:41.957Z",
+    "windowStart": "2026-11-29T15:44:47.956Z",
     "shippedToday": [
+      {
+        "number": 122,
+        "title": "New look, part 1: warm colours, serif headline, and a dark mode that follows your device (#117)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/122",
+        "mergedAt": "2026-11-30T15:44:06Z",
+        "clientNote": "The app has started its new look: warm paper colours, a serif title and headline, clean cards, and a dark version that switches on automatically when your device is in dark mode.",
+        "requirements": [
+          "FR-10"
+        ]
+      },
       {
         "number": 121,
         "title": "Daily stats say when some AI use wasn't priced (#115)",
@@ -243,15 +253,6 @@
       }
     ],
     "inProgress": [
-      {
-        "number": 117,
-        "title": "New look, part 1: warm colours, serif headline, and a dark mode that follows your device",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/117",
-        "status": "In Progress",
-        "priority": "P3",
-        "kind": "Feature",
-        "fromClient": true
-      },
       {
         "number": 1,
         "title": "Epic: Play a coached game against a realistic sparring bot",
@@ -547,6 +548,7 @@
         "label": "Every move or score the tutor quotes comes from the chess engine",
         "state": "in-progress",
         "prs": [
+          122,
           108,
           107,
           88,
@@ -570,8 +572,7 @@
           80,
           84,
           103,
-          116,
-          117
+          116
         ],
         "doneIssues": [
           7,
@@ -582,7 +583,8 @@
           52,
           53,
           59,
-          106
+          106,
+          117
         ],
         "closedIssues": []
       },
@@ -1160,24 +1162,31 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-11-30T15:40:43.128Z",
+    "checkedAt": "2026-11-30T15:44:50.405Z",
     "events": [
       {
         "at": "2026-11-30T13:58:39.182Z",
         "code": "tutor.reply",
         "label": "The tutor answered a question",
         "latencyMs": 7677
+      },
+      {
+        "at": "2026-11-30T15:44:12.051Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "5d13bae4a4c0112d42b97eb6916c744c0fe6a037",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/5d13bae4a4c0112d42b97eb6916c744c0fe6a037"
       }
     ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-11-30T15:40:41.957Z",
+    "checkedAt": "2026-11-30T15:44:47.956Z",
     "stats": {
       "version": 1,
       "date": "2026-11-29",
-      "generatedAt": "2026-11-30T15:40:43.317Z",
+      "generatedAt": "2026-11-30T15:44:50.637Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
