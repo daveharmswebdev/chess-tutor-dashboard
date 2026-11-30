@@ -1,5 +1,6 @@
 /**
- * The app's uptime over the last 7 days from an external monitor (#2, D-1, O-3): UptimeRobot v3
+ * The app's uptime over the last 7 days, or the days since monitoring began (config.uptime.since,
+ * #66), from an external monitor (#2, D-1, O-3): UptimeRobot v3
  * GET /monitors/{id}/stats/uptime?from&to (MonitorUptimeStatsDto). Only the fields the contract
  * (src/types.ts UptimeStats) declares are copied, as sent (P-1); the ratio is never rounded here.
  * Any failure gives stats null and one plain sentence (P-2), never a made-up or zero figure. Exactly
@@ -8,6 +9,7 @@
  */
 import type { DashboardConfig } from "../config.ts";
 import type { Uptime, UptimeStats } from "../types.ts";
+import { plannedAt } from "./demo.ts";
 
 export interface UptimeInput {
   /** config.uptime; undefined when the module is on but the section is missing. */
@@ -15,10 +17,43 @@ export interface UptimeInput {
   /** The read-only API key (env UPTIME_API_KEY). */
   key: string | undefined;
   now: Date;
+  /** The snapshot's date (YYYY-MM-DD in `timezone`): with config.uptime.since it sets days (#66). */
+  date: string;
+  /** config.dashboard.timezone: config.uptime.since is a date there. */
+  timezone: string;
 }
 
 const API = "https://api.uptimerobot.com/v3";
 const DAYS = 7;
+const NOT_SET = "The uptime monitor is not set in the dashboard config.";
+
+/** A YYYY-MM-DD calendar date as a UTC day number, or NaN when it is not one (e.g. 2026-11-31). */
+function dayNumber(date: string): number {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!m) return NaN;
+  const ms = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return new Date(ms).toISOString().slice(0, 10) === date ? ms / DAY_MS : NaN;
+}
+
+/**
+ * The window to ask for (#66): with no `since`, the last 7 days. With one, the calendar days from
+ * since to the snapshot's date, counting both (1 on the day monitoring began), at most 7; from is the
+ * later of now - 7 d and 00:00 on since in the dashboard timezone. null when since is not a date,
+ * lies after the snapshot's date, or starts no earlier than now: a misconfiguration (days is then
+ * still the count, or 7 when there is none to make).
+ */
+function uptimeWindow(since: string | undefined, date: string, timezone: string, now: Date): { days: number; from: Date | null } {
+  const weekAgo = new Date(now.getTime() - DAYS * DAY_MS);
+  if (since === undefined) return { days: DAYS, from: weekAgo };
+  const counted = dayNumber(date) - dayNumber(since) + 1;
+  if (!Number.isFinite(counted) || counted < 1) return { days: DAYS, from: null };
+  const days = Math.min(DAYS, counted);
+  // 00:00 on since in the dashboard timezone, DST-correct (planDemo's local-time-to-instant rule).
+  const midnight = plannedAt(since, { DEMO_TIME: "00:00", DEMO_TZ: timezone });
+  if (midnight === null) return { days, from: null };
+  const from = new Date(Math.max(weekAgo.getTime(), Date.parse(midnight)));
+  return { days, from: from.getTime() < now.getTime() ? from : null };
+}
 const DAY_MS = 86_400_000;
 const TIMEOUT_MS = 30_000;
 const TIMED_OUT = "The uptime monitor did not answer within 30 seconds.";
@@ -65,17 +100,21 @@ function statusReason(status: number): string {
 }
 
 export async function fetchUptime(input: UptimeInput): Promise<Uptime> {
-  const { uptime, key, now } = input;
+  const { uptime, key, now, date, timezone } = input;
   const checkedAt = now.toISOString();
   // No status page to link when the config section is missing; the contract's url is a plain string.
   const url = uptime?.statusPage ?? "";
-  const unavailable = (reason: string): Uptime => ({ checkedAt, provider: "uptimerobot", days: DAYS, stats: null, unavailable: reason, url });
+  let days = DAYS;
+  const unavailable = (reason: string): Uptime => ({ checkedAt, provider: "uptimerobot", days, stats: null, unavailable: reason, url });
   try {
-    if (uptime === undefined) return unavailable("The uptime monitor is not set in the dashboard config.");
+    if (uptime === undefined) return unavailable(NOT_SET);
+    const window = uptimeWindow(uptime.since, date, timezone, now);
+    days = window.days;
+    if (window.from === null) return unavailable(NOT_SET);
     if (!key || key.trim() === "") return unavailable("The dashboard's access to the uptime monitor is not set up.");
 
     const endpoint = new URL(`${API}/monitors/${encodeURIComponent(String(uptime.monitorId))}/stats/uptime`);
-    endpoint.searchParams.set("from", new Date(now.getTime() - DAYS * DAY_MS).toISOString());
+    endpoint.searchParams.set("from", window.from.toISOString());
     endpoint.searchParams.set("to", checkedAt);
     const timedOut = (err: unknown) => (err as { name?: unknown } | null)?.name === "TimeoutError";
     let res: Response;
@@ -94,7 +133,7 @@ export async function fetchUptime(input: UptimeInput): Promise<Uptime> {
       return unavailable(timedOut(err) ? TIMED_OUT : UNREADABLE);
     }
     try {
-      return { checkedAt, provider: "uptimerobot", days: DAYS, stats: parseStats(parsed), unavailable: null, url };
+      return { checkedAt, provider: "uptimerobot", days, stats: parseStats(parsed), unavailable: null, url };
     } catch {
       return unavailable(UNREADABLE);
     }
