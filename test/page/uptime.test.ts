@@ -61,6 +61,30 @@ describe("uptime in the status strip (#2, D-1)", () => {
     expect(uptimeCell(render(withUptime({ days: 30 })))).toContain("Uptime, 30 days");
   });
 
+  it.each([
+    [1, "Uptime, 1 day"],
+    [2, "Uptime, 2 days"],
+    [7, "Uptime, 7 days"],
+  ])("counts the window up from the day monitoring began (#66): %s -> %s", (days, label) => {
+    const c = uptimeCell(render(withUptime({ days })));
+    expect(c).toContain(`<span class="mono-label">${label}</span>`);
+  });
+
+  it.each([
+    [1, "Uptime, 1 day"],
+    [2, "Uptime, 2 days"],
+    [7, "Uptime, 7 days"],
+  ])("uses the same label rule when the monitor couldn't be read (#66): %s -> %s", (days, label) => {
+    const c = uptimeCell(render(withUptime({ days, stats: null, unavailable: "UptimeRobot answered 500" })));
+    expect(c).toContain(`<span class="mono-label">${label}</span>`);
+    expect(value(c)[2]).toBe("Unavailable");
+  });
+
+  it("never reads 1 days", () => {
+    const html = render(withUptime({ days: 1 }));
+    expect(html).not.toContain("1 days");
+  });
+
   it("shows 100% only for exactly 100", () => {
     const c = uptimeCell(render(withUptime({ stats: stats({ ratio: 100, downtimeSeconds: 0, incidents: 0 }) })));
     expect(value(c)[2]).toBe("100%");

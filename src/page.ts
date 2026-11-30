@@ -71,7 +71,7 @@ function downtime(seconds: number): string {
 
 /** The app's uptime over the monitor's window (#2, D-1), linked to the monitor's status page (P-4). */
 function uptimeMetric(u: Uptime): string {
-  const label = `Uptime, ${u.days} days`;
+  const label = `Uptime, ${u.days} ${u.days === 1 ? "day" : "days"}`;
   const source = a(u.url, "UptimeRobot");
   const st = u.stats;
   if (!st) return metric(label, "Unavailable", "muted", `${esc(u.unavailable)} · ${source}`);
