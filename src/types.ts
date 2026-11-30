@@ -168,7 +168,9 @@ export interface Status {
 export interface Uptime {
   checkedAt: string; // ISO timestamp the monitor's API was read
   provider: "uptimerobot";
-  days: number; // length of the window asked for, e.g. 7
+  // Calendar days the window covers, counting the snapshot's own date: 1 on the day monitoring began
+  // (config.uptime.since), then 2, ... up to 7. Snapshots before this rule always say 7.
+  days: number;
   // null when the monitor couldn't be read (see `unavailable`).
   stats: UptimeStats | null;
   unavailable: string | null; // why stats is null, in plain words (P-2)

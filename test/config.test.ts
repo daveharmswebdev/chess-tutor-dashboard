@@ -22,7 +22,7 @@ describe("dashboard.config.json (chess-tutor)", () => {
     expect(c.dashboard).toMatchObject({ repo: "daveharmswebdev/chess-tutor-dashboard", timezone: "America/Chicago", mergeEvent: "chess-tutor-merged" });
     expect(c.modules).toEqual({ progress: true, demo: true, events: true, usage: true, uptime: true });
     expect(c.usage).toEqual({ path: "/ops/daily-stats", pricing: "config/models.json" });
-    expect(c.uptime).toEqual({ provider: "uptimerobot", monitorId: 804856909, statusPage: "https://stats.uptimerobot.com/oCZnFjfe1c" });
+    expect(c.uptime).toEqual({ provider: "uptimerobot", monitorId: 804856909, statusPage: "https://stats.uptimerobot.com/oCZnFjfe1c", since: "2026-11-30" });
     expect(c.page.upcoming.map((u) => [u.label, u.title, u.issue])).toEqual([
       ["Daily", "Today's demo video", 59],
       ["Daily", "Usage and health", 60],

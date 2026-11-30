@@ -31,7 +31,7 @@
   "demo": { "workspace": "@chess-tutor/web", "command": "pnpm demo", "video": "apps/web/demo-output/demo.webm" },
   "events": { "path": "/ops/events" },
   "usage": { "path": "/ops/daily-stats", "pricing": "config/models.json" },
-  "uptime": { "provider": "uptimerobot", "monitorId": 804856909, "statusPage": "https://stats.uptimerobot.com/oCZnFjfe1c" },
+  "uptime": { "provider": "uptimerobot", "monitorId": 804856909, "statusPage": "https://stats.uptimerobot.com/oCZnFjfe1c", "since": "2026-11-30" },
   "page": {
     "prTitleNote": "Plain-language client notes on every change are being added (chess-tutor #61). Until then this is the change's title.",
     "upcoming": [
