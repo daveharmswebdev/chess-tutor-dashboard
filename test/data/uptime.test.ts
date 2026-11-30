@@ -198,6 +198,46 @@ describe("fetchUptime degrades in plain words (P-2) and never shows the key (P-6
   });
 });
 
+describe("fetchUptime rejects a body that differs from the spec rather than show a wrong figure (P-2, P-7)", () => {
+  const WINDOW = 7 * 86_400; // seconds between the fixture's from and to
+  const read = async (edit: Record<string, unknown>) => {
+    stubMonitor(() => body(JSON.stringify({ ...dto(), ...edit })));
+    return fetchUptime(input());
+  };
+
+  it("the round 1 fixture still maps", async () => {
+    const u = await read({});
+    expect(u.unavailable).toBeNull();
+    expect(u.stats).toEqual({ ratio: 99.85119047619048, downtimeSeconds: 900, incidents: 2, from: FROM, to: NOW.toISOString() });
+  });
+
+  it("a 0..1 fraction (0.9985 with 900 s down) is unreadable", async () => {
+    expect(await read({ uptime: 0.9985, total_downtime_seconds: 900 })).toMatchObject({ stats: null, unavailable: UNREADABLE });
+  });
+
+  it("a ratio of 1% or less is accepted when the app was down for nearly the whole window", async () => {
+    const half = await read({ uptime: 0.5, total_downtime_seconds: 0.99 * WINDOW });
+    expect(half).toMatchObject({ unavailable: null, stats: { ratio: 0.5, downtimeSeconds: 0.99 * WINDOW } });
+    const zero = await read({ uptime: 0, total_downtime_seconds: WINDOW });
+    expect(zero).toMatchObject({ unavailable: null, stats: { ratio: 0, downtimeSeconds: WINDOW } });
+  });
+
+  it("from or to that is not a date is unreadable", async () => {
+    expect(await read({ from: "yesterday" })).toMatchObject({ stats: null, unavailable: UNREADABLE });
+    expect(await read({ to: "soon" })).toMatchObject({ stats: null, unavailable: UNREADABLE });
+  });
+
+  it("to before (or equal to) from is unreadable", async () => {
+    expect(await read({ from: NOW.toISOString(), to: FROM })).toMatchObject({ stats: null, unavailable: UNREADABLE });
+    expect(await read({ from: FROM, to: FROM })).toMatchObject({ stats: null, unavailable: UNREADABLE });
+  });
+
+  it("more downtime than the window (plus a minute) is unreadable", async () => {
+    expect(await read({ uptime: 0, total_downtime_seconds: WINDOW + 3600 })).toMatchObject({ stats: null, unavailable: UNREADABLE });
+    expect(await read({ uptime: 0, total_downtime_seconds: WINDOW + 60 })).toMatchObject({ unavailable: null });
+  });
+});
+
 // ---------------------------------------------------------------- in the snapshot (#2, O-4)
 
 const ENV = { GH_TOKEN: "test-gh-token", RENDER_API_KEY: "", OPS_STATS_TOKEN: "", APP_URL: "https://app.example", UPTIME_API_KEY: KEY };
