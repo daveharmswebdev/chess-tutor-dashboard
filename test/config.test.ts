@@ -14,8 +14,23 @@ const withChange = (change: (c: Record<string, any>) => void) => {
 describe("this repo's own dashboard.config.json", () => {
   // The tests read chess-tutor's settings from test/fixtures/config/chess-tutor.json (#68), so the
   // root config is checked here: it must pass validation in this repo and in any copy of it.
+  const root = existsSync(DEFAULT_CONFIG_PATH) ? loadConfig(DEFAULT_CONFIG_PATH) : undefined;
   it.skipIf(!existsSync(DEFAULT_CONFIG_PATH))("passes validation", () => {
-    expect(() => loadConfig(DEFAULT_CONFIG_PATH)).not.toThrow();
+    expect(root).toBeDefined();
+  });
+  // In this repo the root config is chess-tutor's, so it must match the fixture the value checks
+  // below run against: a wrong edit to either fails here. A copy carries its own config (#68).
+  it.skipIf(root?.dashboard.repo !== chess().dashboard.repo)("is chess-tutor's here, and matches the fixture the tests read", () => {
+    expect(root).toEqual(chess());
+  });
+  it.skipIf(!existsSync(DEFAULT_CONFIG_PATH))("is what loadConfig reads when DASHBOARD_CONFIG is unset (the server and snapshot path)", () => {
+    const before = process.env.DASHBOARD_CONFIG;
+    delete process.env.DASHBOARD_CONFIG;
+    try {
+      expect(loadConfig()).toEqual(root);
+    } finally {
+      process.env.DASHBOARD_CONFIG = before;
+    }
   });
 });
 
