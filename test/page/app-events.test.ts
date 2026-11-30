@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderPage } from "../../src/page.ts";
 import type { AppEvent, AppEvents, Snapshot } from "../../src/types.ts";
@@ -140,7 +140,7 @@ describe("app events numbering and older snapshots (O-4)", () => {
   });
 
   const dir = new URL("../../snapshots/", import.meta.url);
-  const files = readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));
+  const files = (existsSync(dir) ? readdirSync(dir) : []).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));
   it.each(files)("snapshots/%s renders, with the section only when it carries appEvents", (f) => {
     const s = JSON.parse(readFileSync(new URL(f, dir), "utf8")) as Snapshot;
     const html = renderPage(s, [s.date], false);

@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderPage } from "../../src/page.ts";
 import type { Snapshot } from "../../src/types.ts";
@@ -8,7 +8,8 @@ import type { Snapshot } from "../../src/types.ts";
  * nothing here touches the network (P-6) or writes to snapshots/.
  */
 const dir = new URL("../../snapshots/", import.meta.url);
-const dates = readdirSync(dir)
+// A fresh copy of this repo has no snapshots/ until its first Snapshot run (#68).
+const dates = (existsSync(dir) ? readdirSync(dir) : [])
   .map((f) => /^(\d{4}-\d{2}-\d{2})\.json$/.exec(f)?.[1])
   .filter((d): d is string => d !== undefined)
   .sort()
@@ -30,7 +31,7 @@ function checkRendered(html: string, date: string): void {
   expect(html).toContain(`/snapshots/${date}.json"`);
 }
 
-describe("committed snapshots (O-4, P-5)", () => {
+describe.skipIf(!existsSync(dir))("committed snapshots (O-4, P-5)", () => {
   it("finds at least one committed snapshot", () => {
     expect(dates.length).toBeGreaterThan(0);
   });

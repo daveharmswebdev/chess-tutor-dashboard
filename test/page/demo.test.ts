@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { demoVideoSource, renderPage } from "../../src/page.ts";
 import type { Demo, Snapshot } from "../../src/types.ts";
@@ -181,9 +181,12 @@ describe("recorded later than planned (#22, D-6, P-7)", () => {
   });
 });
 
-describe("every committed snapshot's demo card renders (O-4, #23)", () => {
-  const dir = new URL("../../snapshots/", import.meta.url);
-  const files = readdirSync(dir).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));
+const committed = new URL("../../snapshots/", import.meta.url);
+// A fresh copy of this repo has no snapshots/ until its first Snapshot run (#68).
+describe.skipIf(!existsSync(committed))("every committed snapshot's demo card renders (O-4, #23)", () => {
+  const dir = committed;
+  // A skipped describe still runs its body while collecting, so the read is guarded too.
+  const files = (existsSync(dir) ? readdirSync(dir) : []).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));
   it.each(files)("%s", (f) => {
     const s = JSON.parse(readFileSync(new URL(f, dir), "utf8")) as Snapshot;
     const html = render(s);

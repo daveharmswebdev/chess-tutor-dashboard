@@ -1,9 +1,9 @@
-/** Dashboard configs for the fetcher tests: the repo's own (chess-tutor) and edited copies of it. */
-import { DEFAULT_CONFIG_PATH, loadConfig, type DashboardConfig } from "../../src/config.ts";
+/** Dashboard configs for the fetcher tests: chess-tutor's (test/fixtures/config/chess-tutor.json, via DASHBOARD_CONFIG in vitest.config.ts) and edited copies of it. */
+import { loadConfig, type DashboardConfig } from "../../src/config.ts";
 
-const chessTutor = loadConfig(DEFAULT_CONFIG_PATH);
+const chessTutor = loadConfig();
 
-/** A fresh copy of the repo's dashboard.config.json, optionally edited in place by `edit`. */
+/** A fresh copy of chess-tutor's config, optionally edited in place by `edit`. */
 export function testConfig(edit?: (config: DashboardConfig) => void): DashboardConfig {
   const config = structuredClone(chessTutor);
   edit?.(config);

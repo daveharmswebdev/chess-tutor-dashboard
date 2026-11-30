@@ -15,7 +15,7 @@ import { startSlotClock } from "../../src/dispatch.ts";
 import type { Snapshot } from "../../src/types.ts";
 
 const fixture = (): Snapshot => JSON.parse(readFileSync(new URL("../fixtures/snapshot.json", import.meta.url), "utf8")) as Snapshot;
-const chess = (): DashboardConfig => loadConfig(new URL("../../dashboard.config.json", import.meta.url).pathname);
+const chess = (): DashboardConfig => loadConfig(new URL("../fixtures/config/chess-tutor.json", import.meta.url).pathname);
 const pilot = (): DashboardConfig => loadConfig(new URL("../fixtures/config/my-team-is-better.json", import.meta.url).pathname);
 
 /** Fixture with a PR that has no client note, so the PR title tag shows. */
