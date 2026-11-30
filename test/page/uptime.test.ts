@@ -91,6 +91,10 @@ describe("uptime in the status strip (#2, D-1)", () => {
     [7260, "2 h 1 min"],
     [3600, "1 h"],
     [3629, "1 h"],
+    [840, "14 min"],
+    [3570, "1 h"],
+    [3599, "1 h"],
+    [7170, "2 h"],
   ])("formats %s s of downtime as %s", (downtimeSeconds, words) => {
     expect(detail(uptimeCell(render(withUptime({ stats: stats({ incidents: 3, downtimeSeconds }) }))))).toBe(`3 outages, ${words} down · ${link}`);
   });

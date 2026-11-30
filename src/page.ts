@@ -44,9 +44,11 @@ const uptimePercent = (ratio: number) =>
 /** Downtime in plain words: "under 1 min", "14 min", "2 h 1 min", "1 h". */
 function downtime(seconds: number): string {
   if (seconds < 60) return "under 1 min";
-  if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))} min`;
-  const h = Math.floor(seconds / 3600);
-  const m = Math.round((seconds % 3600) / 60);
+  // Whole minutes once, then split, so 3599 s reads "1 h", never "60 min" or "1 h 60 min".
+  const total = Math.round(seconds / 60);
+  if (total < 60) return `${total} min`;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
