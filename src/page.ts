@@ -27,7 +27,20 @@ const time = (iso: string | null | undefined, tz: string) => (iso ? fmt(iso, tz,
 const day = (iso: string | null | undefined, tz: string) => (iso ? fmt(iso, tz, { weekday: "short", month: "short", day: "numeric" }) : "unknown");
 const when = (iso: string | null | undefined, tz: string) => (iso ? `${day(iso, tz)}, ${time(iso, tz)}` : "unknown");
 
-type Tone = "good" | "bad" | "warn" | "muted" | "star" | "plain";
+/**
+ * The sources this snapshot actually used, for the footer claim (#63, P-1, P-4), in a fixed order and
+ * in the approved wording. A snapshot with none of the optional sources prints the original sentence (O-4).
+ * Fixed text, so the apostrophe stays raw like the page's other fixed copy.
+ */
+function sourceList(s: Snapshot): string {
+  const items = ["GitHub", "Render"];
+  if (s.status.uptime !== undefined) items.push("UptimeRobot");
+  if (s.appEvents !== undefined || s.usage !== undefined) items.push("the app's own records");
+  items.push("a committed file");
+  return `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
+}
+
+type Tone ="good" | "bad" | "warn" | "muted" | "star" | "plain";
 
 function metric(label: string, value: string, tone: Tone, detail: string): string {
   return `<div class="metric">
@@ -516,7 +529,7 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
   <div class="container footer-inner">
     <div class="footer-claim">
       <img src="/logo.svg" alt="FortyAU" class="logo" width="88" height="21">
-      <p>Every fact on this page is copied from GitHub, Render or a committed file. <em>Nothing here is written by AI.</em></p>
+      <p>Every fact on this page is copied from ${sourceList(s)}. <em>Nothing here is written by AI.</em></p>
     </div>
     <div class="footer-meta">
       <p class="mono-label">Source</p>
