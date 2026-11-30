@@ -38,14 +38,18 @@ function metric(label: string, value: string, tone: Tone, detail: string): strin
 }
 
 /** Uptime as a percentage, never rounded up (P-7): 99.96 reads 99.9%; only exactly 100 reads 100%. */
-const uptimePercent = (ratio: number) =>
-  ratio === 100 ? "100%" : `${(Math.floor(Number((ratio * 10).toPrecision(12))) / 10).toFixed(1)}%`;
+function uptimePercent(ratio: number): string {
+  if (ratio === 100) return "100%";
+  const floored = Math.floor(Number((ratio * 10).toPrecision(12))) / 10;
+  // The precision guard can lift 99.99999999999 to 100; below 100 must never read as 100.
+  return `${(floored >= 100 && ratio < 100 ? 99.9 : floored).toFixed(1)}%`;
+}
 
-/** Downtime in plain words: "under 1 min", "14 min", "2 h 1 min", "1 h". */
+/** Downtime in plain words, never rounded down (P-7): "under 1 min", "14 min", "2 h 1 min", "1 h". */
 function downtime(seconds: number): string {
   if (seconds < 60) return "under 1 min";
-  // Whole minutes once, then split, so 3599 s reads "1 h", never "60 min" or "1 h 60 min".
-  const total = Math.round(seconds / 60);
+  // Whole minutes (rounded up) once, then split, so 3599 s reads "1 h", never "60 min" or "1 h 60 min".
+  const total = Math.ceil(seconds / 60);
   if (total < 60) return `${total} min`;
   const h = Math.floor(total / 60);
   const m = total % 60;
@@ -58,8 +62,9 @@ function uptimeMetric(u: Uptime): string {
   const source = a(u.url, "UptimeRobot");
   const st = u.stats;
   if (!st) return metric(label, "Unavailable", "muted", `${esc(u.unavailable)} · ${source}`);
+  // Downtime is shown whenever the monitor reports any, even with no incident counted (P-7).
   const outages = st.incidents === 0
-    ? "No outages"
+    ? (st.downtimeSeconds > 0 ? `${downtime(st.downtimeSeconds)} down` : "No outages")
     : `${st.incidents} ${st.incidents === 1 ? "outage" : "outages"}, ${downtime(st.downtimeSeconds)} down`;
   const tone: Tone = st.ratio >= 99 ? "good" : st.ratio >= 95 ? "warn" : "bad";
   return metric(label, uptimePercent(st.ratio), tone, `${esc(outages)} · ${source}`);

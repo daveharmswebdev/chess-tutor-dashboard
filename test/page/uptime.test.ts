@@ -74,10 +74,24 @@ describe("uptime in the status strip (#2, D-1)", () => {
     [0, "0.0%"],
     [99.9, "99.9%"],
     [0.3, "0.3%"],
+    [99.99999999999, "99.9%"],
+    [99.999999999999, "99.9%"],
   ])("never rounds up (P-7): %s -> %s", (ratio, shown) => {
     const c = uptimeCell(render(withUptime({ stats: stats({ ratio }) })));
     expect(value(c)[2]).toBe(shown);
     expect(c).not.toContain("100%");
+    expect(c).not.toContain("100.0%");
+  });
+
+  it("shows downtime even when the monitor counted no incidents (P-7)", () => {
+    const d = detail(uptimeCell(render(withUptime({ stats: stats({ incidents: 0, downtimeSeconds: 12096 }) }))));
+    expect(d).toBe(`3 h 22 min down · ${link}`);
+    expect(d).not.toContain("No outages");
+  });
+
+  it("says No outages only when there were no incidents and no downtime", () => {
+    expect(detail(uptimeCell(render(withUptime({ stats: stats({ incidents: 0, downtimeSeconds: 0 }) }))))).toBe(`No outages · ${link}`);
+    expect(detail(uptimeCell(render(withUptime({ stats: stats({ incidents: 0, downtimeSeconds: 30 }) }))))).toBe(`under 1 min down · ${link}`);
   });
 
   it("names a single outage in the singular", () => {
@@ -87,10 +101,12 @@ describe("uptime in the status strip (#2, D-1)", () => {
   it.each([
     [45, "under 1 min"],
     [60, "1 min"],
-    [89, "1 min"],
+    [61, "2 min"],
+    [89, "2 min"],
     [7260, "2 h 1 min"],
     [3600, "1 h"],
-    [3629, "1 h"],
+    [3601, "1 h 1 min"],
+    [3629, "1 h 1 min"],
     [840, "14 min"],
     [3570, "1 h"],
     [3599, "1 h"],
