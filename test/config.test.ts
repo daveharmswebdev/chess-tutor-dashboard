@@ -1,15 +1,23 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ConfigError, handlingStatuses, loadConfig, parseConfig, requirementPattern, type DashboardConfig } from "../src/config.ts";
+import { ConfigError, DEFAULT_CONFIG_PATH, handlingStatuses, loadConfig, parseConfig, requirementPattern, type DashboardConfig } from "../src/config.ts";
 
 /** The config contract (#46, K-1, K-5). Files only; no network (P-6). */
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), "utf8");
-const chess = () => JSON.parse(read("../dashboard.config.json")) as DashboardConfig;
+const chess = () => JSON.parse(read("fixtures/config/chess-tutor.json")) as DashboardConfig;
 const withChange = (change: (c: Record<string, any>) => void) => {
   const c = chess() as unknown as Record<string, any>;
   change(c);
   return JSON.stringify(c);
 };
+
+describe("this repo's own dashboard.config.json", () => {
+  // The tests read chess-tutor's settings from test/fixtures/config/chess-tutor.json (#68), so the
+  // root config is checked here: it must pass validation in this repo and in any copy of it.
+  it.skipIf(!existsSync(DEFAULT_CONFIG_PATH))("passes validation", () => {
+    expect(() => loadConfig(DEFAULT_CONFIG_PATH)).not.toThrow();
+  });
+});
 
 describe("dashboard.config.json (chess-tutor)", () => {
   it("is valid and carries today's hardcoded values", () => {

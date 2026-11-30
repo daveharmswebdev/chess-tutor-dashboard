@@ -4,7 +4,7 @@ import { fetchAppEvents, type AppEventsInput } from "../../src/fetch/events.ts";
 import type { Glossary } from "../../src/fetch/progress.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
-const glossary = JSON.parse(readFileSync(new URL("../../glossary.json", import.meta.url), "utf8")) as Glossary;
+const glossary = JSON.parse(readFileSync(new URL("./fixtures/glossary-golden.json", import.meta.url), "utf8")) as Glossary;
 const label = (code: string) => glossary.events!.find((e) => e.code === code)!.label;
 
 const TOKEN = "ops-test-token-5f2c9a"; // fake, but must never surface anywhere (P-6)

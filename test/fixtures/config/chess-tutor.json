@@ -1,0 +1,42 @@
+{
+  "$schema": "./dashboard.config.schema.json",
+  "schemaVersion": 1,
+  "project": { "name": "Chess Tutor" },
+  "dashboard": {
+    "repo": "daveharmswebdev/chess-tutor-dashboard",
+    "branch": "main",
+    "timezone": "America/Chicago",
+    "mergeEvent": "chess-tutor-merged"
+  },
+  "app": {
+    "repo": "daveharmswebdev/chess-tutor",
+    "branch": "main",
+    "ciWorkflow": "CI",
+    "health": { "path": "/api/health", "reportsCommit": true },
+    "render": { "service": "chess-tutor" }
+  },
+  "board": {
+    "owner": "daveharmswebdev",
+    "ownerType": "user",
+    "number": 5,
+    "status": { "needsYou": "Needs you", "inProgress": "In Progress", "inReview": "In Review", "upNext": "Todo", "done": "Done" },
+    "fromClientLabel": "from-you",
+    "epicKind": "Epic",
+    "priorities": ["P0", "P1", "P2", "P3"]
+  },
+  "requirements": { "idPattern": "\\b(?:FR|NFR)-\\d+\\b" },
+  "clientNote": { "heading": "Client note" },
+  "modules": { "progress": true, "demo": true, "events": true, "usage": true, "uptime": true },
+  "glossary": { "mirror": { "repo": "daveharmswebdev/chess-tutor", "path": "docs/glossary.json" } },
+  "demo": { "workspace": "@chess-tutor/web", "command": "pnpm demo", "video": "apps/web/demo-output/demo.webm" },
+  "events": { "path": "/ops/events" },
+  "usage": { "path": "/ops/daily-stats", "pricing": "config/models.json" },
+  "uptime": { "provider": "uptimerobot", "monitorId": 804856909, "statusPage": "https://stats.uptimerobot.com/oCZnFjfe1c", "since": "2026-11-30" },
+  "page": {
+    "prTitleNote": "Plain-language client notes on every change are being added (chess-tutor #61). Until then this is the change's title.",
+    "upcoming": [
+      { "label": "Daily", "title": "Today's demo video", "text": "A short video of the live app each day, with the tutor catching a planned mistake.", "issue": 59, "untilSnapshotHas": "demo" },
+      { "label": "Daily", "title": "Usage and health", "text": "Games played, tutor replies, response times, errors and AI cost for the day.", "issue": 60, "untilSnapshotHas": "usage" }
+    ]
+  }
+}
