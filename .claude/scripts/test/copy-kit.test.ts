@@ -148,3 +148,30 @@ describe("copy-kit (#68, K-1, P-6)", () => {
     expect(readFileSync(join(dest, "src/page.ts"), "utf8")).toBe("uncommitted edit");
   });
 });
+
+describe("copy-kit --config (#69, K-1, K-5)", () => {
+  const real = readFileSync(new URL("../../../test/fixtures/config/my-team-is-better.json", import.meta.url), "utf8");
+
+  it("writes the committed config as the copy's dashboard.config.json, schema pointed at the copy", () => {
+    setup();
+    write(src, "configs/pilot.json", real);
+    commit("pilot config");
+    const dest = join(work, "copy");
+    copyKit({ repo: src, dest, config: "configs/pilot.json" });
+    const written = JSON.parse(readFileSync(join(dest, "dashboard.config.json"), "utf8"));
+    expect(written.$schema).toBe("./dashboard.config.schema.json");
+    expect({ ...written, $schema: undefined }).toEqual({ ...JSON.parse(real), $schema: undefined });
+  });
+
+  it("refuses a config that fails validation or isn't committed, before touching the copy", () => {
+    setup();
+    write(src, "configs/broken.json", JSON.stringify({ ...JSON.parse(real), board: { owner: "x" } }));
+    commit("broken config");
+    write(src, "configs/uncommitted.json", real);
+    const dest = join(work, "copy");
+    expect(() => copyKit({ repo: src, dest, config: "configs/broken.json" })).toThrow(/board/);
+    expect(existsSync(dest)).toBe(false);
+    expect(() => copyKit({ repo: src, dest, config: "configs/uncommitted.json" })).toThrow(/not committed/);
+    expect(existsSync(dest)).toBe(false);
+  });
+});

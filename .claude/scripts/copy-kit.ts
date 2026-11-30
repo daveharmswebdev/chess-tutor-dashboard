@@ -3,6 +3,11 @@
  *
  *   node --no-warnings .claude/scripts/copy-kit.ts <dest>              # copies HEAD
  *   node --no-warnings .claude/scripts/copy-kit.ts <dest> --ref <ref>
+ *   node --no-warnings .claude/scripts/copy-kit.ts <dest> --config test/fixtures/config/my-team-is-better.json
+ *
+ * --config writes that file (read from the same ref, so it too must be committed) as the copy's
+ * dashboard.config.json, after checking it with src/config.ts (#69). Its $schema is pointed at
+ * the copy's own schema. Without --config, a re-run keeps whatever config the copy has.
  *
  * The copy comes from `git archive`, so only committed files travel: untracked briefs, local
  * env files and anything else not in git never leak into the copy (P-6).
@@ -20,9 +25,11 @@
  * tests read HEAD. Exit 0 on success, 2 on a usage or setup error.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { parseConfig } from "../../src/config.ts";
 
 /**
  * Paths that belong to one project, not to the engine. The copy never receives chess-tutor's,
@@ -98,13 +105,27 @@ function checkEarlierCopy(target: string, dest: string): string[] {
     .map((p) => p.replace(/\/$/, ""));
 }
 
-export function copyKit({ repo, ref = "HEAD", dest }: { repo: string; ref?: string; dest: string }): void {
+export function copyKit({ repo, ref = "HEAD", dest, config }: { repo: string; ref?: string; dest: string; config?: string }): void {
   const target = resolve(dest);
   if (insideRepo(repo, target)) {
     throw new Error(`copy-kit: ${dest} is this repo or inside it; copy to a folder outside it.`);
   }
   const ignored = existsSync(target) && readdirSync(target).length > 0 ? checkEarlierCopy(target, dest) : [];
   const sha = execFileSync("git", ["-C", repo, "rev-parse", "--verify", `${ref}^{commit}`], { encoding: "utf8" }).trim();
+  let configText: string | undefined;
+  if (config !== undefined) {
+    // Checked before anything in dest is touched: a broken config stops the copy (K-5).
+    let raw: string;
+    try {
+      raw = gitIn(repo, "show", `${sha}:${config.replace(/^\.\//, "")}`);
+    } catch {
+      throw new Error(`copy-kit: ${config} is not committed at ${ref}; the config must be committed so the copy can be made again.`);
+    }
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if ("$schema" in parsed) parsed.$schema = "./dashboard.config.schema.json";
+    configText = `${JSON.stringify(parsed, null, 2)}\n`;
+    parseConfig(configText, config);
+  }
 
   mkdirSync(target, { recursive: true });
   clear(target, [...PROJECT_OWN, ...LOCAL_ONLY, ...ignored]);
@@ -116,20 +137,26 @@ export function copyKit({ repo, ref = "HEAD", dest }: { repo: string; ref?: stri
   );
   const x = spawnSync("tar", ["-x", "-C", target], { input: tar });
   if (x.status !== 0) throw new Error(`copy-kit: tar failed: ${x.stderr.toString().trim()}`);
+  if (configText !== undefined) writeFileSync(join(target, "dashboard.config.json"), configText);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  const args = process.argv.slice(2);
-  const i = args.indexOf("--ref");
-  const ref = i >= 0 ? args[i + 1] : "HEAD";
-  const dest = args.find((a, j) => !a.startsWith("--") && (i < 0 || j !== i + 1));
-  if (!dest || (i >= 0 && !ref)) {
-    console.error("usage: copy-kit.ts <dest> [--ref <ref>]");
+  let dest: string | undefined;
+  let ref = "HEAD";
+  let config: string | undefined;
+  try {
+    const { values, positionals } = parseArgs({ allowPositionals: true, options: { ref: { type: "string" }, config: { type: "string" } } });
+    if (positionals.length !== 1) throw new Error();
+    [dest] = positionals;
+    ref = values.ref ?? "HEAD";
+    config = values.config;
+  } catch {
+    console.error("usage: copy-kit.ts <dest> [--ref <ref>] [--config <committed config path>]");
     process.exit(2);
   }
   try {
     const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
-    copyKit({ repo, ref, dest });
+    copyKit({ repo, ref, dest: dest!, config });
     console.log(`copy-kit: ${ref} copied to ${resolve(dest)} (left out: ${PROJECT_OWN.join(", ")}).`);
   } catch (err) {
     console.error((err as Error).message);
