@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-02",
-  "generatedAt": "2026-12-02T13:02:36.300Z",
+  "generatedAt": "2026-12-02T22:04:02.479Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 46887186617",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46887186617"
+    "label": "Run 46980718650",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46980718650"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-02T13:02:36.703Z",
+      "checkedAt": "2026-12-02T22:04:02.852Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 152,
+      "ms": 396,
       "error": null
     },
     "deploy": {
@@ -32,22 +32,16 @@
       "commit": "1728ae54427a7c4fe80dde083a81ca25f9d84fbf"
     },
     "uptime": {
-      "checkedAt": "2026-12-02T13:02:36.300Z",
+      "checkedAt": "2026-12-02T22:04:02.479Z",
       "provider": "uptimerobot",
       "days": 3,
-      "stats": {
-        "ratio": 100,
-        "downtimeSeconds": 0,
-        "incidents": 0,
-        "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-12-02T13:02:36.300Z"
-      },
-      "unavailable": null,
+      "stats": null,
+      "unavailable": "The dashboard's access to the uptime monitor is not set up.",
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-01T13:02:36.300Z",
+    "windowStart": "2026-12-01T22:04:02.479Z",
     "shippedToday": [],
     "shippedThisWeek": [
       {
@@ -1179,7 +1173,22 @@
     "total": 41,
     "rule": "every-issue-done"
   },
-  "demo": null,
+  "demo": {
+    "outcome": "success",
+    "recordedAt": "2026-12-02T22:04:02.190Z",
+    "version": "1728ae54427a7c4fe80dde083a81ca25f9d84fbf",
+    "versionUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1728ae54427a7c4fe80dde083a81ca25f9d84fbf",
+    "step": null,
+    "videoUrl": "https://github.com/daveharmswebdev/chess-tutor-dashboard/releases/download/demos/demo-2026-12-02.mp4",
+    "run": {
+      "label": "Run 46980718650",
+      "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/46980718650"
+    },
+    "planned": {
+      "at": "2026-12-02T22:00:00.000Z",
+      "late": false
+    }
+  },
   "demoPlannedAt": "2026-12-02T22:00:00.000Z",
   "glossarySource": {
     "repo": "daveharmswebdev/chess-tutor",
@@ -1188,17 +1197,24 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-02T13:02:37.427Z",
-    "events": [],
+    "checkedAt": "2026-12-02T22:04:04.215Z",
+    "events": [
+      {
+        "at": "2026-12-02T13:59:30.839Z",
+        "code": "tutor.reply",
+        "label": "The tutor answered a question",
+        "latencyMs": 9047
+      }
+    ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-02T13:02:36.300Z",
+    "checkedAt": "2026-12-02T22:04:02.479Z",
     "stats": {
       "version": 1,
       "date": "2026-12-01",
-      "generatedAt": "2026-12-02T13:02:37.625Z",
+      "generatedAt": "2026-12-02T22:04:04.396Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
