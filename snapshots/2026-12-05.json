@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-05",
-  "generatedAt": "2026-12-05T13:02:24.581Z",
+  "generatedAt": "2026-12-05T22:04:45.764Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47522783205",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47522783205"
+    "label": "Run 47574536609",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47574536609"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-05T13:02:25.066Z",
+      "checkedAt": "2026-12-05T22:04:45.973Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 171,
+      "ms": 69,
       "error": null
     },
     "deploy": {
@@ -32,22 +32,16 @@
       "commit": "1728ae54427a7c4fe80dde083a81ca25f9d84fbf"
     },
     "uptime": {
-      "checkedAt": "2026-12-05T13:02:24.581Z",
+      "checkedAt": "2026-12-05T22:04:45.764Z",
       "provider": "uptimerobot",
       "days": 6,
-      "stats": {
-        "ratio": 100,
-        "downtimeSeconds": 0,
-        "incidents": 0,
-        "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-12-05T13:02:24.581Z"
-      },
-      "unavailable": null,
+      "stats": null,
+      "unavailable": "The dashboard's access to the uptime monitor is not set up.",
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-04T13:02:24.581Z",
+    "windowStart": "2026-12-04T22:04:45.764Z",
     "shippedToday": [],
     "shippedThisWeek": [
       {
@@ -94,120 +88,6 @@
         "clientNote": "The daily usage numbers now say how many AI requests could not be priced, so a cost figure that's too low no longer looks like the full bill.",
         "requirements": [
           "FR-29"
-        ]
-      },
-      {
-        "number": 114,
-        "title": "Choose the bot's strength before each game (#84)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/114",
-        "mergedAt": "2026-11-28T20:18:35Z",
-        "clientNote": "You can now choose how strong the bot is, from beginner (500) to master (2500), before each new game, and the game shows the strength it is being played at.",
-        "requirements": [
-          "FR-1",
-          "NFR-14"
-        ]
-      },
-      {
-        "number": 113,
-        "title": "Every issue says which features it builds, so progress counts work, not mentions (#112)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/113",
-        "mergedAt": "2026-11-28T20:16:24Z",
-        "clientNote": "Every task on the board now says exactly which features it builds, so the dashboard's progress panel can count real work instead of every passing mention.",
-        "requirements": [
-          "FR-27",
-          "FR-30",
-          "NFR-18",
-          "FR-1",
-          "NFR-3",
-          "FR-9",
-          "NFR-2",
-          "NFR-12",
-          "NFR-13",
-          "FR-26"
-        ]
-      },
-      {
-        "number": 111,
-        "title": "Glossary wording is re-checked whenever a requirement is reworded (#110)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/111",
-        "mergedAt": "2026-11-28T19:43:03Z",
-        "clientNote": "The feature descriptions on the dashboard are now automatically re-checked whenever a requirement changes, so they can't quietly go out of date.",
-        "requirements": [
-          "NFR-18",
-          "FR-7"
-        ]
-      },
-      {
-        "number": 108,
-        "title": "Key-moment logs show near misses: how much a quiet move lost (#106)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/108",
-        "mergedAt": "2026-11-28T19:15:53Z",
-        "clientNote": "The activity log now shows how close an ordinary move came to being a key moment, so you can tell whether the coaching thresholds feel right.",
-        "requirements": [
-          "FR-6",
-          "FR-7",
-          "FR-10",
-          "NFR-17"
-        ]
-      },
-      {
-        "number": 109,
-        "title": "Engine and opening-database timing in the logs (#104)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/109",
-        "mergedAt": "2026-11-28T17:38:43Z",
-        "clientNote": "When the bot or the tutor feels slow, the activity log now shows whether Stockfish or the Lichess opening database is the cause.",
-        "requirements": [
-          "NFR-2",
-          "NFR-12",
-          "NFR-17"
-        ]
-      },
-      {
-        "number": 107,
-        "title": "See every bot move and the numbers behind each key moment in the logs",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/107",
-        "mergedAt": "2026-11-28T17:05:15Z",
-        "clientNote": "The app's activity log now explains every bot move and every coaching moment with the numbers behind it.",
-        "requirements": [
-          "FR-2",
-          "FR-3",
-          "NFR-3",
-          "FR-4",
-          "FR-6",
-          "FR-7",
-          "NFR-17",
-          "FR-10"
-        ]
-      },
-      {
-        "number": 105,
-        "title": "Health checks no longer flood the app's logs",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/105",
-        "mergedAt": "2026-11-28T17:01:30Z",
-        "clientNote": "The app's activity log now shows what happens in games instead of being filled with routine health checks.",
-        "requirements": []
-      },
-      {
-        "number": 99,
-        "title": "Search the live app's logs in Grafana Cloud (#81)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/99",
-        "mergedAt": "2026-11-28T15:28:43Z",
-        "clientNote": "The app's logs can now be searched in a private monitoring tool, so problems are found and fixed faster.",
-        "requirements": [
-          "NFR-17",
-          "NFR-12"
-        ]
-      },
-      {
-        "number": 98,
-        "title": "A Hint you asked for is never replaced by a later key moment (#96)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/98",
-        "mergedAt": "2026-11-28T15:21:48Z",
-        "clientNote": "When you ask for a hint, the tutor now keeps answering that hint instead of switching to a different topic a moment later.",
-        "requirements": [
-          "FR-8",
-          "FR-6",
-          "FR-7"
         ]
       }
     ],
@@ -1124,7 +1004,22 @@
     "total": 41,
     "rule": "every-issue-done"
   },
-  "demo": null,
+  "demo": {
+    "outcome": "success",
+    "recordedAt": "2026-12-05T22:04:45.413Z",
+    "version": "1728ae54427a7c4fe80dde083a81ca25f9d84fbf",
+    "versionUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/1728ae54427a7c4fe80dde083a81ca25f9d84fbf",
+    "step": null,
+    "videoUrl": "https://github.com/daveharmswebdev/chess-tutor-dashboard/releases/download/demos/demo-2026-12-05.mp4",
+    "run": {
+      "label": "Run 47574536609",
+      "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47574536609"
+    },
+    "planned": {
+      "at": "2026-12-05T22:00:00.000Z",
+      "late": false
+    }
+  },
   "demoPlannedAt": "2026-12-05T22:00:00.000Z",
   "glossarySource": {
     "repo": "daveharmswebdev/chess-tutor",
@@ -1133,17 +1028,17 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-05T13:02:25.707Z",
+    "checkedAt": "2026-12-05T22:04:46.687Z",
     "events": [],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-05T13:02:24.581Z",
+    "checkedAt": "2026-12-05T22:04:45.764Z",
     "stats": {
       "version": 1,
       "date": "2026-12-04",
-      "generatedAt": "2026-12-05T13:02:25.866Z",
+      "generatedAt": "2026-12-05T22:04:46.768Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
