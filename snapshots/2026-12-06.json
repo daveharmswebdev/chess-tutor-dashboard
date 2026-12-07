@@ -1,54 +1,64 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-06",
-  "generatedAt": "2026-12-07T02:23:38.661Z",
+  "generatedAt": "2026-12-07T02:32:58.716Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47735217123",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47735217123"
+    "label": "Run 47736288157",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47736288157"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-07T02:23:38.991Z",
+      "checkedAt": "2026-12-07T02:32:59.096Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 151,
+      "ms": 222,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe",
-      "commitMessage": "Bot and You rows fit a 320 px phone; pill and dot easier to perceive (#125) (#133)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe",
-      "finishedAt": "2026-12-07T02:04:06.582427Z"
+      "commit": "babf003b2b8ffcb2384d48f0da69099af7c067ec",
+      "commitMessage": "A few rare moments are still lost across a restart or refresh (#134)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/babf003b2b8ffcb2384d48f0da69099af7c067ec",
+      "finishedAt": "2026-12-07T02:26:01.430182Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47732706319",
-      "finishedAt": "2026-12-07T02:02:43Z",
-      "commit": "b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47735204073",
+      "finishedAt": "2026-12-07T02:24:28Z",
+      "commit": "babf003b2b8ffcb2384d48f0da69099af7c067ec"
     },
     "uptime": {
-      "checkedAt": "2026-12-07T02:23:38.661Z",
+      "checkedAt": "2026-12-07T02:32:58.716Z",
       "provider": "uptimerobot",
       "days": 7,
       "stats": {
-        "ratio": 100,
-        "downtimeSeconds": 0,
-        "incidents": 0,
+        "ratio": 99.94682246750747,
+        "downtimeSeconds": 304,
+        "incidents": 1,
         "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-12-07T02:23:38.661Z"
+        "to": "2026-12-07T02:32:58.716Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-06T02:23:38.661Z",
+    "windowStart": "2026-12-06T02:32:58.716Z",
     "shippedToday": [
+      {
+        "number": 135,
+        "title": "Wiki: a game survives a refresh, a restart or an update",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/135",
+        "mergedAt": "2026-12-07T02:32:14Z",
+        "clientNote": "The wiki has its first page: your game survives a refresh, a restart or an update, and how we know.",
+        "requirements": [
+          "NFR-14"
+        ]
+      },
       {
         "number": 134,
         "title": "A few rare moments are still lost across a restart or refresh",
@@ -906,6 +916,7 @@
         "label": "A game survives a refresh, restart or update",
         "state": "in-progress",
         "prs": [
+          135,
           134,
           114,
           93,
@@ -1090,7 +1101,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-07T02:23:39.938Z",
+    "checkedAt": "2026-12-07T02:32:59.893Z",
     "events": [
       {
         "at": "2026-12-07T00:34:32.690Z",
@@ -1119,17 +1130,24 @@
         "label": "A new version of the app went live",
         "commit": "b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe",
         "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe"
+      },
+      {
+        "at": "2026-12-07T02:25:56.059Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "babf003b2b8ffcb2384d48f0da69099af7c067ec",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/babf003b2b8ffcb2384d48f0da69099af7c067ec"
       }
     ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-07T02:23:38.661Z",
+    "checkedAt": "2026-12-07T02:32:58.716Z",
     "stats": {
       "version": 1,
       "date": "2026-12-05",
-      "generatedAt": "2026-12-07T02:23:40.188Z",
+      "generatedAt": "2026-12-07T02:33:00.211Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
