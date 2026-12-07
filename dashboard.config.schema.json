@@ -90,7 +90,8 @@
       "additionalProperties": false,
       "required": ["idPattern"],
       "properties": {
-        "idPattern": { "type": "string", "minLength": 1, "description": "Regular expression (no slashes or flags) for requirement IDs in PR and issue text, e.g. \"\\\\b(?:FR|NFR)-\\\\d+\\\\b\"." }
+        "idPattern": { "type": "string", "minLength": 1, "description": "Regular expression (no slashes or flags) for requirement IDs in PR and issue text, e.g. \"\\\\b(?:FR|NFR)-\\\\d+\\\\b\"." },
+        "issueLine": { "type": "string", "pattern": "^[A-Za-z][A-Za-z -]*$", "description": "Label of the one line in an issue's body that lists the requirement IDs it works on, e.g. \"Implements\" for \"Implements: FR-3, NFR-3\" (or \"none\"). Progress then counts only those (#43). Absent: every ID an issue mentions counts." }
       }
     },
     "clientNote": {

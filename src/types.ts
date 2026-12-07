@@ -239,5 +239,7 @@ export interface Progress {
   // How `state` was decided. Absent (older snapshots): "shipped" once a merged PR names the ID.
   // "every-issue-done": "shipped" only when every chess-tutor board issue naming the ID has
   // Status "Done"; "in-progress" when some do; "not-started" when none do or there are none (#4).
-  rule?: "every-issue-done";
+  // "every-building-issue-done" (#43): the same, but an issue counts only for the IDs on its own
+  // config.requirements.issueLine line ("Implements: FR-3, NFR-3"); mentions elsewhere are ignored.
+  rule?: "every-issue-done" | "every-building-issue-done";
 }
