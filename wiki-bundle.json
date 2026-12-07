@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "commit": "78ae4b4ee6723771f2f5fbdf9c1318c44ac72ed1",
+  "commit": "948d68abd2c6d43cf80f6f779c741c207bbcb7ce",
   "pages": [
     {
       "slug": "game-survival",
@@ -12,7 +12,7 @@
       "state": "kept",
       "status": "current",
       "changed": [],
-      "freshness": "Current as of 78ae4b4, affirmed 6 Dec 2026 by The owner",
+      "freshness": "Current as of 948d68a, affirmed 6 Dec 2026 by The owner",
       "affirmed": {
         "by": "The owner",
         "at": "2026-12-06",
@@ -28,6 +28,23 @@
           "pr:134": "MERGED",
           "issue:8": "OPEN"
         }
+      },
+      "sections": {
+        "carries-on": [
+          "requirement:NFR-14",
+          "issue:47",
+          "pr:48",
+          "file:apps/web/test/survival.test.ts"
+        ],
+        "tested": [
+          "file:apps/web/e2e/refresh.spec.ts",
+          "file:apps/server/test/rare-moments.test.ts",
+          "pr:134"
+        ],
+        "chat": [
+          "requirement:NFR-14",
+          "issue:8"
+        ]
       },
       "markdown": "# A game survives a refresh, a restart or an update: kept\n\nIf you refresh the page, or the app restarts or is updated, your game carries on where you left it. We know this from tests that restart the app at chosen moments, not at every possible one. The promise also covers chatting with the tutor, which isn't built yet.\n\n## If you refresh the page, or the app restarts or is updated, your game carries on where you left it\n<!-- section: carries-on -->\n\nWe made this promise on 15 November 2026. That day the owner found that an update had restarted the app mid-game, and the game couldn't be continued.\n\nNow every move and every tutor message is saved before the app confirms it. When the app starts again, it picks up the game in progress. If the bot or the tutor was about to answer, it's asked again. Each game also has its own web address, and opening it brings back the board, the moves and the tutor's question.\n\nWhile the app can't be reached, the page says \"Reconnecting…\", locks the board and keeps trying. If the connection drops just as you move, the page warns you that the move may not have arrived and that you may need to play it again.\n\n## We know this from tests that restart the app at chosen moments, not at every possible one\n<!-- section: tested -->\n\nOne test plays in a real browser, refreshes the page, checks that the moves are the same and plays on. Others shut the app down partway through a game and start it again. They cover rare moments that used to be lost:\n\n- The app was still deciding whether your last move deserved a comment from the tutor. It now finishes deciding.\n- Your second try at a move was still being graded when the game ended. It now gets its grade.\n\nA crash at every possible moment hasn't been tested. We also know of one weak spot: a damaged saved game could cause a healthy one to be ended. The app never writes a damaged one itself.\n\n## The promise also covers chatting with the tutor, which isn't built yet\n<!-- section: chat -->\n\nYou'll be able to ask the tutor anything about your game, and those conversations are meant to survive too. Until the chat exists, there's nothing to save. It's open as issue 8.\n"
     }
