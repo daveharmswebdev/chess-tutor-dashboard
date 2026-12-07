@@ -83,7 +83,7 @@ verify: git diff == files_changed · re-run gate · look at output · secrets gr
 | `edit_denied` | guard-edit-scope |
 | `agent_complete` (contract verdict; tokens and duration only for foreground runs) | post-agent |
 | `coordinator_verdict` | the coordinator, by hand (accepted / rejected / re-delegated / review), with `tokens` and `duration_ms` from the spoke's completion notification |
-| `shipped` | the coordinator, at the end of `/ship` |
+| `shipped` | the coordinator, at the end of `/land` |
 
 Briefs are kept in `.claude/orchestration/briefs/` (tracked), so every round can be replayed.
 Start one with `node --no-warnings .claude/scripts/new-brief.ts <agent> <slug> --scratch <dir>`;
@@ -107,7 +107,7 @@ chess-tutor's board (project 5), never this one.
 | `/orient` | A read-only snapshot (forked agent): pipeline and live-page health first, then in flight, landed, READY, blocked, untracked gaps |
 | `/triage` | Files gaps and findings as readable issues: deduped, clustered, on the board, with blocked-by links; routes chess-tutor work to chess-tutor |
 | `/delegate` | One issue, one spoke: claim, contract first, brief, launch, verify |
-| `/ship` | A PR written for the user (with a client note), CI green, squash merge, board to Done, deploy and live-page check, worktree cleanup |
+| `/land` | A PR written for the user (with a client note), CI green, squash merge, board to Done, deploy and live-page check, worktree cleanup |
 | `/retro` | Reviews the workflow from the log and ledger; at most 3 evidence-backed changes for the user to approve |
 
 Scripts: `.claude/scripts/board.ts` (set Status, Kind and Priority; P0/P1 need the user's

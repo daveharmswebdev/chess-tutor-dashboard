@@ -2,7 +2,7 @@
  * Put an issue on its project board and set its Status, Kind and Priority. The board is the
  * user's view of progress. Issues labelled `kit` (the client-dashboard kit, kit-plan.md) go to
  * board 7 (github.com/users/daveharmswebdev/projects/7); everything else to board 6, the Chess
- * Tutor Dashboard board. The label decides, so /triage, /ship and /cycle never pick the board.
+ * Tutor Dashboard board. The label decides, so /triage, /land and /cycle never pick the board.
  *
  *   node .claude/scripts/board.ts 12 --kind Feature --status Todo
  *   node .claude/scripts/board.ts 12 --status "In Progress"
