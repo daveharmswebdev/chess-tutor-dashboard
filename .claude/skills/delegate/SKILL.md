@@ -115,7 +115,7 @@ The hooks have already checked the shape, and `post-agent` tells you the verdict
   (`git diff <base>..<head>`).
 - Round 2 on the same branch: render a fresh brief (`round + 1`, `base_sha` = the spoke's
   last commit) and send it with SendMessage to the same spoke, which keeps its worktree.
-- Then `/ship <n>`.
+- Then `/land <n>`.
 
 ## 7. Record
 

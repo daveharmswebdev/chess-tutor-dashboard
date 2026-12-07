@@ -1,10 +1,10 @@
 ---
-name: ship
+name: land
 description: Take a verified dashboard spoke round from its worktree branch to merged main — PR written for the user (Closes #n), board to In Review, green CI, squash merge, board to Done, confirm the Render deploy and the live page, release the claim, and clean up the worktree. Used by /delegate and /cycle after verification passes.
 argument-hint: "[issue-number]"
 ---
 
-# Ship
+# Land
 
 Arguments: `$ARGUMENTS`. Run this only after `/delegate` step 6 has verified the round:
 `git diff` matches `files_changed`, the gate was re-run green, the output was looked at,
