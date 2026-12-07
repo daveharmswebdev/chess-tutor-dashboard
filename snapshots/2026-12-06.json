@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-06",
-  "generatedAt": "2026-12-07T01:09:48.167Z",
+  "generatedAt": "2026-12-07T01:41:36.110Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47727115543",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47727115543"
+    "label": "Run 47730605662",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47730605662"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-07T01:09:48.518Z",
+      "checkedAt": "2026-12-07T01:41:36.418Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 167,
+      "ms": 252,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "e4baa088599591ea8e0118464de4f3df97fe892b",
-      "commitMessage": "wiki-agent spoke and packages/wiki scaffold for the living wiki (#127, ADR-008)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/e4baa088599591ea8e0118464de4f3df97fe892b",
-      "finishedAt": "2026-12-07T00:34:35.859495Z"
+      "commit": "ecdb04fa7787c45f5c7a7f867e26feccfaa499bf",
+      "commitMessage": "Wiki pages that know whether they're still true (#127) (#131)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/ecdb04fa7787c45f5c7a7f867e26feccfaa499bf",
+      "finishedAt": "2026-12-07T01:12:14.454578Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47722958961",
-      "finishedAt": "2026-12-07T00:33:07Z",
-      "commit": "e4baa088599591ea8e0118464de4f3df97fe892b"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47727105670",
+      "finishedAt": "2026-12-07T01:11:00Z",
+      "commit": "ecdb04fa7787c45f5c7a7f867e26feccfaa499bf"
     },
     "uptime": {
-      "checkedAt": "2026-12-07T01:09:48.167Z",
+      "checkedAt": "2026-12-07T01:41:36.110Z",
       "provider": "uptimerobot",
       "days": 7,
       "stats": {
@@ -40,15 +40,26 @@
         "downtimeSeconds": 0,
         "incidents": 0,
         "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-12-07T01:09:48.167Z"
+        "to": "2026-12-07T01:41:36.110Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-06T01:09:48.167Z",
+    "windowStart": "2026-12-06T01:41:36.110Z",
     "shippedToday": [
+      {
+        "number": 132,
+        "title": "Agree, amend or deny wiki pages at the end of each cycle (#128)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/132",
+        "mergedAt": "2026-12-07T01:40:54Z",
+        "clientNote": "Each wiki page is now shown to the owner for approval before it's published, so the wiki only says what the business has agreed to.",
+        "requirements": [
+          "FR-3",
+          "FR-4"
+        ]
+      },
       {
         "number": 131,
         "title": "Wiki pages that know whether they're still true (#127)",
@@ -242,6 +253,7 @@
         "label": "After the opening, the bot plays at the strength you chose",
         "state": "in-progress",
         "prs": [
+          132,
           131,
           107,
           97,
@@ -268,6 +280,7 @@
         "label": "Legal moves only, a move list, and takebacks",
         "state": "shipped",
         "prs": [
+          132,
           107,
           49,
           25,
@@ -1050,7 +1063,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-07T01:09:49.239Z",
+    "checkedAt": "2026-12-07T01:41:37.472Z",
     "events": [
       {
         "at": "2026-12-07T00:34:32.690Z",
@@ -1058,17 +1071,24 @@
         "label": "A new version of the app went live",
         "commit": "e4baa088599591ea8e0118464de4f3df97fe892b",
         "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/e4baa088599591ea8e0118464de4f3df97fe892b"
+      },
+      {
+        "at": "2026-12-07T01:12:10.726Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "ecdb04fa7787c45f5c7a7f867e26feccfaa499bf",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/ecdb04fa7787c45f5c7a7f867e26feccfaa499bf"
       }
     ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-07T01:09:48.167Z",
+    "checkedAt": "2026-12-07T01:41:36.110Z",
     "stats": {
       "version": 1,
       "date": "2026-12-05",
-      "generatedAt": "2026-12-07T01:09:49.518Z",
+      "generatedAt": "2026-12-07T01:41:37.689Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
