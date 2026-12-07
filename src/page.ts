@@ -370,11 +370,12 @@ function progress(s: Snapshot, p: Progress, n: string, promises?: RenderOptions[
   const pct = (n: number) => (p.total ? (100 * n) / p.total : 0);
   const groups = [...new Set(p.requirements.map((r) => r.group))];
   const repoUrl = `https://github.com/${s.repo}`;
-  const everyIssueDone = p.rule === "every-issue-done";
+  const everyBuildingIssueDone = p.rule === "every-building-issue-done";
+  const everyIssueDone = p.rule === "every-issue-done" || everyBuildingIssueDone;
   const row = (r: RequirementProgress) => {
     const mark = r.state === "shipped" ? "●" : r.state === "in-progress" ? "◐" : "○";
-    // Evidence matches the rule that decided the state: done board issues under "every-issue-done",
-    // merged PRs for older snapshots (P-1, O-4).
+    // Evidence matches the rule that decided the state: done board issues under "every-issue-done" and
+    // "every-building-issue-done" (#43), merged PRs for older snapshots (P-1, O-4).
     const done = everyIssueDone ? (r.doneIssues ?? []) : r.prs;
     const path = everyIssueDone ? "issues" : "pull";
     const refs = [
@@ -402,7 +403,9 @@ function progress(s: Snapshot, p: Progress, n: string, promises?: RenderOptions[
           <span class="bar-shipped" style="width:${pct(p.shipped)}%"></span><span class="bar-inprog" style="width:${pct(p.inProgress)}%"></span>
         </div>
         <p class="legend"><span class="key key-shipped"></span>${p.shipped} shipped <span class="key key-inprog"></span>${p.inProgress} in progress <span class="key"></span>${p.total - p.shipped - p.inProgress} not started</p>
-        <p class="fine">${everyIssueDone
+        <p class="fine">${everyBuildingIssueDone
+          ? "A feature counts as done once every issue that builds it is marked Done on the project board. Issues that only mention it don't count. If new work is added to a done feature, it goes back to in progress."
+          : everyIssueDone
           ? "A feature counts as done once every issue for it is marked Done on the project board. If new work is added to a done feature, it goes back to in progress."
           : "A feature counts once a released change names it. Some will still have more to come."}</p>
       </div>

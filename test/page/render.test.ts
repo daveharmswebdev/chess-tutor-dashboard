@@ -141,6 +141,7 @@ describe("renderPage stale warning (#3, P-2, P-7, D-1)", () => {
 describe("progress fine print and evidence links follow Progress.rule (D-3, P-1, P-4, O-4, #4)", () => {
   const OLD_LINE = "A feature counts once a released change names it. Some will still have more to come.";
   const NEW_LINE = "A feature counts as done once every issue for it is marked Done on the project board. If new work is added to a done feature, it goes back to in progress.";
+  const BUILDING_LINE = "A feature counts as done once every issue that builds it is marked Done on the project board. Issues that only mention it don't count. If new work is added to a done feature, it goes back to in progress.";
   const panel = (html: string) => {
     const at = html.indexOf("Against the <em>plan</em>");
     const start = html.lastIndexOf("<section", at);
@@ -198,10 +199,43 @@ describe("progress fine print and evidence links follow Progress.rule (D-3, P-1,
     expect(reqRow(html, "FR-1")).toContain(`<span class="refs"></span>`);
   });
 
+  const everyBuildingIssueDone = (): Snapshot => {
+    const s = everyIssueDone();
+    s.progress!.rule = "every-building-issue-done";
+    return s;
+  };
+
+  it("with rule every-building-issue-done, prints the owner's sentence word for word and neither older line (#43)", () => {
+    const html = panel(renderPage(everyBuildingIssueDone(), ["2026-11-16"], true));
+    expect(html).toContain(`<p class="fine">${BUILDING_LINE}</p>`);
+    expect(html).not.toContain(NEW_LINE);
+    expect(html).not.toContain(OLD_LINE);
+  });
+
+  it("with rule every-building-issue-done, links done issues, never PRs (#43)", () => {
+    const html = panel(renderPage(everyBuildingIssueDone(), ["2026-11-16"], true));
+    expect(html).not.toContain("/pull/");
+    for (const n of [5, 6, 23]) expect(reqRow(html, "FR-1")).toContain(link(`issues/${n}`, `#${n}`));
+  });
+
+  it("with rule every-building-issue-done, only the sentence differs from every-issue-done (#43)", () => {
+    const building = renderPage(everyBuildingIssueDone(), ["2026-11-16"], true);
+    const every = renderPage(everyIssueDone(), ["2026-11-16"], true);
+    expect(every).not.toContain(BUILDING_LINE);
+    expect(building).toBe(every.replace(NEW_LINE, BUILDING_LINE));
+  });
+
+  it("with rule every-building-issue-done but doneIssues missing on a row, renders without crashing (#43, O-4)", () => {
+    const s = everyBuildingIssueDone();
+    delete s.progress!.requirements[0]!.doneIssues;
+    expect(reqRow(panel(renderPage(s, ["2026-11-16"], true)), "FR-1")).toContain(`<span class="refs"></span>`);
+  });
+
   it("without a rule (older snapshots), keeps the old line and PR links", () => {
     const html = panel(renderPage(fixture(), ["2026-11-16"], true));
     expect(html).toContain(`<p class="fine">${OLD_LINE}</p>`);
     expect(html).not.toContain(NEW_LINE);
+    expect(html).not.toContain(BUILDING_LINE);
     expect(reqRow(html, "FR-1")).toContain(`<span class="refs">${link("pull/25", "#25")} ${link("pull/24", "#24")} ${link("pull/19", "#19")}</span>`);
   });
 });
