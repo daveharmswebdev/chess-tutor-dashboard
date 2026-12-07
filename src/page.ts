@@ -1,14 +1,19 @@
 import { loadConfig, type DashboardConfig } from "./config.ts";
 import type { AppEvent, BoardItem, Demo, Progress, RequirementProgress, ShippedPr, Snapshot, Uptime, UsageCounts } from "./types.ts";
 
-const esc = (s: string | number | null | undefined) =>
+export const esc = (s: string | number | null | undefined) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /**
  * Config wording, word for word (P-1), made HTML-safe. An apostrophe stays raw so today's wording
  * renders as it always has; that is safe because every attribute in the page is double-quoted.
  */
-const cfg = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+export const cfg = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** The design system's fonts, shared with the wiki. */
+export const FONT_LINKS = `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap">`;
 
 /** The repo's own config, read once on first use. */
 let defaultConfig: DashboardConfig | undefined;
@@ -361,7 +366,7 @@ function work(s: Snapshot, n: string): string {
 }
 
 /** Progress vs plan (D-3). Only rendered when the snapshot carries progress (#49, O-4). */
-function progress(s: Snapshot, p: Progress, n: string): string {
+function progress(s: Snapshot, p: Progress, n: string, promises?: RenderOptions["promiseLinks"]): string {
   const pct = (n: number) => (p.total ? (100 * n) / p.total : 0);
   const groups = [...new Set(p.requirements.map((r) => r.group))];
   const repoUrl = `https://github.com/${s.repo}`;
@@ -380,7 +385,8 @@ function progress(s: Snapshot, p: Progress, n: string): string {
       ...[...r.openIssues.filter((n) => r.closedIssues?.includes(n)), ...r.openIssues.filter((n) => !r.closedIssues?.includes(n))].slice(0, 2).map((n) => a(`${repoUrl}/issues/${n}`, `#${n} ${r.closedIssues?.includes(n) ? "closed" : "open"}`)),
       ...(r.openIssues.length > 2 ? [`<span class="mono-label">+${r.openIssues.length - 2}</span>`] : []),
     ].join(" ");
-    return `<li class="req ${r.state}"><span class="mark" aria-hidden="true">${mark}</span><span>${esc(r.label)} <span class="rid">${esc(r.id)}</span></span><span class="refs">${refs}</span></li>`;
+    const promise = (promises?.get(r.id) ?? []).map((slug) => ` <a href="/wiki/${esc(slug)}" class="promise-link">Promise</a>`).join("");
+    return `<li class="req ${r.state}"><span class="mark" aria-hidden="true">${mark}</span><span>${esc(r.label)} <span class="rid">${esc(r.id)}</span>${promise}</span><span class="refs">${refs}</span></li>`;
   };
   const group = (g: string) => {
     const rs = p.requirements.filter((r) => r.group === g);
@@ -452,6 +458,8 @@ export interface RenderOptions {
   latestVideo?: LatestVideo;
   /** The dashboard config (#48, K-1). Absent: the repo's own dashboard.config.json. */
   config?: DashboardConfig;
+  /** Requirement ID to the slugs of its wiki pages (#74, D-3). Absent: no row links to the wiki. */
+  promiseLinks?: ReadonlyMap<string, readonly string[]>;
 }
 
 /** Strictly more than 26 hours: two missed runs of the twice-daily Snapshot Action (#3). */
@@ -480,6 +488,7 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
   const config = opts.config ?? repoConfig();
   const { repo: dashRepo, branch: dashBranch } = config.dashboard;
   const project = cfg(config.project.name);
+  const wiki = config.modules.wiki === true;
   // Shipped is 01; the sections after it are numbered in render order, so an optional one shifts the rest.
   let section = 1;
   const num = () => String(++section).padStart(2, "0");
@@ -490,9 +499,7 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${project} · Daily status</title>
 <meta name="theme-color" content="#161228">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;700&display=swap">
+${FONT_LINKS}
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -500,7 +507,8 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
 <header class="topbar">
   <div class="container topbar-inner">
     <img src="/logo.svg" alt="FortyAU" class="logo" width="88" height="21">
-    <span class="mono-label topbar-title">Client status</span>
+    <span class="mono-label topbar-title">Client status</span>${wiki ? `
+    <a href="/wiki" class="mono-label topbar-link">The wiki</a>` : ""}
     <span class="mono-label topbar-time">Updated ${esc(time(s.generatedAt, tz))}</span>
   </div>
 </header>
@@ -522,7 +530,7 @@ export function renderPage(s: Snapshot, history: string[], isLatest: boolean, no
     ${appEvents(s, num())}`}${s.usage === undefined ? "" : `
     ${usage(s, num())}`}
     ${work(s, num())}${s.progress === undefined ? "" : `
-    ${progress(s, s.progress, num())}`}${comingNext(s, num, config.page.upcoming)}
+    ${progress(s, s.progress, num(), wiki ? opts.promiseLinks : undefined)}`}${comingNext(s, num, config.page.upcoming)}
   </div>
 </main>
 <footer class="footer">

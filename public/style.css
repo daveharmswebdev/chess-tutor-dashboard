@@ -5,6 +5,8 @@
 .topbar-inner { display: flex; align-items: center; gap: var(--space-lg); height: 56px; }
 .logo { display: block; height: 21px; width: auto; }
 .topbar-title { padding-left: var(--space-lg); border-left: 1px solid var(--border-hard); }
+.topbar-link { white-space: nowrap; padding-block: var(--space-md); color: var(--text-2); }
+.topbar-link:hover { color: var(--star); }
 .topbar-time { margin-left: auto; }
 
 /* Hero */
@@ -110,6 +112,7 @@
 .req.not-started { color: var(--text-muted); }
 .rid { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; color: var(--text-muted); margin-left: 4px; }
 .refs { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.promise-link { font-size: 13px; white-space: nowrap; margin-left: 4px; }
 
 /* Footer */
 .footer { background: var(--void); border-top: 1px solid var(--border); padding-block: var(--space-3xl) var(--space-2xl); }
@@ -128,6 +131,7 @@
 }
 @media (max-width: 520px) {
   .topbar-title { display: none; }
+  .topbar-inner { gap: var(--space-md); }
   .hero { padding-block: var(--space-2xl); }
   .metric { padding: var(--space-md); }
   .row { grid-template-columns: 40px 1fr; }

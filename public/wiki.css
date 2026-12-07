@@ -1,0 +1,92 @@
+/* The wiki (#74, D-9): reading first. Built on tokens.css (see DESIGN.md); shares nothing with the dashboard's style.css. */
+
+.container { max-width: var(--container-narrow); }
+
+/* Bar */
+.wiki-bar { border-bottom: 1px solid var(--border); }
+.wiki-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 56px; }
+.wiki-bar nav { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-lg); }
+.wiki-bar nav a { padding-block: var(--space-sm); font-size: 14px; color: var(--text-2); }
+.wiki-bar nav a:hover { color: var(--star); }
+.wiki-name { white-space: nowrap; }
+
+main { padding-block: var(--space-4xl) var(--space-5xl); overflow-wrap: anywhere; }
+h1 { line-height: 1.06; text-wrap: balance; }
+
+/* List */
+.wiki-lede { margin-top: var(--space-md); font-size: 18px; line-height: 1.7; color: var(--text-2); }
+.promises { list-style: none; margin: var(--space-3xl) 0 0; padding: 0; border-top: 1px solid var(--border); }
+.promise { padding-block: var(--space-xl); border-bottom: 1px solid var(--border); }
+.promise h2 { line-height: 1.2; }
+.promise h2 a { text-decoration-thickness: 1px; }
+.state { display: inline-block; margin-top: var(--space-md); padding: 2px 10px; font-family: var(--font-mono); font-size: 13px; color: var(--text-2); border: 1px solid var(--border-hard); border-radius: var(--radius-sm); }
+.state-kept { color: var(--good); background: var(--good-dim); }
+.state-at-risk { color: var(--bad); background: var(--bad-dim); border-color: var(--bad); }
+.promise .freshness { margin-top: var(--space-sm); }
+.notice { margin-top: var(--space-2xl); font-size: 18px; color: var(--text-2); }
+.notice-bad { color: var(--bad); }
+
+/* Freshness: quiet when current, a marked box when out of date (P-7) */
+.freshness { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.freshness.out-of-date { padding: 12px 16px; font-size: 14px; color: var(--bad); background: var(--bad-dim); border: 1px solid var(--bad); border-left-width: 4px; border-radius: var(--radius-sm); }
+
+/* A promise page */
+.page { font-size: 18px; line-height: 1.85; color: var(--text-2); }
+.page > .freshness { margin-top: var(--space-lg); }
+.page > .freshness + p { margin-top: var(--space-2xl); padding-left: var(--space-lg); border-left: 2px solid var(--star); font-size: clamp(20px, 2.4vw, 23px); line-height: 1.6; color: var(--text-1); }
+.page p, .page ul, .page ol, .page pre, .page blockquote, .page .scroll, .page details { margin-block: var(--space-lg) 0; }
+.page h2 { margin-top: var(--space-3xl); line-height: 1.25; text-wrap: balance; }
+.page h3, .page h4, .page h5, .page h6 { margin-top: var(--space-2xl); color: var(--text-1); }
+.page h1:not(:first-child) { margin-top: var(--space-3xl); }
+.page ul, .page ol { padding-left: 1.4em; }
+.page li + li { margin-top: var(--space-xs); }
+.page li::marker { color: var(--text-muted); }
+.page li > p:first-child, .page blockquote > p:first-child { margin-top: 0; }
+.page strong { color: var(--text-1); }
+/* Emphasis in running text is the author's, not the headline accent: no yellow */
+.page em { font-family: inherit; color: inherit; }
+.page blockquote { margin-inline: 0; padding-left: var(--space-lg); border-left: 2px solid var(--border-hard); }
+.page hr { margin-block: var(--space-2xl) 0; border: 0; border-top: 1px solid var(--border-hard); }
+.page a { text-decoration-color: var(--text-muted); }
+.page code { font-family: var(--font-mono); font-size: .84em; color: var(--text-1); background: var(--nebula); border-radius: var(--radius-sm); padding: 2px 6px; }
+/* Wide code and tables scroll inside themselves, never the page */
+.page pre, .page .scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); overflow-wrap: normal; }
+.page pre { padding: var(--space-md); line-height: 1.6; background: var(--void); }
+.page pre code { padding: 0; font-size: 14px; background: none; }
+.page table { border-collapse: collapse; min-width: 100%; font-size: 16px; line-height: 1.5; }
+.page th, .page td { padding: var(--space-sm) var(--space-md); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; min-width: 8ch; }
+.page th { color: var(--text-1); }
+.page tbody tr:last-child td { border-bottom: 0; }
+.page pre:focus-visible, .page .scroll:focus-visible { outline: 2px solid var(--star); outline-offset: 3px; }
+
+/* Folds: closed until opened, and plainly openable */
+.page details { border: 1px solid var(--border-hard); border-radius: var(--radius-md); padding-inline: var(--space-md); }
+.page details[open] { padding-bottom: var(--space-md); }
+.page summary { display: flex; align-items: baseline; gap: var(--space-sm); padding-block: var(--space-sm); cursor: pointer; list-style: none; font-weight: 700; color: var(--text-1); }
+.page summary::-webkit-details-marker { display: none; }
+.page summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-mono); color: var(--pale-blue); }
+.page details[open] > summary::before { content: "–"; }
+.page summary:hover { color: var(--star); }
+.page summary + p { margin-top: 0; }
+
+/* Sources */
+.sources { margin-top: var(--space-4xl); padding-top: var(--space-xl); border-top: 1px solid var(--border-hard); }
+.sources h2 { font-size: 19px; letter-spacing: -.01em; }
+.sources ul { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.sources li { padding-block: 6px; font-family: var(--font-mono); font-size: 14px; line-height: 1.5; color: var(--text-2); overflow-wrap: anywhere; }
+.sources a { color: var(--text-2); text-decoration-color: var(--text-muted); }
+.sources a:hover { color: var(--star); }
+
+/* Footer */
+.wiki-foot { background: var(--void); border-top: 1px solid var(--border); padding-block: var(--space-2xl); }
+.wiki-foot-inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-xl); font-size: 14px; overflow-wrap: anywhere; }
+.wiki-foot img { display: block; height: 21px; width: auto; }
+.wiki-foot a { min-width: 0; color: var(--text-2); }
+.wiki-foot a:hover { color: var(--star); }
+
+@media (max-width: 520px) {
+  main { padding-block: var(--space-2xl) var(--space-3xl); }
+  h1 { font-size: 34px; }
+  .page h2 { margin-top: var(--space-2xl); }
+  .page > .freshness + p { padding-left: var(--space-md); }
+}
