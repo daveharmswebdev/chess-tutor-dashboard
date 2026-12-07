@@ -23,7 +23,7 @@ describe("renderPage (D-1..D-4)", () => {
   it("links every fact to a source, with no empty or javascript: links", () => {
     const links = hrefs(renderPage(fixture(), ["2026-11-16", "2026-11-15"], true));
     expect(links.length).toBeGreaterThan(10);
-    for (const h of links) expect(h).toMatch(/^(https:\/\/|\/\?date=|\/$)/);
+    for (const h of links) expect(h).toMatch(/^(https:\/\/|\/\?date=|\/$|\/wiki$)/);
   });
 
   it("escapes text that came from GitHub (titles, notes)", () => {

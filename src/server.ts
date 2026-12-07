@@ -18,6 +18,8 @@ import { demoVideoSource, renderPage, type LatestVideo } from "./page.ts";
 import { startSlotClock } from "./dispatch.ts";
 import { ConfigError, loadConfig, type DashboardConfig } from "./config.ts";
 import type { Snapshot } from "./types.ts";
+import { promiseLinks, renderWikiList, renderWikiNotFound, renderWikiPage, renderWikiUnavailable } from "./wiki.ts";
+import { parseWikiBundle, type WikiBundle } from "./wiki-bundle.ts";
 
 export interface AppOptions {
   /** The shared password. Unset or empty serves without a password (local dev only). */
@@ -36,6 +38,8 @@ export interface AppOptions {
   demoHeaderTimeoutMs?: number;
   /** The dashboard config (#48, K-1), passed on to the page. Absent: the repo's own dashboard.config.json. */
   config?: DashboardConfig;
+  /** The mirrored wiki bundle (#74, D-9). Defaults to `<root>/wiki-bundle.json`. */
+  wikiBundlePath?: string;
 }
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
@@ -72,7 +76,7 @@ export function startupRefusal(env: Record<string, string | undefined>): string 
   return null;
 }
 
-export async function buildApp({ password, snapshotsDir, root = repoRoot, logger = false, now = () => new Date(), fetch = globalThis.fetch, demoHeaderTimeoutMs = 15_000, config = loadConfig() }: AppOptions): Promise<FastifyInstance> {
+export async function buildApp({ password, snapshotsDir, root = repoRoot, logger = false, now = () => new Date(), fetch = globalThis.fetch, demoHeaderTimeoutMs = 15_000, config = loadConfig(), wikiBundlePath = join(root, "wiki-bundle.json") }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({ logger });
 
   await app.register(basicAuth, {
@@ -96,10 +100,22 @@ export async function buildApp({ password, snapshotsDir, root = repoRoot, logger
   app.get("/healthz", async () => ({ ok: true }));
 
   // Static assets, loaded once at startup (a fixed list, so no path handling).
-  const assets: Record<string, string> = { "/tokens.css": "text/css", "/style.css": "text/css", "/logo.svg": "image/svg+xml" };
+  const assets: Record<string, string> = { "/tokens.css": "text/css", "/style.css": "text/css", "/wiki.css": "text/css", "/logo.svg": "image/svg+xml" };
   for (const [path, type] of Object.entries(assets)) {
     const body = await readFile(join(root, "public", path));
     app.get(path, async (_req, reply) => reply.type(type).header("Cache-Control", "max-age=300").send(body));
+  }
+
+  const wikiOn = config.modules.wiki === true;
+  /** The wiki bundle; "absent" before the first copy, "bad" (logged) when it can't be read or breaks its contract (P-2). */
+  async function readWiki(): Promise<WikiBundle | "absent" | "bad"> {
+    try {
+      return parseWikiBundle(await readFile(wikiBundlePath, "utf8"));
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return "absent";
+      app.log.error({ err }, "the wiki bundle could not be opened");
+      return "bad";
+    }
   }
 
   app.get<{ Querystring: { date?: string } }>("/", async (req, reply) => {
@@ -109,7 +125,8 @@ export async function buildApp({ password, snapshotsDir, root = repoRoot, logger
     if (!date) return reply.type("text/plain").code(503).send("No snapshot yet. Run `pnpm snapshot`.");
     // An older day named on purpose is history, never stale (#3). ?date=<newest> is the default view.
     const requestedDate = date !== dates[0];
-    const renderOpts = { now: now(), requestedDate, config };
+    const wiki = wikiOn ? await readWiki() : "absent";
+    const renderOpts = { now: now(), requestedDate, config, ...(typeof wiki === "string" ? {} : { promiseLinks: promiseLinks(wiki) }) };
 
     // The newest snapshot older than `d` (at most 14 back) with a playable demo video (#41, D-6).
     // A file that cannot be read or parsed, or lacks a recordedAt, is skipped, never fatal.
@@ -154,6 +171,26 @@ export async function buildApp({ password, snapshotsDir, root = repoRoot, logger
       .header("Cache-Control", "no-store")
       .send(`The status saved for ${date} could not be opened, and no earlier day could be opened either.`);
   });
+
+  // The wiki (#74, D-9). With the module off there are no such routes.
+  if (wikiOn) {
+    const send = async (reply: FastifyReply, slug?: string) => {
+      const html = (code: number, body: string) => reply.type("text/html").code(code).header("Cache-Control", "no-store").send(body);
+      const bundle = await readWiki();
+      if (bundle === "bad") return html(503, renderWikiUnavailable("bad", config));
+      if (bundle === "absent") return html(slug === undefined ? 200 : 404, renderWikiUnavailable("absent", config));
+      try {
+        if (slug === undefined) return html(200, renderWikiList(bundle, config));
+        const page = renderWikiPage(slug, bundle, config);
+        return page === null ? html(404, renderWikiNotFound(bundle, config)) : html(200, page);
+      } catch (err) {
+        app.log.error({ err }, "the wiki could not be rendered");
+        return html(503, renderWikiUnavailable("bad", config));
+      }
+    };
+    for (const url of ["/wiki", "/wiki/"]) app.get(url, (_req, reply) => send(reply));
+    for (const url of ["/wiki/:slug", "/wiki/:slug/"]) app.get<{ Params: { slug: string } }>(url, (req, reply) => send(reply, req.params.slug));
+  }
 
   // The day's demo video, served with headers iOS will play (#18, D-6). GitHub sends the release
   // asset as an octet-stream attachment, which iOS WebKit refuses. Only the snapshot's own https

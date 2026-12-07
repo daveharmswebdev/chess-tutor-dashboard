@@ -11,6 +11,8 @@
 # Glossary (#21): on an app merge or a manual run, the `mirror` job first copies the app repo's
 # glossary at that commit into glossary.json (and the commit into glossary.source.json).
 #
+# Wiki (#74): on the same runs, the `wiki` job copies the app repo's wiki bundle for that commit.
+#
 # Project values (#50, K-1): the branch, time zone, merge event type and glossary source come from
 # dashboard.config.json, read by the plan job (.github/scripts/config-env.sh), not from this file.
 name: Snapshot
@@ -45,6 +47,9 @@ jobs:
     outputs:
       go: ${{ steps.plan.outputs.go }}
       mirror: ${{ steps.plan.outputs.mirror }}
+      wiki: ${{ steps.plan.outputs.wiki }}
+      app_repo: ${{ steps.config.outputs.app_repo }}
+      app_branch: ${{ steps.config.outputs.app_branch }}
       branch: ${{ steps.config.outputs.dashboard_branch }}
       glossary_repo: ${{ steps.config.outputs.glossary_repo }}
     steps:
@@ -66,6 +71,7 @@ jobs:
           ACTION: ${{ github.event.action }}
           MERGE_EVENT: ${{ steps.config.outputs.merge_event }}
           PROGRESS: ${{ steps.config.outputs.progress }}
+          WIKI: ${{ steps.config.outputs.wiki }}
           BRANCH: ${{ steps.config.outputs.dashboard_branch }}
           DASHBOARD_TZ: ${{ steps.config.outputs.dashboard_tz }}
           GH_TOKEN: ${{ github.token }}
@@ -73,10 +79,12 @@ jobs:
           set -euo pipefail
           if [ "$EVENT" = "repository_dispatch" ] && [ "$ACTION" != "$MERGE_EVENT" ]; then
             echo "Not building: dispatch type '$ACTION' isn't the app's merge event '$MERGE_EVENT'."
-            { echo "go=false"; echo "mirror=false"; } >> "$GITHUB_OUTPUT"; exit 0
+            { echo "go=false"; echo "mirror=false"; echo "wiki=false"; } >> "$GITHUB_OUTPUT"; exit 0
           fi
           # A merge or a manual run mirrors the glossary first, when the progress section uses one (#21).
           if [ "$EVENT" != "schedule" ] && [ "$PROGRESS" = "true" ]; then echo "mirror=true" >> "$GITHUB_OUTPUT"; else echo "mirror=false" >> "$GITHUB_OUTPUT"; fi
+          # The same runs copy the wiki, when it is on (#74).
+          if [ "$EVENT" != "schedule" ] && [ "$WIKI" = "true" ]; then echo "wiki=true" >> "$GITHUB_OUTPUT"; else echo "wiki=false" >> "$GITHUB_OUTPUT"; fi
           if [ "$EVENT" != "schedule" ]; then
             echo "Run by $EVENT: building now."; echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
@@ -153,6 +161,51 @@ jobs:
             git pull -q --rebase origin "$BRANCH"
           done
           echo "::error::Could not push the glossary mirror after 3 attempts." >&2; exit 1
+
+  # On an app merge (or a manual run), copy the app repo's wiki bundle for that commit (#74, D-9, P-1).
+  # Nothing waits for this job: the bundle is built after the merge ping, so it may take a minute or
+  # two, and a failed copy keeps the last one (P-2) without delaying or stopping the snapshot.
+  wiki:
+    needs: plan
+    if: needs.plan.outputs.wiki == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    concurrency:
+      group: wiki-mirror
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.branch }}
+      - uses: actions/setup-node@v4 # validate-wiki.ts needs Node 22's type stripping; no install
+        with:
+          node-version-file: .nvmrc
+      - name: Mirror the wiki
+        env:
+          EVENT: ${{ github.event_name }}
+          DISPATCH_SHA: ${{ github.event.client_payload.sha }}
+          APP_REPO: ${{ needs.plan.outputs.app_repo }}
+          APP_BRANCH: ${{ needs.plan.outputs.app_branch }}
+          BRANCH: ${{ needs.plan.outputs.branch }}
+          GH_TOKEN: ${{ github.token }} # can download a public repo's artifacts; DASHBOARD_GH_TOKEN can't
+        run: |
+          set -euo pipefail
+          sha="$DISPATCH_SHA"
+          if [ "$EVENT" = "workflow_dispatch" ]; then sha=$(gh api "repos/$APP_REPO/commits/$APP_BRANCH" --jq .sha); fi
+          bash .github/scripts/mirror-wiki.sh "$sha"
+          git add -A -- wiki-bundle.json wiki.source.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "dashboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "wiki: mirror ${APP_REPO#*/}@${sha:0:7} (#74)"
+          # The branch may have moved (a snapshot or glossary commit); those never touch the wiki.
+          for attempt in 1 2 3 4 5; do
+            if git push -q origin "HEAD:$BRANCH"; then echo "Pushed"; exit 0; fi
+            git pull -q --rebase origin "$BRANCH"
+          done
+          echo "::error::Could not push the wiki mirror after 5 attempts." >&2; exit 1
 
   snapshot:
     needs: [plan, mirror]

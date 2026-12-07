@@ -26,7 +26,7 @@
   },
   "requirements": { "idPattern": "\\b(?:FR|NFR)-\\d+\\b" },
   "clientNote": { "heading": "Client note" },
-  "modules": { "progress": true, "demo": true, "events": true, "usage": true, "uptime": true },
+  "modules": { "progress": true, "demo": true, "events": true, "usage": true, "uptime": true, "wiki": true },
   "glossary": { "mirror": { "repo": "daveharmswebdev/chess-tutor", "path": "docs/glossary.json" } },
   "demo": { "workspace": "@chess-tutor/web", "command": "pnpm demo", "video": "apps/web/demo-output/demo.webm" },
   "events": { "path": "/ops/events" },
