@@ -306,9 +306,7 @@
           88
         ],
         "openIssues": [
-          62,
-          84,
-          112
+          84
         ],
         "doneIssues": [
           5,
@@ -327,9 +325,7 @@
           88
         ],
         "openIssues": [
-          62,
-          84,
-          112
+          84
         ],
         "doneIssues": [
           4,
@@ -349,8 +345,7 @@
           88
         ],
         "openIssues": [
-          84,
-          112
+          84
         ],
         "doneIssues": [
           5
@@ -413,7 +408,7 @@
         "id": "FR-7",
         "group": "Coaching during the game",
         "label": "The tutor stays quiet the rest of the time",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           111,
           108,
@@ -421,9 +416,7 @@
           98,
           95
         ],
-        "openIssues": [
-          45
-        ],
+        "openIssues": [],
         "doneIssues": [
           3,
           7
@@ -434,17 +427,12 @@
         "id": "FR-8",
         "group": "Coaching during the game",
         "label": "The tutor asks you a question before giving the answer",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           98,
           95
         ],
-        "openIssues": [
-          45,
-          50,
-          62,
-          80
-        ],
+        "openIssues": [],
         "doneIssues": [
           7
         ],
@@ -458,11 +446,7 @@
         "prs": [
           113
         ],
-        "openIssues": [
-          62,
-          84,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -478,11 +462,7 @@
         ],
         "openIssues": [
           44,
-          45,
-          46,
-          80,
-          84,
-          103
+          80
         ],
         "doneIssues": [
           7
@@ -495,10 +475,7 @@
         "label": "Arrows and highlights on the board",
         "state": "not-started",
         "prs": [],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -506,12 +483,9 @@
         "id": "FR-12",
         "group": "Coaching during the game",
         "label": "A Hint button you can press at any time",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
           7
         ],
@@ -525,10 +499,7 @@
         "prs": [
           95
         ],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -538,10 +509,7 @@
         "label": "Tutor notes saved with each move",
         "state": "not-started",
         "prs": [],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -552,8 +520,7 @@
         "state": "not-started",
         "prs": [],
         "openIssues": [
-          8,
-          62
+          8
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -592,8 +559,7 @@
         ],
         "openIssues": [
           43,
-          45,
-          62
+          45
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -606,7 +572,6 @@
         "prs": [],
         "openIssues": [
           43,
-          44,
           46
         ],
         "doneIssues": [],
@@ -616,13 +581,9 @@
         "id": "NFR-1",
         "group": "Quality",
         "label": "Tutor replies arrive quickly",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [],
-        "openIssues": [
-          46,
-          103,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
           7
         ],
@@ -654,8 +615,7 @@
           107
         ],
         "openIssues": [
-          84,
-          112
+          84
         ],
         "doneIssues": [
           6
@@ -671,8 +631,7 @@
           97
         ],
         "openIssues": [
-          9,
-          29
+          9
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -716,8 +675,7 @@
           97
         ],
         "openIssues": [
-          29,
-          30
+          29
         ],
         "doneIssues": [
           10
@@ -728,11 +686,9 @@
         "id": "NFR-8",
         "group": "Quality",
         "label": "Malformed tutor replies are never shown",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [],
-        "openIssues": [
-          103
-        ],
+        "openIssues": [],
         "doneIssues": [
           7
         ],
@@ -745,8 +701,7 @@
         "state": "not-started",
         "prs": [],
         "openIssues": [
-          9,
-          50
+          9
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -760,10 +715,8 @@
           92
         ],
         "openIssues": [
-          11,
           29,
-          44,
-          103
+          44
         ],
         "doneIssues": [
           10
@@ -792,9 +745,7 @@
           109,
           99
         ],
-        "openIssues": [
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -823,9 +774,7 @@
         ],
         "openIssues": [
           50,
-          62,
-          84,
-          112
+          84
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -876,8 +825,7 @@
           113
         ],
         "openIssues": [
-          62,
-          112
+          62
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -904,9 +852,7 @@
           94,
           91
         ],
-        "openIssues": [
-          57
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -923,10 +869,10 @@
         "closedIssues": []
       }
     ],
-    "shipped": 5,
-    "inProgress": 13,
+    "shipped": 10,
+    "inProgress": 8,
     "total": 41,
-    "rule": "every-issue-done"
+    "rule": "every-building-issue-done"
   },
   "demo": null,
   "demoPlannedAt": "2026-11-29T22:00:00.000Z",

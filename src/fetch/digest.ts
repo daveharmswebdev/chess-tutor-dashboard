@@ -29,6 +29,19 @@ export function requirementIds(text: string | null, pattern: RegExp): string[] {
   return [...new Set((text ?? "").match(pattern) ?? [])];
 }
 
+/**
+ * The requirement IDs a board issue counts toward (#43). With config.requirements.issueLine: only those on
+ * the body's first line starting with that label and a colon ("Implements: FR-3, NFR-3"); no such line means
+ * none. Without it: every ID the title or body mentions.
+ */
+function issueRequirements(title: string, body: string | null, config: DashboardConfig): string[] {
+  const pattern = requirementPattern(config);
+  const { issueLine } = config.requirements;
+  if (issueLine === undefined) return requirementIds(`${title}\n${body ?? ""}`, pattern);
+  const line = (body ?? "").match(new RegExp(`^${escapeRegExp(issueLine)}:(.*)`, "m"));
+  return requirementIds(line?.[1] ?? null, pattern);
+}
+
 /** Every PR merged into the app's branch (config.app.branch), newest first. */
 export async function fetchMergedPrs(gh: GitHub, config: DashboardConfig): Promise<ShippedPr[]> {
   const { repo, branch } = config.app;
@@ -80,7 +93,7 @@ interface BoardNode {
     title?: string;
     url?: string;
     state?: string;
-    body?: string;
+    body?: string | null;
     repository?: { nameWithOwner: string };
     labels?: { nodes: Array<{ name: string }> };
   } | null;
@@ -102,7 +115,6 @@ export interface BoardIssue extends OpenIssue {
 export async function fetchBoard(gh: GitHub, config: DashboardConfig): Promise<{ url: string; open: OpenIssue[]; issues: BoardIssue[] }> {
   const repo = config.app.repo;
   const { owner, number: projectNumber, fromClientLabel } = config.board;
-  const pattern = requirementPattern(config);
   const issues: BoardIssue[] = [];
   let url = "";
   let after: string | null = null;
@@ -122,7 +134,7 @@ export async function fetchBoard(gh: GitHub, config: DashboardConfig): Promise<{
         priority: n.priority?.name ?? null,
         kind: n.kind?.name ?? null,
         fromClient: (c.labels?.nodes ?? []).some((l) => l.name === fromClientLabel),
-        requirements: requirementIds(`${c.title}\n${c.body ?? ""}`, pattern),
+        requirements: issueRequirements(c.title!, c.body ?? null, config),
         state: c.state ?? "",
       });
     }
