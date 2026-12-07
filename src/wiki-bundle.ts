@@ -74,6 +74,6 @@ export function parseWikiBundle(text: string): WikiBundle {
 
 /** A wiki file's text after its front matter (the same rule as the app repo's packages/wiki), or null when it has none. */
 export function wikiBody(file: string): string | null {
-  const m = /^﻿?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(file);
+  const m = /^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(file);
   return m ? file.slice(m[0].length) : null;
 }
