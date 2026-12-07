@@ -1,54 +1,62 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-07",
-  "generatedAt": "2026-12-07T12:21:38.669Z",
+  "generatedAt": "2026-12-07T12:41:32.400Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47819140288",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47819140288"
+    "label": "Run 47822543734",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47822543734"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-07T12:21:38.980Z",
+      "checkedAt": "2026-12-07T12:41:32.704Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 183,
+      "ms": 178,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "babf003b2b8ffcb2384d48f0da69099af7c067ec",
-      "commitMessage": "A few rare moments are still lost across a restart or refresh (#134)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/babf003b2b8ffcb2384d48f0da69099af7c067ec",
-      "finishedAt": "2026-12-07T02:26:01.430182Z"
+      "commit": "78ae4b4ee6723771f2f5fbdf9c1318c44ac72ed1",
+      "commitMessage": "Coaching pauses when the month's $25 budget is used up (#9, part 1) (#137)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/78ae4b4ee6723771f2f5fbdf9c1318c44ac72ed1",
+      "finishedAt": "2026-12-07T12:24:23.463327Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47819115474",
-      "finishedAt": "2026-12-07T12:20:53Z",
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47819115757",
+      "finishedAt": "2026-12-07T12:23:08Z",
       "commit": "78ae4b4ee6723771f2f5fbdf9c1318c44ac72ed1"
     },
     "uptime": {
-      "checkedAt": "2026-12-07T12:21:38.669Z",
+      "checkedAt": "2026-12-07T12:41:32.400Z",
       "provider": "uptimerobot",
       "days": 7,
       "stats": {
         "ratio": 99.94973544973546,
         "downtimeSeconds": 304,
         "incidents": 1,
-        "from": "2026-11-30T12:21:38.669Z",
-        "to": "2026-12-07T12:21:38.669Z"
+        "from": "2026-11-30T12:41:32.400Z",
+        "to": "2026-12-07T12:41:32.400Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-06T12:21:38.669Z",
+    "windowStart": "2026-12-06T12:41:32.400Z",
     "shippedToday": [
+      {
+        "number": 138,
+        "title": "Wiki: show which sources back each section (#136)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/138",
+        "mergedAt": "2026-12-07T12:40:35Z",
+        "clientNote": "The wiki can now say which sources stand behind each part of a page, rather than one list for the whole page.",
+        "requirements": []
+      },
       {
         "number": 137,
         "title": "Coaching pauses when the month's $25 budget is used up (#9, part 1)",
@@ -177,6 +185,15 @@
     ],
     "inProgress": [
       {
+        "number": 9,
+        "title": "Cost tracking and a monthly budget guard",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/9",
+        "status": "In Progress",
+        "priority": "P2",
+        "kind": "Feature",
+        "fromClient": false
+      },
+      {
         "number": 1,
         "title": "Epic: Play a coached game against a realistic sparring bot",
         "url": "https://github.com/daveharmswebdev/chess-tutor/issues/1",
@@ -191,15 +208,6 @@
         "number": 8,
         "title": "Ask-anything chat about the position",
         "url": "https://github.com/daveharmswebdev/chess-tutor/issues/8",
-        "status": "Todo",
-        "priority": "P2",
-        "kind": "Feature",
-        "fromClient": false
-      },
-      {
-        "number": 9,
-        "title": "Cost tracking and a monthly budget guard",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/9",
         "status": "Todo",
         "priority": "P2",
         "kind": "Feature",
@@ -231,6 +239,15 @@
         "priority": "P2",
         "kind": "Feature",
         "fromClient": false
+      },
+      {
+        "number": 103,
+        "title": "See how each tutor answer was made: tools called, rounds, retries, first progress",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/103",
+        "status": "Todo",
+        "priority": "P2",
+        "kind": "Engineering",
+        "fromClient": true
       }
     ],
     "boardUrl": "https://github.com/users/daveharmswebdev/projects/5"
@@ -999,17 +1016,25 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-07T12:21:40.032Z",
-    "events": [],
+    "checkedAt": "2026-12-07T12:41:33.936Z",
+    "events": [
+      {
+        "at": "2026-12-07T12:24:19.653Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "78ae4b4ee6723771f2f5fbdf9c1318c44ac72ed1",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/78ae4b4ee6723771f2f5fbdf9c1318c44ac72ed1"
+      }
+    ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-07T12:21:38.669Z",
+    "checkedAt": "2026-12-07T12:41:32.400Z",
     "stats": {
       "version": 1,
       "date": "2026-12-06",
-      "generatedAt": "2026-12-07T12:21:40.185Z",
+      "generatedAt": "2026-12-07T12:41:34.048Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
