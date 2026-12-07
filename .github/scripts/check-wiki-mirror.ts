@@ -1,6 +1,7 @@
 // CI check (#74, P-1): wiki-bundle.json must be the app repo's wiki, unedited. Its bytes must match
 // the checksum in wiki.source.json, and each page's text must be the app repo's own file at that
 // commit. (The artifact it was copied from expires after 90 days, so it can't be fetched again.)
+// The status, title and agreement are not compared: ci.yml refuses any pull request that changes these files.
 // A config without the wiki, or a wiki not copied yet, has nothing to check.
 // Usage: node --experimental-strip-types check-wiki-mirror.ts
 import { createHash } from "node:crypto";

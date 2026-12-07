@@ -10,7 +10,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { loadConfig, type DashboardConfig } from "../../src/config.ts";
 import { buildApp, type AppOptions } from "../../src/server.ts";
 import type { Snapshot } from "../../src/types.ts";
-import type { WikiBundle, WikiPage } from "../../src/wiki-bundle.ts";
+import { renderWikiPage } from "../../src/wiki.ts";
+import { parseWikiBundle, type WikiBundle, type WikiPage } from "../../src/wiki-bundle.ts";
 
 const PASSWORD = "test-only-password";
 const auth = { authorization: `Basic ${Buffer.from(`client:${PASSWORD}`).toString("base64")}` };
@@ -63,7 +64,8 @@ const pageHtml = async (...changes: Array<Partial<WikiPage>>) => {
   expect(res.statusCode).toBe(200);
   return res.body;
 };
-const article = (html: string) => /<article[^>]*>([\s\S]*?)<\/article>/.exec(html)![1]!;
+/** The article's HTML, minus the one state tag the template writes, so onlySafeTags can stay strict about what Markdown makes. */
+const article = (html: string) => /<article[^>]*>([\s\S]*?)<\/article>/.exec(html)![1]!.replace(/<span class="state state-(?:kept|at-risk|not-yet)">(?:kept|at risk|not yet)<\/span>\n/, "");
 const md = async (markdown: string, ...more: Array<Partial<WikiPage>>) => article(await pageHtml({ markdown: `# Head\n\n${markdown}` }, ...more));
 const sourceItems = (html: string) => [...(/<section class="sources"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "").matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]!);
 const link = (href: string, label: string) => `<a href="${href}" rel="noopener noreferrer">${label}</a>`;
@@ -104,7 +106,7 @@ describe("promise page", () => {
 
   it("puts freshness directly under the headline, unmarked when current", async () => {
     const html = (await get("/wiki/game-survival", real())).body;
-    expect(html).toMatch(/<h1>A game survives a refresh, a restart or an update: kept<\/h1>\s*<p class="freshness">Current as of 8256390, affirmed 6 Dec 2026 by The owner<\/p>\s*<p>If you refresh/);
+    expect(html).toMatch(/<h1>A game survives a refresh, a restart or an update: kept<\/h1>\s*<p class="freshness">Current as of 8256390, affirmed 6 Dec 2026 by The owner<\/p>\s*<span class="state state-kept">kept<\/span>\s*<p>If you refresh/);
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
 
@@ -116,7 +118,7 @@ describe("promise page", () => {
   });
 
   it("without a leading # headline, the bundle's title heads the page", async () => {
-    expect(await pageHtml({ markdown: "Just words." })).toMatch(/<h1>A game survives a refresh, a restart or an update<\/h1>\s*<p class="freshness">.*<\/p>\s*<p>Just words\.<\/p>/);
+    expect(await pageHtml({ markdown: "Just words." })).toMatch(/<h1>A game survives a refresh, a restart or an update<\/h1>\s*<p class="freshness">.*<\/p>\s*<span class="state state-kept">kept<\/span>\s*<p>Just words\.<\/p>/);
   });
 
   it("finds the headline after a section marker and leaves other comments visible", async () => {
@@ -329,5 +331,14 @@ describe("the dashboard", () => {
     const res = await get("/", real(), { config: c });
     expect(res.statusCode).toBe(200);
     expect(res.body).not.toContain("/wiki");
+  });
+});
+
+describe("a promise page says whether it's kept (D-9, P-7)", () => {
+  it.each([["kept", "kept"], ["at-risk", "at risk"], ["not-yet", "not yet"]] as const)("%s, even when its headline doesn't", (state, words) => {
+    const bundle = parseWikiBundle(readFileSync(new URL("../fixtures/wiki/bundle.json", import.meta.url), "utf8"));
+    const page = { ...bundle.pages[0]!, state, markdown: "# A headline\n\nText.\n" };
+    const html = renderWikiPage(page.slug, { ...bundle, pages: [page] }, loadConfig())!;
+    expect(html).toContain(`<span class="state state-${state}">${words}</span>`);
   });
 });

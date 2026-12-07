@@ -33,7 +33,7 @@ h1 { line-height: 1.06; text-wrap: balance; }
 /* A promise page */
 .page { font-size: 18px; line-height: 1.85; color: var(--text-2); }
 .page > .freshness { margin-top: var(--space-lg); }
-.page > .freshness + p { margin-top: var(--space-2xl); padding-left: var(--space-lg); border-left: 2px solid var(--star); font-size: clamp(20px, 2.4vw, 23px); line-height: 1.6; color: var(--text-1); }
+.page > .state + p { margin-top: var(--space-2xl); padding-left: var(--space-lg); border-left: 2px solid var(--star); font-size: clamp(20px, 2.4vw, 23px); line-height: 1.6; color: var(--text-1); }
 .page p, .page ul, .page ol, .page pre, .page blockquote, .page .scroll, .page details { margin-block: var(--space-lg) 0; }
 .page h2 { margin-top: var(--space-3xl); line-height: 1.25; text-wrap: balance; }
 .page h3, .page h4, .page h5, .page h6 { margin-top: var(--space-2xl); color: var(--text-1); }
@@ -88,5 +88,5 @@ h1 { line-height: 1.06; text-wrap: balance; }
   main { padding-block: var(--space-2xl) var(--space-3xl); }
   h1 { font-size: 34px; }
   .page h2 { margin-top: var(--space-2xl); }
-  .page > .freshness + p { padding-left: var(--space-md); }
+  .page > .state + p { padding-left: var(--space-md); }
 }

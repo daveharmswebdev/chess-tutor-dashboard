@@ -93,6 +93,10 @@ function markdownFor(page: WikiPage, bundle: WikiBundle, config: DashboardConfig
   });
 }
 
+const STATE_WORDS: Record<WikiPage["state"], string> = { kept: "kept", "at-risk": "at risk", "not-yet": "not yet" };
+/** Whether the promise is kept, on the list and on its page, whatever the headline says (D-9, P-7). */
+const state = (p: WikiPage) => `<span class="state state-${esc(p.state)}">${esc(STATE_WORDS[p.state])}</span>`;
+
 /** The freshness line, word for word, marked when the page is out of date (P-7). */
 const freshness = (p: WikiPage) => `<p class="freshness${p.status === "out-of-date" ? " out-of-date" : ""}">${esc(p.freshness)}</p>`;
 
@@ -103,9 +107,9 @@ function pageBody(page: WikiPage, bundle: WikiBundle, config: DashboardConfig): 
   const first = tokens.findIndex((t) => t.type !== "space");
   const head = tokens[first];
   if (head?.type === "heading" && head.depth === 1) {
-    return `${marked.parser([head])}${freshness(page)}\n${marked.parser(tokens.slice(first + 1))}`;
+    return `${marked.parser([head])}${freshness(page)}\n${state(page)}\n${marked.parser(tokens.slice(first + 1))}`;
   }
-  return `<h1>${esc(page.title)}</h1>\n${freshness(page)}\n${marked.parser(tokens)}`;
+  return `<h1>${esc(page.title)}</h1>\n${freshness(page)}\n${state(page)}\n${marked.parser(tokens)}`;
 }
 
 // ---------- Sources ----------
@@ -194,8 +198,6 @@ ${main}
 </html>`;
 }
 
-const STATE_WORDS: Record<WikiPage["state"], string> = { kept: "kept", "at-risk": "at risk", "not-yet": "not yet" };
-
 const listPage = (config: DashboardConfig, body: string, bundle?: WikiBundle) =>
   shell({
     config,
@@ -211,7 +213,7 @@ ${body}`,
 export function renderWikiList(bundle: WikiBundle, config: DashboardConfig): string {
   const row = (p: WikiPage) => `<li class="promise">
 <h2><a href="/wiki/${esc(p.slug)}">${esc(p.title)}</a></h2>
-<span class="state state-${esc(p.state)}">${esc(STATE_WORDS[p.state])}</span>
+${state(p)}
 ${freshness(p)}
 </li>`;
   return listPage(config, bundle.pages.length ? `<ul class="promises">${bundle.pages.map(row).join("\n")}</ul>` : `<p class="notice">No promises agreed yet.</p>`, bundle);

@@ -18,9 +18,9 @@ trap 'rm -rf "$tmp"' EXIT
 # A late run for an older merge must not replace a newer copy.
 if [ -f wiki.source.json ]; then
   have=$(jq -r '.commit // empty' wiki.source.json)
-  if [[ "$have" =~ ^[0-9a-f]{40}$ ]] && [ "$have" != "$sha" ] \
-    && [ "$(gh api "repos/$repo/compare/$have...$sha" --jq .status 2> /dev/null || true)" = "behind" ]; then
-    echo "Wiki already mirrors ${have:0:7}, which is newer than ${sha:0:7}."; exit 0
+  if [[ "$have" =~ ^[0-9a-f]{40}$ ]] && [ "$have" != "$sha" ]; then
+    order=$(gh api "repos/$repo/compare/$have...$sha" --jq .status) || fail "could not tell whether ${sha:0:7} is newer than the copy we have (${have:0:7})."
+    if [ "$order" = "behind" ]; then echo "Wiki already mirrors ${have:0:7}, which is newer than ${sha:0:7}."; exit 0; fi
   fi
 fi
 

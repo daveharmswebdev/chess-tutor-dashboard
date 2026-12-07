@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its base, for the wiki check
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -29,5 +31,13 @@ jobs:
         run: pnpm test
       - name: Glossary mirrors the app repo (#21, P-1)
         run: bash .github/scripts/check-glossary-mirror.sh
+      # Only the Snapshot workflow's wiki job writes these, straight to the branch, so any change to them
+      # in a pull request (an edit, a forged status, a deletion) is a hand edit.
+      - name: No hand edits to the wiki copy (#74, P-1)
+        if: github.event_name == 'pull_request'
+        run: |
+          if ! git diff --quiet HEAD^1 HEAD -- wiki-bundle.json wiki.source.json; then
+            echo "::error::wiki-bundle.json and wiki.source.json are copied from the app repo by the Snapshot workflow; change the wiki there."; exit 1
+          fi
       - name: Wiki mirrors the app repo (#74, P-1)
         run: node --no-warnings --experimental-strip-types .github/scripts/check-wiki-mirror.ts
