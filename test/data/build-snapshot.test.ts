@@ -140,6 +140,17 @@ describe("buildSnapshot: chess-tutor from recorded responses (#47, O-4)", () => 
     }
   });
 
+  it("records which issues progress counts: the building ones with requirements.issueLine, else every one naming the ID (#43, D-3)", async () => {
+    stubFetch(recorded());
+    const building = (await build()).progress!;
+    const naming = (await build({ config: chessConfig((c) => delete c.requirements.issueLine) })).progress!;
+    expect([building.rule, naming.rule]).toEqual(["every-building-issue-done", "every-issue-done"]);
+    // Issue #62 (the demo rotation) mentions FR-11 for context but doesn't work on it.
+    const fr11 = (p: typeof building) => p.requirements.find((r) => r.id === "FR-11")!.openIssues;
+    expect(fr11(naming)).toContain(62);
+    expect(fr11(building)).not.toContain(62);
+  });
+
   it("builds from empty answers: no PRs, an empty board, no CI runs, no deploys, no events", async () => {
     const emptyBoard = JSON.stringify({ data: { user: { projectV2: { url: "https://github.com/users/daveharmswebdev/projects/5", items: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] } } } } });
     stubFetch({
@@ -309,7 +320,7 @@ const MODULE_FIELDS = ["progress", "glossarySource", "demo", "demoPlannedAt", "a
 const present = (s: Snapshot) => MODULE_FIELDS.filter((f) => f in s);
 /** Env that would make the demo code fail if it ran: a result file that isn't there and a bad DEMO_TIME. */
 const DEMO_TRAPS = { DEMO_RESULT_FILE: "/nonexistent/demo-result.json", DEMO_TIME: "not-a-time" };
-const NO_WORDING = "The dashboard's wording for app events (glossary.json) could not be read, so the app's events are not shown.";
+const NO_WORDING = "The wording for the app's events could not be read.";
 
 describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () => {
   it("chess-tutor's config has every module on, so every module field is there", async () => {
@@ -381,6 +392,13 @@ describe("buildSnapshot honours config.modules (#49, K-2, D-3, D-6, D-8)", () =>
     stubFetch(recorded());
     const s = await build({ config: chessConfig((c) => (c.modules.progress = false)) });
     expect(s.appEvents).toMatchObject({ events: null, unavailable: NO_WORDING });
+  });
+
+  it("events on without config.events: a plain reason, no feed request (P-2)", async () => {
+    const calls = stubFetch(recorded());
+    const s = await build({ config: chessConfig((c) => delete c.events) });
+    expect(s.appEvents).toEqual({ checkedAt: NOW.toISOString(), events: null, unavailable: "The address of the app's event feed has not been set.", unworded: 0 });
+    expect(calls.map((c) => c.url)).not.toContain(CHESS.events);
   });
 
   it("all off (my-team-is-better): no module fields, no glossary files needed, no feed or demo reads (K-2)", async () => {

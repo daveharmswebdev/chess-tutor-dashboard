@@ -24,7 +24,7 @@
     "epicKind": "Epic",
     "priorities": ["P0", "P1", "P2", "P3"]
   },
-  "requirements": { "idPattern": "\\b(?:FR|NFR)-\\d+\\b" },
+  "requirements": { "idPattern": "\\b(?:FR|NFR)-\\d+\\b", "issueLine": "Implements" },
   "clientNote": { "heading": "Client note" },
   "modules": { "progress": true, "demo": true, "events": true, "usage": true, "uptime": true, "wiki": true },
   "glossary": { "mirror": { "repo": "daveharmswebdev/chess-tutor", "path": "docs/glossary.json" } },

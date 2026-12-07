@@ -86,7 +86,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     // The schema requires config.events whenever the module is on; checked again here so nothing is guessed.
     const path = config.events?.path;
     if (glossary === null) appEvents = unavailable(NO_EVENT_WORDING);
-    else if (path === undefined) appEvents = unavailable("The app's event feed address is not set in the dashboard config.");
+    else if (path === undefined) appEvents = unavailable("The address of the app's event feed has not been set.");
     else appEvents = await fetchAppEvents({ appUrl: status.appUrl, path, token: env.OPS_STATS_TOKEN, repo, date, timezone, glossary, now });
     if (appEvents.unavailable !== null) warn(`Warning: app events unavailable: ${appEvents.unavailable}`);
   }
@@ -109,6 +109,8 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
       ? { label: `Run ${env.GITHUB_RUN_ID}`, url: `${env.GITHUB_SERVER_URL ?? "https://github.com"}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}` }
       : null;
 
+  const progressRule = config.requirements.issueLine === undefined ? "every-issue-done" : "every-building-issue-done";
+
   return {
     schemaVersion: 1,
     date,
@@ -118,7 +120,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
     repo,
     status,
     digest: buildDigest(merged, board, now, config),
-    ...(modules.progress && glossary !== null ? { progress: buildProgress(glossary, merged, board.issues, config.board.status.done) } : {}),
+    ...(modules.progress && glossary !== null ? { progress: buildProgress(glossary, merged, board.issues, config.board.status.done, progressRule) } : {}),
     ...(demo === undefined ? {} : { demo }),
     ...(plan === null || plan.at === null ? {} : { demoPlannedAt: plan.at }),
     ...(glossarySource === null || glossarySource.source === null ? {} : { glossarySource: glossarySource.source }),
@@ -127,7 +129,7 @@ export async function buildSnapshot(input: BuildSnapshotInput): Promise<Snapshot
   };
 }
 
-const NO_EVENT_WORDING = "The dashboard's wording for app events (glossary.json) could not be read, so the app's events are not shown.";
+const NO_EVENT_WORDING = "The wording for the app's events could not be read.";
 
 /** The line the CLI prints after writing the snapshot. */
 export function summaryLine(out: string, snapshot: Snapshot): string {

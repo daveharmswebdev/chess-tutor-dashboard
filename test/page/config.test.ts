@@ -79,7 +79,7 @@ describe("another project's config (#48, K-1)", () => {
   });
 
   it("puts its prTitleNote on the PR title tag", () => {
-    expect(html).toContain(`<span class="tag" title="This change has no plain-language note yet, so this is its title.">PR title</span>`);
+    expect(html).toContain(`<span class="tag" title="This change has no plain-language note, so this is its title.">PR title</span>`);
   });
 
   it("links the footer to its dashboard repo", () => {

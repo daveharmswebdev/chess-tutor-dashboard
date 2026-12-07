@@ -47,7 +47,7 @@ export function labelledRequirements(glossary: Glossary): LabelledEntry[] {
 }
 
 /**
- * A board issue for the reported repo (any state) and the requirement IDs it names.
+ * A board issue for the reported repo (any state) and the requirement IDs it counts toward.
  * `state` is the issue's GitHub state ("OPEN" / "CLOSED"), as fetchBoard returns it.
  */
 type NamedIssue = Pick<BoardItem, "number" | "status"> & { requirements: string[]; state: string };
@@ -60,8 +60,10 @@ const CLOSED = "CLOSED";
  * when some do, and "not started" when none do or no issue names it. A null status or a closed issue
  * not marked Done counts as not Done. Merged PRs naming the ID are listed as evidence
  * but no longer decide the state. A mechanical count, which the page says in plain words.
+ * Rule "every-building-issue-done" (#43) counts the same way; fetchBoard has then given each issue only
+ * the IDs on its config.requirements.issueLine line. `rule` only records which of the two it was.
  */
-export function buildProgress(glossary: Glossary, merged: ShippedPr[], issues: NamedIssue[], done: string): Progress {
+export function buildProgress(glossary: Glossary, merged: ShippedPr[], issues: NamedIssue[], done: string, rule: Progress["rule"] = "every-issue-done"): Progress {
   const requirements: RequirementProgress[] = labelledRequirements(glossary).map((r) => {
     const prs = merged.filter((p) => p.requirements.includes(r.id)).map((p) => p.number);
     const naming = issues.filter((i) => i.requirements.includes(r.id));
@@ -78,6 +80,6 @@ export function buildProgress(glossary: Glossary, merged: ShippedPr[], issues: N
     shipped: requirements.filter((r) => r.state === "shipped").length,
     inProgress: requirements.filter((r) => r.state === "in-progress").length,
     total: requirements.length,
-    rule: "every-issue-done",
+    rule,
   };
 }

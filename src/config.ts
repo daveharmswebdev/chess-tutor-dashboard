@@ -34,7 +34,8 @@ export interface DashboardConfig {
     /** Most urgent first. */
     priorities: string[];
   };
-  requirements: { idPattern: string };
+  /** issueLine (#43): the label of the issue-body line that lists the IDs an issue works on ("Implements"). Absent: every ID an issue mentions counts. */
+  requirements: { idPattern: string; issueLine?: string };
   clientNote: { heading: string };
   modules: { progress: boolean; demo: boolean; events: boolean; usage?: boolean; uptime?: boolean; /** The wiki at /wiki (#74, D-9), copied from app.repo. */ wiki?: boolean };
   /** Present when modules.progress is on. */

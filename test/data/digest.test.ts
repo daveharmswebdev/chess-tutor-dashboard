@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildDigest, clientNote, fetchBoard, requirementIds, type BoardIssue, type OpenIssue } from "../../src/fetch/digest.ts";
+import { buildDigest, clientNote, fetchBoard, fetchMergedPrs, requirementIds, type BoardIssue, type OpenIssue } from "../../src/fetch/digest.ts";
 import { buildProgress } from "../../src/fetch/progress.ts";
 import { gitHub } from "../../src/fetch/github.ts";
 import { requirementPattern } from "../../src/config.ts";
@@ -254,7 +254,7 @@ describe("fetchBoard (D-2, D-3, #4)", () => {
   it("returns every board issue for this repo (any state) and only the open ones for the digest; other repos are ignored", async () => {
     vi.stubEnv("GH_TOKEN", "test-token");
     stub(() => new Response(page, { status: 200 }));
-    const b = await fetchBoard(gitHub(process.env, "test-agent"), smallConfig());
+    const b = await fetchBoard(gitHub(process.env, "test-agent"), smallConfig((c) => delete c.requirements.issueLine));
     expect(b.url).toBe("https://github.com/users/o/projects/5");
     expect(b.issues.map((i) => [i.number, i.state, i.status])).toEqual([[1, "CLOSED", "Done"], [2, "OPEN", "Todo"], [4, "CLOSED", null]]);
     expect(b.open).toEqual([{ number: 2, title: "Hints", url: "https://github.com/o/r/issues/2", status: "Todo", priority: "P1", kind: null, fromClient: true, requirements: ["FR-2"] }]);
@@ -307,5 +307,67 @@ describe("buildProgress reads the config's Done column (#47, K-1)", () => {
     const issues = [boardIssue(1, "Shipped", ["FR-1"], "CLOSED")];
     expect(buildProgress(glossary, [], issues, "Shipped").requirements[0]!.state).toBe("shipped");
     expect(buildProgress(glossary, [], issues, "Done").requirements[0]!.state).toBe("not-started");
+  });
+});
+
+describe("fetchBoard with config.requirements.issueLine (#43, D-3: only the issue's own line counts)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** The IDs fetchBoard gives one issue with this body and title. */
+  async function idsOf(body: string | null, { title = "An issue", edit }: { title?: string; edit?: Parameters<typeof smallConfig>[0] } = {}): Promise<string[]> {
+    vi.stubGlobal("fetch", async (input: string | URL) => {
+      if (String(input) !== "https://api.github.com/graphql") throw new Error(`unexpected fetch ${String(input)}`);
+      const content = { number: 1, title, url: "https://github.com/o/r/issues/1", state: "OPEN", body, repository: { nameWithOwner: "o/r" }, labels: { nodes: [] } };
+      const nodes = [{ status: { name: "Todo" }, priority: null, kind: null, content }];
+      return Response.json({ data: { user: { projectV2: { url: "u", items: { pageInfo: { hasNextPage: false, endCursor: null }, nodes } } } } });
+    });
+    const b = await fetchBoard(gitHub({ GH_TOKEN: "test-token" }, "test-agent"), smallConfig(edit));
+    expect(b.open[0]!.requirements).toEqual(b.issues[0]!.requirements);
+    return b.issues[0]!.requirements;
+  }
+
+  it.each<[string, string | null, string[]]>([
+    ["the line's IDs, in order, once each", "Implements: FR-3, NFR-3, FR-3\n\nText.", ["FR-3", "NFR-3"]],
+    ["a line further down the body", "## Goal\nText.\n\nImplements: FR-4", ["FR-4"]],
+    ["no space after the colon", "Implements:FR-3,FR-4", ["FR-3", "FR-4"]],
+    ["none", "Implements: none\n\nMentions FR-9.", []],
+    ["an empty value, never the next line's IDs", "Implements:\nFR-9", []],
+    ["no line, only mentions", "Covers FR-1 and NFR-2.", []],
+    ["a null body", null, []],
+    ["an empty body", "", []],
+    ["CRLF line endings", "Intro FR-9\r\nImplements: FR-3, NFR-3\r\nFR-8\r\n", ["FR-3", "NFR-3"]],
+    ["CRLF and none", "Implements: none\r\nFR-8\r\n", []],
+    ["mentions before and after the line", "FR-1 first.\nImplements: FR-3\nThen FR-2.", ["FR-3"]],
+    ["an indented line", "  Implements: FR-3", []],
+    ["a list item or quote", "- Implements: FR-3\n> Implements: FR-4", []],
+    ["mid-sentence", "This one Implements: FR-3", []],
+    ["another case", "implements: FR-3\nIMPLEMENTS: FR-4", []],
+    ["no colon, or a longer label", "Implements FR-3\nImplements also: FR-4", []],
+    ["two lines: the first wins", "Implements: FR-3\nImplements: FR-4", ["FR-3"]],
+    ["two lines: the first wins even when it is none", "Implements: none\nImplements: FR-4", []],
+  ])("%s", async (_name, body, expected) => {
+    expect(await idsOf(body)).toEqual(expected);
+  });
+
+  it("ignores the title, with or without the line", async () => {
+    expect(await idsOf("Implements: FR-3", { title: "Hints FR-1" })).toEqual(["FR-3"]);
+    expect(await idsOf(null, { title: "Implements: FR-1" })).toEqual([]);
+  });
+  it("uses the label and the ID pattern the config gives (K-1)", async () => {
+    const edit: Parameters<typeof smallConfig>[0] = (c) => (c.requirements = { idPattern: "\\bREQ\\d+\\b", issueLine: "Works on" });
+    expect(await idsOf("Implements: REQ1\nWorks on: REQ2, FR-3", { edit })).toEqual(["REQ2"]);
+  });
+  it("counts every mention in the title and body, as before, when issueLine is absent", async () => {
+    const edit: Parameters<typeof smallConfig>[0] = (c) => delete c.requirements.issueLine;
+    expect(await idsOf("Implements: FR-3\nAlso FR-2.", { title: "Hints FR-1", edit })).toEqual(["FR-1", "FR-3", "FR-2"]);
+    expect(await idsOf(null, { title: "Hints FR-1", edit })).toEqual(["FR-1"]);
+  });
+  it("leaves merged PRs alone: they still count every mention", async () => {
+    vi.stubGlobal("fetch", async (input: string | URL) => {
+      if (!String(input).startsWith("https://api.github.com/repos/o/r/pulls?")) throw new Error(`unexpected fetch ${String(input)}`);
+      return Response.json([{ number: 7, title: "Hints FR-1", html_url: "https://github.com/o/r/pull/7", merged_at: "2026-11-10T00:00:00Z", body: "Implements: FR-3\nAlso FR-2.", base: { ref: "main" } }]);
+    });
+    const prs = await fetchMergedPrs(gitHub({ GH_TOKEN: "test-token" }, "test-agent"), smallConfig());
+    expect(prs.map((p) => p.requirements)).toEqual([["FR-1", "FR-3", "FR-2"]]);
   });
 });
