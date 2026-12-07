@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-07",
-  "generatedAt": "2026-12-07T11:51:23.891Z",
+  "generatedAt": "2026-12-07T12:13:10.014Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47814094760",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47814094760"
+    "label": "Run 47817683637",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47817683637"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-07T11:51:24.425Z",
+      "checkedAt": "2026-12-07T12:13:10.329Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 104,
+      "ms": 114,
       "error": null
     },
     "deploy": {
@@ -32,22 +32,22 @@
       "commit": "8256390b227c46d9df69d792736ac57b0df21dc8"
     },
     "uptime": {
-      "checkedAt": "2026-12-07T11:51:23.891Z",
+      "checkedAt": "2026-12-07T12:13:10.014Z",
       "provider": "uptimerobot",
       "days": 7,
       "stats": {
         "ratio": 99.94973544973546,
         "downtimeSeconds": 304,
         "incidents": 1,
-        "from": "2026-11-30T11:51:23.891Z",
-        "to": "2026-12-07T11:51:23.891Z"
+        "from": "2026-11-30T12:13:10.014Z",
+        "to": "2026-12-07T12:13:10.014Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-06T11:51:23.891Z",
+    "windowStart": "2026-12-06T12:13:10.014Z",
     "shippedToday": [
       {
         "number": 135,
@@ -249,16 +249,12 @@
           19
         ],
         "openIssues": [
-          62,
-          84,
-          112
+          84
         ],
         "doneIssues": [
           5,
           6,
-          23,
-          83,
-          120
+          23
         ],
         "closedIssues": []
       },
@@ -276,15 +272,12 @@
           14
         ],
         "openIssues": [
-          62,
-          84,
-          112
+          84
         ],
         "doneIssues": [
           4,
           5,
-          17,
-          101
+          17
         ],
         "closedIssues": []
       },
@@ -303,15 +296,10 @@
           19
         ],
         "openIssues": [
-          84,
-          112,
-          130,
-          129
+          84
         ],
         "doneIssues": [
-          5,
-          101,
-          127
+          5
         ],
         "closedIssues": []
       },
@@ -329,10 +317,7 @@
         ],
         "openIssues": [],
         "doneIssues": [
-          6,
-          23,
-          42,
-          101
+          6
         ],
         "closedIssues": []
       },
@@ -383,10 +368,7 @@
         "doneIssues": [
           3,
           13,
-          16,
-          102,
-          106,
-          110
+          16
         ],
         "closedIssues": []
       },
@@ -394,7 +376,7 @@
         "id": "FR-7",
         "group": "Coaching during the game",
         "label": "The tutor stays quiet the rest of the time",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           111,
           108,
@@ -405,16 +387,11 @@
           20,
           15
         ],
-        "openIssues": [
-          45
-        ],
+        "openIssues": [],
         "doneIssues": [
           3,
           7,
-          16,
-          75,
-          102,
-          106
+          16
         ],
         "closedIssues": []
       },
@@ -422,7 +399,7 @@
         "id": "FR-8",
         "group": "Coaching during the game",
         "label": "The tutor asks you a question before giving the answer",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           134,
           98,
@@ -433,20 +410,12 @@
           33,
           27
         ],
-        "openIssues": [
-          45,
-          62,
-          80
-        ],
+        "openIssues": [],
         "doneIssues": [
           7,
           28,
           41,
-          50,
-          51,
           52,
-          53,
-          75,
           96
         ],
         "closedIssues": []
@@ -461,11 +430,7 @@
           79,
           27
         ],
-        "openIssues": [
-          62,
-          84,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -494,24 +459,13 @@
         ],
         "openIssues": [
           44,
-          45,
-          46,
-          80,
-          84,
-          103,
-          116
+          80
         ],
         "doneIssues": [
           7,
           17,
           26,
-          41,
-          42,
-          52,
-          53,
-          59,
-          106,
-          117
+          41
         ],
         "closedIssues": []
       },
@@ -524,10 +478,7 @@
           31,
           27
         ],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [],
         "closedIssues": []
       },
@@ -535,14 +486,11 @@
         "id": "FR-12",
         "group": "Coaching during the game",
         "label": "A Hint button you can press at any time",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           27
         ],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
           7,
           96
@@ -553,20 +501,16 @@
         "id": "FR-24",
         "group": "Coaching during the game",
         "label": "Tutor text always matches the board, and results show as a short pop-up",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           95,
           73,
           55
         ],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
           51,
-          52,
-          75
+          52
         ],
         "closedIssues": []
       },
@@ -574,21 +518,17 @@
         "id": "FR-25",
         "group": "Coaching during the game",
         "label": "Tutor notes saved with each move",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           134,
           126,
           78,
           56
         ],
-        "openIssues": [
-          62,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
           53,
-          54,
-          83
+          54
         ],
         "closedIssues": []
       },
@@ -599,8 +539,7 @@
         "state": "not-started",
         "prs": [],
         "openIssues": [
-          8,
-          62
+          8
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -639,8 +578,7 @@
         ],
         "openIssues": [
           43,
-          45,
-          62
+          45
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -655,7 +593,6 @@
         ],
         "openIssues": [
           43,
-          44,
           46
         ],
         "doneIssues": [],
@@ -665,18 +602,13 @@
         "id": "NFR-1",
         "group": "Quality",
         "label": "Tutor replies arrive quickly",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           27
         ],
-        "openIssues": [
-          46,
-          103,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
-          7,
-          83
+          7
         ],
         "closedIssues": []
       },
@@ -695,9 +627,7 @@
         "openIssues": [],
         "doneIssues": [
           2,
-          36,
-          37,
-          104
+          36
         ],
         "closedIssues": []
       },
@@ -718,15 +648,12 @@
           14
         ],
         "openIssues": [
-          84,
-          112
+          84
         ],
         "doneIssues": [
           6,
           36,
-          87,
-          100,
-          101
+          87
         ],
         "closedIssues": []
       },
@@ -740,8 +667,7 @@
           32
         ],
         "openIssues": [
-          9,
-          29
+          9
         ],
         "doneIssues": [],
         "closedIssues": []
@@ -799,8 +725,7 @@
           31
         ],
         "openIssues": [
-          29,
-          30
+          29
         ],
         "doneIssues": [
           10,
@@ -812,13 +737,11 @@
         "id": "NFR-8",
         "group": "Quality",
         "label": "Malformed tutor replies are never shown",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           27
         ],
-        "openIssues": [
-          103
-        ],
+        "openIssues": [],
         "doneIssues": [
           7,
           28
@@ -838,8 +761,7 @@
           9
         ],
         "doneIssues": [
-          47,
-          50
+          7
         ],
         "closedIssues": []
       },
@@ -856,10 +778,8 @@
           31
         ],
         "openIssues": [
-          11,
           29,
-          44,
-          103
+          44
         ],
         "doneIssues": [
           10,
@@ -883,19 +803,15 @@
         "id": "NFR-12",
         "group": "Quality",
         "label": "Keys and secrets are never stored in the code",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           113,
           109,
           99
         ],
-        "openIssues": [
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
-          81,
-          82,
-          104
+          12
         ],
         "closedIssues": []
       },
@@ -914,7 +830,6 @@
         "doneIssues": [
           12,
           36,
-          58,
           81
         ],
         "closedIssues": []
@@ -923,7 +838,7 @@
         "id": "NFR-14",
         "group": "Quality",
         "label": "A game survives a refresh, restart or update",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           135,
           134,
@@ -936,18 +851,12 @@
           56,
           48
         ],
-        "openIssues": [
-          62,
-          84,
-          112
-        ],
+        "openIssues": [],
         "doneIssues": [
           47,
           50,
           53,
-          54,
-          71,
-          83
+          71
         ],
         "closedIssues": []
       },
@@ -985,8 +894,7 @@
         "openIssues": [],
         "doneIssues": [
           64,
-          71,
-          82
+          71
         ],
         "closedIssues": []
       },
@@ -1002,7 +910,6 @@
         "openIssues": [],
         "doneIssues": [
           60,
-          82,
           115
         ],
         "closedIssues": []
@@ -1011,17 +918,14 @@
         "id": "FR-30",
         "group": "Client dashboard",
         "label": "The demo rotates between London and King's Indian games",
-        "state": "in-progress",
+        "state": "not-started",
         "prs": [
           113
         ],
         "openIssues": [
-          62,
-          112
+          62
         ],
-        "doneIssues": [
-          83
-        ],
+        "doneIssues": [],
         "closedIssues": []
       },
       {
@@ -1035,8 +939,7 @@
         ],
         "openIssues": [],
         "doneIssues": [
-          82,
-          83
+          82
         ],
         "closedIssues": []
       },
@@ -1044,20 +947,16 @@
         "id": "NFR-15",
         "group": "Client dashboard",
         "label": "The dashboard never shows anything a player typed or said",
-        "state": "in-progress",
+        "state": "shipped",
         "prs": [
           94,
           91,
           74
         ],
-        "openIssues": [
-          57
-        ],
+        "openIssues": [],
         "doneIssues": [
           60,
-          81,
-          82,
-          83
+          82
         ],
         "closedIssues": []
       },
@@ -1075,16 +974,15 @@
         "openIssues": [],
         "doneIssues": [
           61,
-          65,
-          83
+          65
         ],
         "closedIssues": []
       }
     ],
-    "shipped": 10,
-    "inProgress": 21,
+    "shipped": 20,
+    "inProgress": 10,
     "total": 41,
-    "rule": "every-issue-done"
+    "rule": "every-building-issue-done"
   },
   "demo": null,
   "demoPlannedAt": "2026-12-07T22:00:00.000Z",
@@ -1095,17 +993,17 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-07T11:51:25.211Z",
+    "checkedAt": "2026-12-07T12:13:11.250Z",
     "events": [],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-07T11:51:23.891Z",
+    "checkedAt": "2026-12-07T12:13:10.014Z",
     "stats": {
       "version": 1,
       "date": "2026-12-06",
-      "generatedAt": "2026-12-07T11:51:25.373Z",
+      "generatedAt": "2026-12-07T12:13:11.300Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
