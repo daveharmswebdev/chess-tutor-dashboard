@@ -40,6 +40,8 @@ export const PROJECT_OWN = [
   "dashboard.config.json",
   "glossary.json",
   "glossary.source.json",
+  "wiki-bundle.json",
+  "wiki.source.json",
   "snapshots",
   ".claude/orchestration",
 ] as const;

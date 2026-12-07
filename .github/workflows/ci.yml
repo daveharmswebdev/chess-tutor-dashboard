@@ -29,3 +29,5 @@ jobs:
         run: pnpm test
       - name: Glossary mirrors the app repo (#21, P-1)
         run: bash .github/scripts/check-glossary-mirror.sh
+      - name: Wiki mirrors the app repo (#74, P-1)
+        run: node --no-warnings --experimental-strip-types .github/scripts/check-wiki-mirror.ts

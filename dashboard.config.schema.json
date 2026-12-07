@@ -111,7 +111,8 @@
         "demo": { "type": "boolean", "description": "The daily demo video (D-6). Needs `demo`." },
         "events": { "type": "boolean", "description": "What the app did (D-8), from the app's events feed. Needs `events`." },
         "usage": { "type": "boolean", "description": "The app's usage and AI cost for a day (D-7), from its daily stats endpoint. Needs `usage`. Absent: off." },
-        "uptime": { "type": "boolean", "description": "Uptime over the last 7 days on the status strip (D-1, O-3), from an external monitor. Needs `uptime`. Absent: off." }
+        "uptime": { "type": "boolean", "description": "Uptime over the last 7 days on the status strip (D-1, O-3), from an external monitor. Needs `uptime`. Absent: off." },
+        "wiki": { "type": "boolean", "description": "The wiki at /wiki (D-9): the app repo's agreed pages, copied from its wiki bundle on each merge. The app repo must publish wiki-bundle-<sha>. Absent: off." }
       }
     },
     "glossary": {

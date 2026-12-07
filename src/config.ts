@@ -36,7 +36,7 @@ export interface DashboardConfig {
   };
   requirements: { idPattern: string };
   clientNote: { heading: string };
-  modules: { progress: boolean; demo: boolean; events: boolean; usage?: boolean; uptime?: boolean };
+  modules: { progress: boolean; demo: boolean; events: boolean; usage?: boolean; uptime?: boolean; /** The wiki at /wiki (#74, D-9), copied from app.repo. */ wiki?: boolean };
   /** Present when modules.progress is on. */
   glossary?: { mirror: { repo: string; path: string } };
   /** Present when modules.demo is on. */

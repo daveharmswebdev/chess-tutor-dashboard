@@ -36,6 +36,7 @@ app_repo=$app_repo
 app_branch=$app_branch
 progress=$(jq -r '.modules.progress == true' "$config")
 demo=$(jq -r '.modules.demo == true' "$config")
+wiki=$(jq -r '.modules.wiki == true' "$config")
 glossary_repo=$glossary_repo
 glossary_path=$glossary_path
 demo_workspace=$demo_workspace
