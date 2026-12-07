@@ -1,38 +1,38 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-06",
-  "generatedAt": "2026-12-07T02:01:29.689Z",
+  "generatedAt": "2026-12-07T02:23:38.661Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47732721210",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47732721210"
+    "label": "Run 47735217123",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47735217123"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-07T02:01:30.107Z",
+      "checkedAt": "2026-12-07T02:23:38.991Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 321,
+      "ms": 151,
       "error": null
     },
     "deploy": {
       "status": "live",
-      "commit": "d28151df9b93b511c0642bd6e76502c810a210d7",
-      "commitMessage": "Agree, amend or deny wiki pages at the end of each cycle (#128) (#132)",
-      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/d28151df9b93b511c0642bd6e76502c810a210d7",
-      "finishedAt": "2026-12-07T01:44:03.631696Z"
+      "commit": "b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe",
+      "commitMessage": "Bot and You rows fit a 320 px phone; pill and dot easier to perceive (#125) (#133)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe",
+      "finishedAt": "2026-12-07T02:04:06.582427Z"
     },
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47731227774",
-      "finishedAt": "2026-12-07T01:48:39Z",
-      "commit": "bec5b1587ce9175a0cbef150e5c880fafd9754a1"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47732706319",
+      "finishedAt": "2026-12-07T02:02:43Z",
+      "commit": "b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe"
     },
     "uptime": {
-      "checkedAt": "2026-12-07T02:01:29.689Z",
+      "checkedAt": "2026-12-07T02:23:38.661Z",
       "provider": "uptimerobot",
       "days": 7,
       "stats": {
@@ -40,15 +40,29 @@
         "downtimeSeconds": 0,
         "incidents": 0,
         "from": "2026-11-30T06:00:00.000Z",
-        "to": "2026-12-07T02:01:29.689Z"
+        "to": "2026-12-07T02:23:38.661Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-06T02:01:29.689Z",
+    "windowStart": "2026-12-06T02:23:38.661Z",
     "shippedToday": [
+      {
+        "number": 134,
+        "title": "A few rare moments are still lost across a restart or refresh",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/134",
+        "mergedAt": "2026-12-07T02:22:49Z",
+        "clientNote": "If the app restarts or the connection drops in the middle of a game, the tutor's coaching and your game now carry on in a few rare cases where they used to get lost.",
+        "requirements": [
+          "NFR-14",
+          "FR-8",
+          "FR-25",
+          "FR-28",
+          "NFR-3"
+        ]
+      },
       {
         "number": 133,
         "title": "Bot and You rows: may scroll sideways on a narrow phone, rating read without words, faint colour dot",
@@ -391,6 +405,7 @@
         "label": "The tutor asks you a question before giving the answer",
         "state": "in-progress",
         "prs": [
+          134,
           98,
           95,
           79,
@@ -401,7 +416,6 @@
         ],
         "openIssues": [
           45,
-          50,
           62,
           80
         ],
@@ -409,6 +423,7 @@
           7,
           28,
           41,
+          50,
           51,
           52,
           53,
@@ -542,6 +557,7 @@
         "label": "Tutor notes saved with each move",
         "state": "in-progress",
         "prs": [
+          134,
           126,
           78,
           56
@@ -672,6 +688,7 @@
         "label": "The bot replies within 2 seconds",
         "state": "in-progress",
         "prs": [
+          134,
           113,
           107,
           85,
@@ -799,11 +816,11 @@
           27
         ],
         "openIssues": [
-          9,
-          50
+          9
         ],
         "doneIssues": [
-          47
+          47,
+          50
         ],
         "closedIssues": []
       },
@@ -889,6 +906,7 @@
         "label": "A game survives a refresh, restart or update",
         "state": "in-progress",
         "prs": [
+          134,
           114,
           93,
           78,
@@ -899,13 +917,13 @@
           48
         ],
         "openIssues": [
-          50,
           62,
           84,
           112
         ],
         "doneIssues": [
           47,
+          50,
           53,
           54,
           71,
@@ -937,6 +955,7 @@
         "label": "Demo games are counted separately from real play",
         "state": "shipped",
         "prs": [
+          134,
           94,
           77,
           74,
@@ -1071,7 +1090,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-07T02:01:30.809Z",
+    "checkedAt": "2026-12-07T02:23:39.938Z",
     "events": [
       {
         "at": "2026-12-07T00:34:32.690Z",
@@ -1093,17 +1112,24 @@
         "label": "A new version of the app went live",
         "commit": "d28151df9b93b511c0642bd6e76502c810a210d7",
         "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/d28151df9b93b511c0642bd6e76502c810a210d7"
+      },
+      {
+        "at": "2026-12-07T02:04:00.859Z",
+        "code": "deploy.live",
+        "label": "A new version of the app went live",
+        "commit": "b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe",
+        "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/b7e7b3b94e1aff9b8cd6e6cbce1f6cfc20f532fe"
       }
     ],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-07T02:01:29.689Z",
+    "checkedAt": "2026-12-07T02:23:38.661Z",
     "stats": {
       "version": 1,
       "date": "2026-12-05",
-      "generatedAt": "2026-12-07T02:01:31.037Z",
+      "generatedAt": "2026-12-07T02:23:40.188Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
