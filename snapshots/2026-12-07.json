@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-07",
-  "generatedAt": "2026-12-07T13:14:43.748Z",
+  "generatedAt": "2026-12-07T15:35:44.251Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47828332826",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47828332826"
+    "label": "Run 47855837238",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47855837238"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-07T13:14:43.959Z",
+      "checkedAt": "2026-12-07T15:35:44.686Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 72,
+      "ms": 204,
       "error": null
     },
     "deploy": {
@@ -27,28 +27,38 @@
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47826588606",
-      "finishedAt": "2026-12-07T13:12:09Z",
-      "commit": "0004756f294e8df504883c8f9663f8c8ffee337d"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47828298059",
+      "finishedAt": "2026-12-07T13:15:28Z",
+      "commit": "b7de27bd163a0dbf0a0f8ff9f069c03db1cacfbc"
     },
     "uptime": {
-      "checkedAt": "2026-12-07T13:14:43.748Z",
+      "checkedAt": "2026-12-07T15:35:44.251Z",
       "provider": "uptimerobot",
       "days": 7,
       "stats": {
         "ratio": 99.94973544973546,
         "downtimeSeconds": 304,
         "incidents": 1,
-        "from": "2026-11-30T13:14:43.748Z",
-        "to": "2026-12-07T13:14:43.748Z"
+        "from": "2026-11-30T15:35:44.251Z",
+        "to": "2026-12-07T15:35:44.251Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-06T13:14:43.748Z",
+    "windowStart": "2026-12-06T15:35:44.251Z",
     "shippedToday": [
+      {
+        "number": 141,
+        "title": "Coaching pauses at $20 a month, to match the Anthropic limits",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/141",
+        "mergedAt": "2026-12-07T15:34:52Z",
+        "clientNote": "The tutor's monthly budget in the app is now $20, so that all AI spending together stays within $30.",
+        "requirements": [
+          "NFR-4"
+        ]
+      },
       {
         "number": 140,
         "title": "Wiki: what the tutor costs, and playing without it",
@@ -699,6 +709,7 @@
         "label": "AI cost aims for under $25 a month, never over $30",
         "state": "shipped",
         "prs": [
+          141,
           140,
           139,
           137,
@@ -1038,7 +1049,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-07T13:14:44.909Z",
+    "checkedAt": "2026-12-07T15:35:45.705Z",
     "events": [
       {
         "at": "2026-12-07T12:24:19.653Z",
@@ -1066,11 +1077,11 @@
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-07T13:14:43.748Z",
+    "checkedAt": "2026-12-07T15:35:44.251Z",
     "stats": {
       "version": 1,
       "date": "2026-12-06",
-      "generatedAt": "2026-12-07T13:14:44.986Z",
+      "generatedAt": "2026-12-07T15:35:45.939Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
