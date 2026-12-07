@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-07",
-  "generatedAt": "2026-12-07T16:03:45.784Z",
+  "generatedAt": "2026-12-07T22:04:31.687Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 47861545505",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47861545505"
+    "label": "Run 47929545215",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47929545215"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-07T16:03:46.028Z",
+      "checkedAt": "2026-12-07T22:04:32.001Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 82,
+      "ms": 72,
       "error": null
     },
     "deploy": {
@@ -27,27 +27,21 @@
     "deployUnavailable": null,
     "ci": {
       "conclusion": "success",
-      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47828298059",
-      "finishedAt": "2026-12-07T13:15:28Z",
-      "commit": "b7de27bd163a0dbf0a0f8ff9f069c03db1cacfbc"
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/47861520045",
+      "finishedAt": "2026-12-07T16:04:59Z",
+      "commit": "89b51720cf8d2c426cdd2a94ee79a978b742118b"
     },
     "uptime": {
-      "checkedAt": "2026-12-07T16:03:45.784Z",
+      "checkedAt": "2026-12-07T22:04:31.687Z",
       "provider": "uptimerobot",
       "days": 7,
-      "stats": {
-        "ratio": 99.94973544973546,
-        "downtimeSeconds": 304,
-        "incidents": 1,
-        "from": "2026-11-30T16:03:45.784Z",
-        "to": "2026-12-07T16:03:45.784Z"
-      },
-      "unavailable": null,
+      "stats": null,
+      "unavailable": "The dashboard's access to the uptime monitor is not set up.",
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-06T16:03:45.784Z",
+    "windowStart": "2026-12-06T22:04:31.687Z",
     "shippedToday": [
       {
         "number": 142,
@@ -170,34 +164,7 @@
         ]
       }
     ],
-    "shippedThisWeek": [
-      {
-        "number": 126,
-        "title": "New look, part 4: tidier move list, quieter Take back and Resign, and a White/Black switch (#120)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/126",
-        "mergedAt": "2026-11-30T16:39:44Z",
-        "clientNote": "The move list, the game buttons and the new-game box have their new look: moves in neat columns with the latest one highlighted, quieter Take back and Resign buttons, and a White/Black switch with a Start game button.",
-        "requirements": [
-          "FR-25"
-        ]
-      },
-      {
-        "number": 124,
-        "title": "New look, part 3: the tutor in a clean card, with its question in a serif (#119)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/124",
-        "mergedAt": "2026-11-30T16:20:01Z",
-        "clientNote": "The tutor now sits in a clean card: a \"Key moment\" tag when it stops to ask you something, its question in a shaded box in a serif type, and a clear Show me button, in light and dark mode.",
-        "requirements": []
-      },
-      {
-        "number": 123,
-        "title": "New look, part 2: a cream and tan board with hatched dark squares and red tutor arrows (#118)",
-        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/123",
-        "mergedAt": "2026-11-30T16:04:32Z",
-        "clientNote": "The chessboard has its new look: cream and tan squares with fine newspaper-style hatching, a soft red mark on the last move, and red tutor arrows, in both light and dark mode.",
-        "requirements": []
-      }
-    ],
+    "shippedThisWeek": [],
     "needsYou": [
       {
         "number": 44,
@@ -1033,7 +1000,22 @@
     "total": 41,
     "rule": "every-building-issue-done"
   },
-  "demo": null,
+  "demo": {
+    "outcome": "success",
+    "recordedAt": "2026-12-07T22:04:31.157Z",
+    "version": "50dc09dd749bcf547cb88be930c9b7b8b8253888",
+    "versionUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/50dc09dd749bcf547cb88be930c9b7b8b8253888",
+    "step": null,
+    "videoUrl": "https://github.com/daveharmswebdev/chess-tutor-dashboard/releases/download/demos/demo-2026-12-07.mp4",
+    "run": {
+      "label": "Run 47929545215",
+      "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/47929545215"
+    },
+    "planned": {
+      "at": "2026-12-07T22:00:00.000Z",
+      "late": false
+    }
+  },
   "demoPlannedAt": "2026-12-07T22:00:00.000Z",
   "glossarySource": {
     "repo": "daveharmswebdev/chess-tutor",
@@ -1042,7 +1024,7 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-07T16:03:47.182Z",
+    "checkedAt": "2026-12-07T22:04:33.685Z",
     "events": [
       {
         "at": "2026-12-07T12:24:19.653Z",
@@ -1077,11 +1059,11 @@
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-07T16:03:45.784Z",
+    "checkedAt": "2026-12-07T22:04:31.687Z",
     "stats": {
       "version": 1,
       "date": "2026-12-06",
-      "generatedAt": "2026-12-07T16:03:47.264Z",
+      "generatedAt": "2026-12-07T22:04:33.792Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
