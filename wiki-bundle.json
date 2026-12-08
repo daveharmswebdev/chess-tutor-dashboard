@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+  "commit": "fc97f134c95a3ab6f194494e02ff00b9dce49f77",
   "pages": [
     {
       "slug": "game-survival",
@@ -12,7 +12,7 @@
       "state": "kept",
       "status": "current",
       "changed": [],
-      "freshness": "Current as of e35d5a8, affirmed 6 Dec 2026 by The owner",
+      "freshness": "Current as of fc97f13, affirmed 6 Dec 2026 by The owner",
       "affirmed": {
         "by": "The owner",
         "at": "2026-12-06",
@@ -59,7 +59,7 @@
       "state": "at-risk",
       "status": "current",
       "changed": [],
-      "freshness": "Current as of e35d5a8, affirmed 7 Dec 2026 by The owner",
+      "freshness": "Current as of fc97f13, affirmed 7 Dec 2026 by The owner",
       "affirmed": {
         "by": "The owner",
         "at": "2026-12-07",
@@ -178,5 +178,321 @@
       "title": "Help"
     }
   ],
-  "guides": []
+  "guides": [
+    {
+      "slug": "what-is-chess-tutor",
+      "path": "docs/wiki/what-is-chess-tutor.md",
+      "title": "What is Chess Tutor?",
+      "topic": "start",
+      "order": 10,
+      "status": "current",
+      "changed": [],
+      "freshness": "Current as of fc97f13, affirmed 8 Dec 2026 by The owner",
+      "affirmed": {
+        "by": "The owner",
+        "at": "2026-12-08",
+        "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+        "wording": "25dd9261",
+        "fingerprints": {
+          "requirement:BR-1": "2ec63e6e",
+          "file:repertoire/london.pgn": "aab0f99bec649043453641c511c7d6b468b9d424",
+          "file:repertoire/kid.pgn": "92e2be115d545e09deb9a1a5947135a70c04c5de",
+          "requirement:FR-2": "0610d8c3",
+          "requirement:FR-7": "710b67ac",
+          "requirement:FR-8": "db98a78a",
+          "requirement:FR-10": "280e37be",
+          "requirement:NFR-8": "a16fca38",
+          "requirement:BR-5": "b24b58ab",
+          "requirement:NFR-11": "d623c9bb"
+        }
+      },
+      "sections": {
+        "who": [
+          "requirement:BR-1",
+          "file:repertoire/london.pgn",
+          "file:repertoire/kid.pgn"
+        ],
+        "different": [
+          "requirement:FR-2",
+          "requirement:FR-7",
+          "requirement:FR-8",
+          "requirement:FR-10",
+          "requirement:NFR-8"
+        ],
+        "not-for": [
+          "requirement:BR-5",
+          "requirement:NFR-11"
+        ]
+      },
+      "markdown": "# What is Chess Tutor?\n\nChess Tutor is a website where you practise chess against a computer opponent, the bot, while a tutor helps you at the moments that matter. New here? Start with [How to play](how-to-play.md). If you get stuck, see [Questions and problems](questions-and-problems.md), or look a term up in [Chess words](chess-words.md).\n\n## Who it's for\n<!-- section: who -->\n\nIt was built for a player rated around 1000 on Chess.com who plays the London as White and the King's Indian as Black. In real games, opponents soon stop playing the moves you prepared for. Chess Tutor is for practising what to do next.\n\nYou can play any opening you like, but those are the two the tutor knows as yours.\n\n## What makes it different\n<!-- section: different -->\n\n- **The bot opens like a person.** It plays what real players play, so it leaves the usual opening moves the way they would. See [The sparring bot](sparring-bot.md).\n- **The tutor waits, then asks.** It speaks only at key moments, or when you ask for a hint. It starts with a question, so you get to find the move yourself. See [Your tutor](your-tutor.md).\n- **The chess comes from an engine.** The tutor's words are written by an AI, but it isn't trusted to judge the chess. The app checks the moves and scores it gives before you see them.\n\n## What it isn't for\n<!-- section: not-for -->\n\nIt isn't for help during a game on another site, such as Chess.com. Fair play rules that out, so Chess Tutor doesn't read or import games in progress elsewhere.\n"
+    },
+    {
+      "slug": "how-to-play",
+      "path": "docs/wiki/how-to-play.md",
+      "title": "How to play",
+      "topic": "start",
+      "order": 20,
+      "status": "current",
+      "changed": [],
+      "freshness": "Current as of fc97f13, affirmed 8 Dec 2026 by The owner",
+      "affirmed": {
+        "by": "The owner",
+        "at": "2026-12-08",
+        "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+        "wording": "83f157ec",
+        "fingerprints": {
+          "file:apps/web/src/NewGameControls.tsx": "faf654a2404493a462fa50c673e5ad4f8cc746df",
+          "requirement:FR-1": "5fa7257c",
+          "file:apps/web/src/chess-rules.ts": "417e253a2462e42df4f6819d9eb3b4736a04a733",
+          "file:apps/web/src/headline.ts": "6147dec1590aafb15bcea1fadcdce87ae1b68da5",
+          "file:apps/web/src/BoardSide.tsx": "f2aaded576f6c2827da12e26b525f6f01253817e",
+          "requirement:FR-4": "20a19b7b",
+          "file:apps/web/src/GameActions.tsx": "1bb05ea7964c639409a622f23970cef2e8b08536",
+          "file:apps/server/src/outcome.ts": "9e828f0ac407503d22d830234242343ee2f2927e",
+          "file:apps/web/src/routing.ts": "6a2e241aa4fc5fd5abce98e97a7ebdfdb23dc39b",
+          "requirement:NFR-14": "cd174ff2",
+          "requirement:FR-28": "2ba65196"
+        }
+      },
+      "sections": {
+        "start": [
+          "file:apps/web/src/NewGameControls.tsx",
+          "requirement:FR-1"
+        ],
+        "move": [
+          "file:apps/web/src/chess-rules.ts"
+        ],
+        "page": [
+          "file:apps/web/src/headline.ts",
+          "file:apps/web/src/BoardSide.tsx"
+        ],
+        "take-back": [
+          "requirement:FR-4",
+          "file:apps/web/src/GameActions.tsx"
+        ],
+        "finish": [
+          "file:apps/server/src/outcome.ts",
+          "file:apps/web/src/GameActions.tsx"
+        ],
+        "come-back": [
+          "file:apps/web/src/routing.ts",
+          "requirement:NFR-14",
+          "requirement:FR-28"
+        ]
+      },
+      "markdown": "# How to play\n\nChoose White or Black, press **Start game** and move your pieces. The bot answers each move. There's no clock, so take your time.\n\n## Start a game\n<!-- section: start -->\n\n1. Open the app and find **Play as**. It's beside the board, or below it on a phone.\n2. Choose **White** or **Black**.\n3. Choose the **Bot strength**. It's set to 1400 until you change it; [The sparring bot](sparring-bot.md) helps you choose.\n4. Press **Start game**.\n\nIf you chose Black, the bot moves first.\n\n## Make a move\n<!-- section: move -->\n\n1. Wait until the page says **Your move.**\n2. Tap or click your piece. Marks show where it can go.\n3. Tap or click the square you want. You can also drag the piece there.\n\nTo castle, move your king two squares. A pawn that reaches the far side always becomes a queen.\n\n## Read the page\n<!-- section: page -->\n\n- **Above the board**, a headline says whose turn it is and what was just played.\n- **The Bot and You rows** show the pieces each side has captured. A number such as **+3** means that side is ahead by that many points.\n- **Moves** lists the game so far. [Chess words](chess-words.md) explains how to read it.\n- **Tutor** is where [your tutor](your-tutor.md) speaks.\n\n## Take a move back\n<!-- section: take-back -->\n\nOn your turn, press **Take back**, under the list of moves. It undoes your last move and the bot's reply. Press it again to go back further. You can't take moves back once the game is over.\n\n## Finish the game\n<!-- section: finish -->\n\nThe game ends by itself at checkmate or a draw, and the headline gives the result. To give up, press **Resign**. It takes effect at once: the app doesn't ask if you're sure.\n\n## Come back later\n<!-- section: come-back -->\n\nEach game has its own web address. Once you've pressed **Start game**, bookmark the page. Open that bookmark to carry on or, after the game, to see the final position, the moves and the tutor's notes.\n\nYour game is [saved as you play](game-survival.md), but you can have only one on the go. Starting a new game ends the old one for good.\n"
+    },
+    {
+      "slug": "your-tutor",
+      "path": "docs/wiki/your-tutor.md",
+      "title": "Your tutor",
+      "topic": "playing",
+      "order": 10,
+      "status": "current",
+      "changed": [],
+      "freshness": "Current as of fc97f13, affirmed 8 Dec 2026 by The owner",
+      "affirmed": {
+        "by": "The owner",
+        "at": "2026-12-08",
+        "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+        "wording": "aba34d15",
+        "fingerprints": {
+          "requirement:FR-6": "e5665cbf",
+          "requirement:FR-7": "710b67ac",
+          "file:config/tutor.json#keyMoments": "c5151cef",
+          "requirement:FR-8": "db98a78a",
+          "requirement:FR-24": "b8292df4",
+          "file:config/tutor.json#tutor.attemptToleranceCp": "1a656259",
+          "file:apps/web/e2e/tutor-try.spec.ts": "1b971f82d6e7bf09ecb69c70c91f2a315e13dc04",
+          "requirement:FR-11": "8203889d",
+          "requirement:FR-12": "cd3bada3",
+          "file:apps/web/e2e/tutor-show-me.spec.ts": "c17dae33924e01fe8b18e3368ef6fbcd7599b860",
+          "requirement:FR-25": "a59b0dd6",
+          "file:apps/web/src/MoveList.tsx": "eb016cd83cd96be24d4080e5b169f68ffcbbb1f6",
+          "file:apps/web/src/spend.ts": "1186dd56240eb9b791a850c557e2513762266d46"
+        }
+      },
+      "sections": {
+        "speaks": [
+          "requirement:FR-6",
+          "requirement:FR-7",
+          "file:config/tutor.json#keyMoments"
+        ],
+        "answer": [
+          "requirement:FR-8",
+          "requirement:FR-24",
+          "file:config/tutor.json#tutor.attemptToleranceCp",
+          "file:apps/web/e2e/tutor-try.spec.ts"
+        ],
+        "help": [
+          "requirement:FR-11",
+          "requirement:FR-12",
+          "file:apps/web/e2e/tutor-show-me.spec.ts"
+        ],
+        "notes": [
+          "requirement:FR-25",
+          "file:apps/web/src/MoveList.tsx"
+        ],
+        "cost": [
+          "file:apps/web/src/spend.ts"
+        ]
+      },
+      "markdown": "# Your tutor\n\nThe tutor stays quiet until a key moment, then asks you a question. You can play your answer, ask to be shown it, or ignore the question and play on.\n\n## When it speaks\n<!-- section: speaks -->\n\nThere are four key moments:\n\n- **You make a big mistake:** your move costs about a pawn and a half or more.\n- **You miss a big chance** to get ahead.\n- **The bot makes a big mistake**, and you can take advantage.\n- **The bot leaves your opening:** it plays something other than the London or King's Indian moves the app expects.\n\nThe rest of the time it's silent, so that you do the thinking. It also lets your mistakes go when you're still winning easily, unless you miss a forced checkmate.\n\n## Answer its question\n<!-- section: answer -->\n\nThe question appears under **Tutor**, which is at the bottom of the page on a phone. Sometimes there are arrows on the board too.\n\n1. If it's about your own last move, press **Take back** first.\n2. Play the move you think is right.\n3. Look just above the board. A message there says **correct** or **not quite**, usually with the best move. It goes after about five seconds.\n\nYour move doesn't have to be the very best one. Anything within half a pawn of it counts as correct.\n\n## Ask for help\n<!-- section: help -->\n\n- **Hint** asks the tutor for a question about the position in front of you. You can press it on any of your turns, unless the tutor is busy or away.\n- **Show me** gives you the answer to the tutor's question, often with an arrow. After that, your move isn't marked.\n\n## Look back at its notes\n<!-- section: notes -->\n\nOnce you've moved on, the question and its answer become a note in the **Moves** list. Press **▸ more** to read all of it or, on a small screen, **❝**. If you take a move back, its note goes too.\n\n## What it costs\n<!-- section: cost -->\n\nThe tutor's AI costs money each time it's asked. The **Tutor cost** line shows how much for this game and this month. There's [a monthly budget](tutor-cost.md).\n"
+    },
+    {
+      "slug": "sparring-bot",
+      "path": "docs/wiki/sparring-bot.md",
+      "title": "The sparring bot",
+      "topic": "playing",
+      "order": 20,
+      "status": "current",
+      "changed": [],
+      "freshness": "Current as of fc97f13, affirmed 8 Dec 2026 by The owner",
+      "affirmed": {
+        "by": "The owner",
+        "at": "2026-12-08",
+        "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+        "wording": "9c02c6a6",
+        "fingerprints": {
+          "requirement:FR-1": "5fa7257c",
+          "file:apps/web/src/Strength.tsx": "400e612da8a602473635e21af9a07118a79a59bd",
+          "file:docs/requirements.md": "90b8d0bd4db74d84cce044cb46d946cff7f9c92a",
+          "requirement:FR-2": "0610d8c3",
+          "requirement:FR-3": "b86e4810",
+          "file:config/tutor.json#bot.minGames": "f5ca38f7",
+          "file:config/tutor.json#bot.weakening": "8936fee7"
+        }
+      },
+      "sections": {
+        "choose": [
+          "requirement:FR-1",
+          "file:apps/web/src/Strength.tsx"
+        ],
+        "numbers": [
+          "file:docs/requirements.md"
+        ],
+        "opening": [
+          "requirement:FR-2"
+        ],
+        "after": [
+          "requirement:FR-3",
+          "file:config/tutor.json#bot.minGames"
+        ],
+        "approximate": [
+          "file:apps/web/src/Strength.tsx",
+          "file:config/tutor.json#bot.weakening"
+        ]
+      },
+      "markdown": "# The sparring bot\n\nThe bot is the opponent you play against. You choose how strong it is. It opens the way real players at that level do, then a chess engine takes over.\n\n## Choose a strength\n<!-- section: choose -->\n\nSet **Bot strength** before you press **Start game**. It goes from 500 (weakest) to 2500 (strongest), in steps of 100.\n\nThe strength is fixed once the game starts. If you change the setting, it counts from your next game.\n\n## What the numbers mean\n<!-- section: numbers -->\n\nThey're modelled on ratings from Lichess, a chess website, which run higher than Chess.com's. We assume that 1000 on Chess.com is about 1200 to 1400 here.\n\n## How it plays the opening\n<!-- section: opening -->\n\nIt picks moves from real Lichess games between players of about the strength you chose, or a little below. The more often they play a move, the more likely the bot is to play it. So it can surprise you, but in the ways people do.\n\n## After the opening\n<!-- section: after -->\n\nSooner or later you reach a position that's rare in those games: fewer than 20 on record. Then a chess engine, set to the strength you chose, picks the moves. It also steps in if the app can't look the games up.\n\n## Why some strengths say \"Approximate\"\n<!-- section: approximate -->\n\nThe engine's own strength setting starts at 1320. For 1300 and below, the app weakens it instead: it often plays moves that aren't the best and, now and then, a real mistake. The lower the strength, the more it does this. That makes the number only a rough guide, so the page says **Approximate**.\n"
+    },
+    {
+      "slug": "questions-and-problems",
+      "path": "docs/wiki/questions-and-problems.md",
+      "title": "Questions and problems",
+      "topic": "help",
+      "order": 10,
+      "status": "current",
+      "changed": [],
+      "freshness": "Current as of fc97f13, affirmed 8 Dec 2026 by The owner",
+      "affirmed": {
+        "by": "The owner",
+        "at": "2026-12-08",
+        "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+        "wording": "4f4ef032",
+        "fingerprints": {
+          "requirement:FR-7": "710b67ac",
+          "requirement:FR-12": "cd3bada3",
+          "requirement:NFR-9": "7bc85344",
+          "file:apps/server/src/budget.ts": "5fe26d74e8158296d8e805b829e92139759014b4",
+          "requirement:NFR-8": "a16fca38",
+          "file:apps/server/src/coaching.ts": "65976cea099d8df5294c621fb79bac0d83bb1912",
+          "file:apps/web/src/GameActions.tsx": "1bb05ea7964c639409a622f23970cef2e8b08536",
+          "file:apps/web/src/ConnectionNotice.tsx": "8f20d1fdd308fc5f594e442ea14145030f4d156d",
+          "requirement:NFR-14": "cd174ff2",
+          "file:apps/web/src/routing.ts": "6a2e241aa4fc5fd5abce98e97a7ebdfdb23dc39b",
+          "requirement:FR-28": "2ba65196"
+        }
+      },
+      "sections": {
+        "silent": [
+          "requirement:FR-7",
+          "requirement:FR-12"
+        ],
+        "paused": [
+          "requirement:NFR-9",
+          "file:apps/server/src/budget.ts"
+        ],
+        "unreliable": [
+          "requirement:NFR-8",
+          "file:apps/server/src/coaching.ts"
+        ],
+        "retry": [
+          "file:apps/web/src/GameActions.tsx"
+        ],
+        "reconnecting": [
+          "file:apps/web/src/ConnectionNotice.tsx",
+          "requirement:NFR-14"
+        ],
+        "gone": [
+          "file:apps/web/src/routing.ts",
+          "requirement:NFR-14"
+        ],
+        "abandoned": [
+          "requirement:FR-28"
+        ],
+        "not-found": [
+          "file:apps/web/src/ConnectionNotice.tsx"
+        ]
+      },
+      "markdown": "# Questions and problems\n\nIf something seems stuck, refresh the page first. Your game is saved as you play, so refreshing won't lose it. If that doesn't help, look for your question below.\n\n## Why is the tutor silent?\n<!-- section: silent -->\n\nProbably because nothing big has happened. It speaks only at [key moments](your-tutor.md). On your turn, you can press **Hint** to ask for help.\n\n## Why is coaching paused or off?\n<!-- section: paused -->\n\n- **Coaching is paused** means this month's [budget for the tutor](tutor-cost.md) is used up. The tutor comes back on the 1st.\n- **Coaching is off** means something has to be put right at our end.\n\nYou can keep playing either way. [Playing without the tutor](without-the-tutor.md) explains the other messages.\n\n## Why couldn't the tutor give a reliable answer?\n<!-- section: unreliable -->\n\nThe app checks the tutor's answers before you see them, and this one failed or was incomplete. Play on, or press **Hint** on your turn to try again.\n\n## Why isn't the bot moving?\n<!-- section: retry -->\n\nIf the page says **Bot is thinking...**, give it a few seconds. If you see **Retry bot move**, the bot got stuck. Press it and the bot tries again.\n\n## Why does it say \"Reconnecting\"?\n<!-- section: reconnecting -->\n\nThe page has lost touch with the app, perhaps because your internet dropped or the app is restarting. Leave the page open: it keeps trying. When it's back, check that [your last move arrived](game-survival.md).\n\n## Where did my game go?\n<!-- section: gone -->\n\nThe app's main page doesn't show your game, even if one is in progress. Open the game's own address, from your bookmark or your browser's history. It's the main address with **/games/** and a code after it.\n\n## Why does it say \"Game abandoned\"?\n<!-- section: abandoned -->\n\nA newer game was started. The app keeps only one game going, whoever starts it and on whatever device. You can't carry on with the old one, but its address still shows the moves and notes.\n\n## Why does it say \"Game not found\"?\n<!-- section: not-found -->\n\nThere's no game at that address, so check that you have all of it. Take care with the **New game** button on that page: it starts a game straight away, which ends any other you have in progress.\n"
+    },
+    {
+      "slug": "chess-words",
+      "path": "docs/wiki/chess-words.md",
+      "title": "Chess words",
+      "topic": "help",
+      "order": 20,
+      "status": "current",
+      "changed": [],
+      "freshness": "Current as of fc97f13, affirmed 8 Dec 2026 by The owner",
+      "affirmed": {
+        "by": "The owner",
+        "at": "2026-12-08",
+        "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+        "wording": "48ef6793",
+        "fingerprints": {
+          "requirement:FR-6": "e5665cbf",
+          "requirement:FR-10": "280e37be",
+          "file:repertoire/london.pgn": "aab0f99bec649043453641c511c7d6b468b9d424",
+          "file:repertoire/kid.pgn": "92e2be115d545e09deb9a1a5947135a70c04c5de",
+          "file:apps/web/src/material.ts": "867fa6a9fdcb852b874775ff36260a9686a4a577",
+          "file:apps/web/src/move-notes.ts": "14a1446a87a67eee86ce2c461e5e415394ece627",
+          "file:apps/web/src/headline.ts": "6147dec1590aafb15bcea1fadcdce87ae1b68da5",
+          "file:apps/server/src/outcome.ts": "9e828f0ac407503d22d830234242343ee2f2927e"
+        }
+      },
+      "sections": {
+        "here": [
+          "requirement:FR-6",
+          "requirement:FR-10"
+        ],
+        "openings": [
+          "file:repertoire/london.pgn",
+          "file:repertoire/kid.pgn"
+        ],
+        "score": [
+          "file:apps/web/src/material.ts",
+          "file:apps/web/src/move-notes.ts"
+        ],
+        "moves": [
+          "file:apps/web/src/headline.ts"
+        ],
+        "endings": [
+          "file:apps/server/src/outcome.ts",
+          "file:apps/web/src/headline.ts"
+        ]
+      },
+      "markdown": "# Chess words\n\nHere's what the words and symbols in the app and these guides mean.\n\n## In the app\n<!-- section: here -->\n\n- **Bot:** the computer opponent you play against.\n- **Engine:** a program that works out how good each move is. It's separate from the AI that writes the tutor's words.\n- **Key moment:** a point in the game when [the tutor](your-tutor.md) speaks up.\n- **Rating:** a number for how strong a player is. Higher is stronger.\n\n## Openings\n<!-- section: openings -->\n\n- **Opening:** the first moves of a game. Many have names.\n- **London:** an opening for White. You move the pawn in front of your queen two squares, then bring out the bishop from beside the queen.\n- **King's Indian:** an opening for Black. You tuck a bishop in next to your king's side pawns and castle behind it.\n\n## Who's ahead\n<!-- section: score -->\n\n- **Material:** the pieces each side has left, counted in points. A pawn is 1, a knight or bishop 3, a rook 5 and a queen 9.\n- **Pawn, as a measure:** how much a move gains or loses. \"It lost about 2.0 pawns\" means the move was as bad as giving away two pawns, even if nothing was captured.\n\n## Reading moves\n<!-- section: moves -->\n\n- **Nf3:** a knight moves to the square f3. K is king, Q queen, R rook, B bishop and N knight. No letter means a pawn.\n- **x** is a capture, **+** a check and **#** checkmate.\n- **O-O** is castling on the king's side; **O-O-O** on the queen's side.\n- **9.** is White's ninth move; **9…** is Black's.\n\n## How games end\n<!-- section: endings -->\n\n- **1-0:** White won. **0-1:** Black won. **½-½:** a draw.\n- **Stalemate:** a draw, because the player to move has no legal move but isn't in check.\n- **Threefold repetition:** a draw, because the same position came up three times.\n- **Fifty-move rule:** a draw, because for fifty moves each, nobody captured anything or moved a pawn.\n- **Insufficient material:** a draw, because too few pieces are left for checkmate.\n"
+    }
+  ]
 }
