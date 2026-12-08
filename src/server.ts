@@ -18,7 +18,7 @@ import { demoVideoSource, renderPage, type LatestVideo } from "./page.ts";
 import { startSlotClock } from "./dispatch.ts";
 import { ConfigError, loadConfig, type DashboardConfig } from "./config.ts";
 import type { Snapshot } from "./types.ts";
-import { promiseLinks, renderWikiList, renderWikiNotFound, renderWikiPage, renderWikiUnavailable } from "./wiki.ts";
+import { promiseLinks, renderWikiHome, renderWikiNotFound, renderWikiPage, renderWikiUnavailable } from "./wiki.ts";
 import { parseWikiBundle, type WikiBundle } from "./wiki-bundle.ts";
 
 export interface AppOptions {
@@ -180,7 +180,7 @@ export async function buildApp({ password, snapshotsDir, root = repoRoot, logger
       if (bundle === "bad") return html(503, renderWikiUnavailable("bad", config));
       if (bundle === "absent") return html(slug === undefined ? 200 : 404, renderWikiUnavailable("absent", config));
       try {
-        if (slug === undefined) return html(200, renderWikiList(bundle, config));
+        if (slug === undefined) return html(200, renderWikiHome(bundle, config));
         const page = renderWikiPage(slug, bundle, config);
         return page === null ? html(404, renderWikiNotFound(bundle, config)) : html(200, page);
       } catch (err) {

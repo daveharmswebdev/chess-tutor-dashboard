@@ -26,7 +26,7 @@ Derived from `dashboard-plan.md`. IDs are cited in briefs, commits, PRs and revi
 | D-6 | **End-of-day demo:** a 60–90 s video of the live app, the tutor catching a planned mistake; on failure, "Today's demo failed" and the step where it stopped. | 3 |
 | D-7 | **Usage and health:** games, tutor replies, p50/p95 latency, errors by category, Claude spend, from `/ops/daily-stats` (demo runs excluded). | 4 |
 | D-8 | **What the app did:** the day's notable events from the app's `/ops/events` (FR-31), in time order, each in the owner's wording from the mirrored glossary's `events` section, with numbers filled in by code; demo events excluded; never a raw code (#20). | 4 |
-| D-9 | **The wiki:** at `/wiki`, behind the same password, one page per promise: what we agreed and whether it's kept. Pages are copied from chess-tutor on each merge and printed word for word, each saying under its headline whether it's current; only pages the owner agreed to are shown. The dashboard links to it, and a progress row to its promise's page (#74). | 5 |
+| D-9 | **The wiki:** at `/wiki`, behind the same password, a home page and a sidebar on every page: guides by topic, then our promises, one page each: what we agreed and whether it's kept. Pages are copied from chess-tutor on each merge and printed word for word, each saying under its headline whether it's current; only pages the owner agreed to are shown. The dashboard links to it, and a progress row to its promise's page (#74, #78). | 5 |
 
 ## How it runs
 

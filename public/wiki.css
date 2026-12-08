@@ -1,4 +1,4 @@
-/* The wiki (#74, D-9): reading first. Built on tokens.css (see DESIGN.md); shares nothing with the dashboard's style.css. */
+/* The wiki (#74, #78, D-9): reading first. Built on tokens.css (see DESIGN.md); shares nothing with the dashboard's style.css. */
 
 .container { max-width: var(--container-narrow); }
 
@@ -13,7 +13,48 @@
 main { padding-block: var(--space-4xl) var(--space-5xl); overflow-wrap: anywhere; }
 h1 { line-height: 1.06; text-wrap: balance; }
 
-/* List */
+/* Every page: in a fold above the content, or beside it where there is room (below) */
+.wiki-side { display: none; }
+.wiki-menu { margin-top: var(--space-md); border: 1px solid var(--border-hard); border-radius: var(--radius-md); overflow-wrap: anywhere; }
+.wiki-menu summary { display: flex; align-items: baseline; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); cursor: pointer; list-style: none; font-weight: 700; }
+.wiki-menu summary::-webkit-details-marker { display: none; }
+.wiki-menu summary::before { content: "+"; flex: none; width: 1ch; font-family: var(--font-mono); color: var(--pale-blue); }
+.wiki-menu[open] > summary::before { content: "–"; }
+.wiki-menu summary:hover { color: var(--star); }
+.wiki-menu .side-list { padding: 0 var(--space-md) var(--space-md); }
+.has-side main { padding-top: var(--space-2xl); }
+
+.side-list, .side-list ul { list-style: none; margin: 0; padding: 0; }
+.side-topic { display: block; margin-top: var(--space-lg); padding-block: var(--space-micro); font-family: var(--font-mono); font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.side-list a { display: block; padding: 10px var(--space-sm); border-left: 1px solid var(--border-hard); font-size: 15px; line-height: 1.45; color: var(--text-2); text-decoration: none; }
+.side-list a:hover { color: var(--star); text-decoration: underline; }
+/* Inside its box: the sidebar scrolls, and would cut off an outline drawn outside */
+.side-list a:focus-visible { outline-offset: -2px; }
+/* The page you're on: a thick bar and bold, not colour alone */
+.side-list a[aria-current] { border-left: 4px solid var(--star); padding-left: 9px; font-weight: 700; color: var(--text-1); }
+
+@media (min-width: 960px) {
+  .has-side .container { max-width: var(--container-max); }
+  /* The reading column is as wide as the narrow container's content */
+  .wiki-layout { display: grid; grid-template-columns: 240px minmax(0, calc(var(--container-narrow) - 2 * var(--gutter-x))); column-gap: var(--space-3xl); }
+  .wiki-menu { display: none; }
+  .wiki-side { display: block; align-self: start; position: sticky; top: var(--space-xl); max-height: calc(100vh - 2 * var(--space-xl)); overflow-y: auto; margin-block: var(--space-4xl) var(--space-xl); overflow-wrap: anywhere; }
+  .wiki-side a { padding-block: 6px; }
+  .has-side main { padding-top: var(--space-4xl); }
+}
+
+/* Home */
+.intro + .freshness { margin-top: var(--space-lg); }
+.intro-more { margin-top: var(--space-sm); font-size: 18px; }
+.home-section { margin-top: var(--space-3xl); }
+.guides { list-style: none; margin: var(--space-md) 0 0; padding: 0; border-top: 1px solid var(--border); }
+.guides li { padding-block: var(--space-sm); border-bottom: 1px solid var(--border); font-size: 18px; }
+.guides .freshness { margin-block: var(--space-xs) var(--space-micro); }
+.home-section .promises { margin-top: var(--space-xl); }
+/* A row's title sits under the section's heading, so it is smaller */
+.home-section .promise h2 { font-size: 20px; letter-spacing: -.01em; }
+
+/* Promises */
 .wiki-lede { margin-top: var(--space-md); font-size: 18px; line-height: 1.7; color: var(--text-2); }
 .promises { list-style: none; margin: var(--space-3xl) 0 0; padding: 0; border-top: 1px solid var(--border); }
 .promise { padding-block: var(--space-xl); border-bottom: 1px solid var(--border); }
@@ -30,10 +71,11 @@ h1 { line-height: 1.06; text-wrap: balance; }
 .freshness { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .freshness.out-of-date { padding: 12px 16px; font-size: 14px; color: var(--bad); background: var(--bad-dim); border: 1px solid var(--bad); border-left-width: 4px; border-radius: var(--radius-sm); }
 
-/* A promise page */
+/* A promise or guide page */
 .page { font-size: 18px; line-height: 1.85; color: var(--text-2); }
 .page > .freshness { margin-top: var(--space-lg); }
-.page > .state + p { margin-top: var(--space-2xl); padding-left: var(--space-lg); border-left: 2px solid var(--star); font-size: clamp(20px, 2.4vw, 23px); line-height: 1.6; color: var(--text-1); }
+/* The opening paragraph: after a promise's state, a guide's freshness, or first in the home page's introduction */
+.page > .state + p, .page > .freshness + p, .page.intro > p:first-child { margin-top: var(--space-2xl); padding-left: var(--space-lg); border-left: 2px solid var(--star); font-size: clamp(20px, 2.4vw, 23px); line-height: 1.6; color: var(--text-1); }
 .page p, .page ul, .page ol, .page pre, .page blockquote, .page .scroll, .page details { margin-block: var(--space-lg) 0; }
 .page h2 { margin-top: var(--space-3xl); line-height: 1.25; text-wrap: balance; }
 .page h3, .page h4, .page h5, .page h6 { margin-top: var(--space-2xl); color: var(--text-1); }
@@ -88,5 +130,5 @@ h1 { line-height: 1.06; text-wrap: balance; }
   main { padding-block: var(--space-2xl) var(--space-3xl); }
   h1 { font-size: 34px; }
   .page h2 { margin-top: var(--space-2xl); }
-  .page > .state + p { padding-left: var(--space-md); }
+  .page > .state + p, .page > .freshness + p, .page.intro > p:first-child { padding-left: var(--space-md); }
 }

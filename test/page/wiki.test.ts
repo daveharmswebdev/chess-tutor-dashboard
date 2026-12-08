@@ -11,7 +11,7 @@ import { loadConfig, type DashboardConfig } from "../../src/config.ts";
 import { buildApp, type AppOptions } from "../../src/server.ts";
 import type { Snapshot } from "../../src/types.ts";
 import { renderWikiPage } from "../../src/wiki.ts";
-import { parseWikiBundle, type WikiBundle, type WikiPage } from "../../src/wiki-bundle.ts";
+import { parseWikiBundle, type WikiBundle, type WikiGuide, type WikiPage } from "../../src/wiki-bundle.ts";
 
 const PASSWORD = "test-only-password";
 const auth = { authorization: `Basic ${Buffer.from(`client:${PASSWORD}`).toString("base64")}` };
@@ -164,7 +164,7 @@ describe("promise page", () => {
       expect(html).not.toMatch(/written by AI|Every fact on this page/);
       expect(html).not.toContain("<script");
       expect(html.includes(link(`${BLOB}/docs/wiki/game-survival.md`, "This page's file"))).toBe(url === "/wiki/game-survival");
-      expect(html.includes('<a href="/wiki">All promises</a>')).toBe(url !== "/wiki");
+      expect(html).not.toContain("All promises");
     }
   });
 });
@@ -340,5 +340,238 @@ describe("a promise page says whether it's kept (D-9, P-7)", () => {
     const page = { ...bundle.pages[0]!, state, markdown: "# A headline\n\nText.\n" };
     const html = renderWikiPage(page.slug, { ...bundle, pages: [page] }, loadConfig())!;
     expect(html).toContain(`<span class="state state-${state}">${words}</span>`);
+  });
+});
+
+// ---------- Home, sidebar and guides (#78) ----------
+
+const full = (): WikiBundle => JSON.parse(text("../fixtures/wiki/bundle-guides.json")) as WikiBundle;
+const G_BLOB = `${REPO}/blob/${full().commit}`;
+/** The real bundle with guides, its first guide changed. */
+const withGuide = (change: Partial<WikiGuide>): WikiBundle => {
+  const b = full();
+  return { ...b, guides: b.guides!.map((g, i) => (i === 0 ? { ...g, ...change } : g)) };
+};
+const FIRST = "what-is-chess-tutor";
+const plain = (html: string) => decode(html.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+const main = (html: string) => /<main[^>]*>([\s\S]*)<\/main>/.exec(html)![1]!;
+const intro = (html: string) => /<div class="page intro">\n([\s\S]*?)<\/div>\n<p class="freshness/.exec(html)?.[1] ?? null;
+/** The two copies of the list of pages: beside the content, and folded above it. */
+const menus = (html: string) => [
+  /<nav class="wiki-side"[^>]*>([\s\S]*?)<\/nav>/.exec(html)?.[1],
+  /<details class="wiki-menu">\s*<summary>All pages<\/summary>([\s\S]*?)<\/details>/.exec(html)?.[1],
+];
+const hrefs = (html: string) => [...html.matchAll(/<a href="([^"]*)"/g)].map((m) => m[1]!);
+/** The home page's sections: heading, then each list item's link and text. */
+const sections = (html: string) => [...main(html).matchAll(/<section class="home-section"[^>]*>([\s\S]*?)<\/section>/g)].map(([, s]) => ({
+  heading: plain(/<h2>([\s\S]*?)<\/h2>/.exec(s!)![1]!),
+  items: [...s!.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => `${hrefs(m[1]!).join()} ${plain(m[1]!)}`),
+}));
+const TOPICS = [
+  { heading: "Getting started", items: [`/wiki/${FIRST} What is Chess Tutor?`, "/wiki/how-to-play How to play"] },
+  { heading: "Playing", items: ["/wiki/your-tutor Your tutor", "/wiki/sparring-bot The sparring bot"] },
+  { heading: "Help", items: ["/wiki/questions-and-problems Questions and problems", "/wiki/chess-words Chess words"] },
+];
+const PROMISES_LEDE = "What we agreed and whether it's kept, one page per promise.";
+
+describe("home (#78)", () => {
+  it("opens with the app's name and the first guide's opening, word for word, linked to wiki pages", async () => {
+    for (const url of ["/wiki", "/wiki/"]) {
+      const res = await get(url, full());
+      expect(res.statusCode).toBe(200);
+      expect(res.body.match(/<h1>.*?<\/h1>/g)).toEqual(["<h1>Chess Tutor</h1>"]);
+      const opening = full().guides![0]!.markdown.split("\n\n")[1]!.replace(/\[([^\]]+)\]\(([^)]+)\.md\)/g, (_, label: string, slug: string) => link(`/wiki/${slug}`, label));
+      expect(hrefs(opening)).toEqual(["/wiki/how-to-play", "/wiki/questions-and-problems", "/wiki/chess-words"]);
+      expect(intro(res.body)).toBe(`<p>${opening}</p>\n`);
+      expect(main(res.body)).toContain(`</div>\n<p class="freshness">Current as of fc97f13, affirmed 8 Dec 2026 by The owner</p>\n<p class="intro-more"><a href="/wiki/${FIRST}">What is Chess Tutor?</a></p>`);
+    }
+  });
+
+  it("then the guides by topic, then the promises as today", async () => {
+    const html = (await get("/wiki", full())).body;
+    expect(sections(html)).toEqual([...TOPICS, {
+      heading: "Our promises",
+      items: full().pages.map((p) => `/wiki/${p.slug} ${p.title} ${{ kept: "kept", "at-risk": "at risk", "not-yet": "not yet" }[p.state]} ${p.freshness}`),
+    }]);
+    expect(html).toContain('<section class="home-section" id="promises">');
+    expect(main(html)).toContain(PROMISES_LEDE);
+    expect(main(html).match(/class="freshness out-of-date"/g)).toHaveLength(1); // without-the-tutor
+    expect(html).not.toMatch(/written by AI|Every fact on this page/);
+  });
+
+  it("takes everything up to the next heading, resolving references defined later", async () => {
+    const html = (await get("/wiki", withGuide({ markdown: "<!-- section: top -->\n# T\n<!-- section: x -->\n\nOne [two][r].\n\n- three\n\n### Next\n\nfour\n\n[r]: how-to-play.md#start" }))).body;
+    expect(intro(html)).toBe(`<p>One ${link("/wiki/how-to-play#start", "two")}.</p>\n<ul>\n<li>three</li>\n</ul>\n`);
+  });
+
+  it("a link within the guide goes to the guide, not to the home page", async () => {
+    expect(intro((await get("/wiki", withGuide({ markdown: "# T\n\n[go](#part)" }))).body)).toContain(link(`/wiki/${FIRST}#part`, "go"));
+  });
+
+  it.each([["nothing", "# T\n\n## Next\n\nwords"], ["a section marker", "# T\n<!-- section: x -->\n\n## Next"], ["a rule", "# T\n\n---\n\n## Next"], ["only a headline", "# T"]])("no introduction when the opening is %s", async (_, markdown) => {
+    const html = (await get("/wiki", withGuide({ markdown }))).body;
+    expect(html).not.toContain("intro");
+    expect(html).toMatch(/<h1>Chess Tutor<\/h1>\s*<\/div>\s*<section/);
+    expect(sections(html).slice(0, 3)).toEqual(TOPICS);
+  });
+
+  it("marks an out-of-date guide, on home and its page, even the first (P-7)", async () => {
+    const line = '<p class="freshness out-of-date">Out of date: a &amp; b changed</p>';
+    const b = full();
+    for (const [i, times] of [[0, 2], [3, 1]] as const) {
+      const guides = b.guides!.map((g, j) => (j === i ? { ...g, status: "out-of-date" as const, freshness: "Out of date: a & b changed" } : g));
+      const html = (await get("/wiki", { ...b, pages: [], guides })).body;
+      expect(main(html).split(line)).toHaveLength(times + 1);
+      expect(sections(html).flatMap((s) => s.items)[i]).toContain(`${guides[i]!.title} Out of date: a & b changed`);
+      expect(html.includes(`</div>\n${line}`)).toBe(i === 0);
+      expect((await get(`/wiki/${guides[i]!.slug}`, { ...b, guides })).body).toMatch(new RegExp(`</h1>\\s*${line}`));
+    }
+  });
+
+  it.each([["older bundle", real()], ["guides: []", { ...full(), guides: [] }]] as Array<[string, WikiBundle]>)("without guides (%s) it is the list of promises, with the sidebar", async (_, b) => {
+    const res = await get("/wiki", b);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain("<h1>What we <em>agreed</em>.</h1>");
+    expect(main(res.body)).toContain(PROMISES_LEDE);
+    expect(main(res.body).match(/<li class="promise">/g)).toHaveLength(b.pages.length);
+    expect(sections(res.body)).toEqual([]);
+    for (const m of menus(res.body)) {
+      expect(hrefs(m!)).toEqual(["/wiki", ...b.pages.map((p) => `/wiki/${p.slug}`)]);
+      expect(m).not.toContain("Getting started");
+    }
+  });
+
+  it("skips a topic with no guides", async () => {
+    const b = full();
+    const html = (await get("/wiki", { ...b, topics: [{ id: "none", title: "Empty topic" }, ...b.topics!] })).body;
+    expect(html).not.toContain("Empty topic");
+    expect(sections(html).slice(0, 3)).toEqual(TOPICS);
+  });
+
+  it("guides but no promises", async () => {
+    const html = (await get("/wiki", { ...full(), pages: [] })).body;
+    expect(sections(html)).toEqual([...TOPICS, { heading: "Our promises", items: [] }]);
+    expect(main(html)).toContain(PROMISES_LEDE);
+    expect(main(html)).toContain("No promises agreed yet.");
+    expect(main(html)).not.toContain('<ul class="promises">');
+    for (const m of menus(html)) expect(m).not.toContain("Our promises");
+  });
+
+  it("no guides and no promises", async () => {
+    const html = (await get("/wiki", { ...full(), guides: [], pages: [] })).body;
+    expect(main(html)).toContain("<h1>What we <em>agreed</em>.</h1>");
+    expect(main(html)).toContain("No promises agreed yet.");
+    expect(main(html)).not.toContain("<h2");
+    for (const m of menus(html)) expect(plain(m!)).toBe("Home");
+  });
+});
+
+describe("sidebar (#78)", () => {
+  const all = [...full().guides!, ...full().pages];
+  it.each(["", ...all.map((p) => p.slug), "nope"])("on /wiki/%s lists every page and marks the current one", async (slug) => {
+    const url = slug ? `/wiki/${slug}` : "/wiki";
+    const res = await get(url, full());
+    expect(res.statusCode).toBe(slug === "nope" ? 404 : 200);
+    for (const m of menus(res.body)) {
+      expect(hrefs(m!)).toEqual(["/wiki", ...all.map((p) => `/wiki/${p.slug}`)]);
+      expect(plain(m!)).toBe(["Home", "Getting started", "What is Chess Tutor?", "How to play", "Playing", "Your tutor", "The sparring bot", "Help", "Questions and problems", "Chess words", "Our promises", ...full().pages.map((p) => p.title)].join(" "));
+      expect([...m!.matchAll(/<a href="([^"]*)" aria-current="page">/g)].map((x) => x[1])).toEqual(slug === "nope" ? [] : [url]);
+      expect(m!.match(/aria-current/g) ?? []).toHaveLength(slug === "nope" ? 0 : 1);
+    }
+    expect(main(res.body)).not.toContain("aria-current");
+    if (slug === "nope") expect(main(res.body)).toContain('<a href="/wiki">Home</a>');
+  });
+
+  it("is left out when there is no bundle to list", async () => {
+    for (const b of [null, "{", JSON.stringify({ ...full(), guides: [{ ...full().guides![0], topic: "unknown" }] })]) {
+      for (const url of ["/wiki", "/wiki/how-to-play"]) {
+        const res = await get(url, b);
+        expect(res.statusCode).toBe(b === null ? (url === "/wiki" ? 200 : 404) : 503);
+        expect(res.body).toContain(b === null ? "The wiki hasn't been copied yet." : "The wiki could not be opened.");
+        expect(menus(res.body)).toEqual([undefined, undefined]);
+        expect(res.body).toContain('<main class="container">');
+      }
+      expect((await get("/", b)).statusCode).toBe(200);
+    }
+  });
+});
+
+describe("guide page (#78)", () => {
+  it.each(full().guides!)("$slug: word for word, with freshness and sources and no state", async (g) => {
+    const res = await get(`/wiki/${g.slug}/`, full());
+    expect(res.statusCode).toBe(200);
+    const html = article(res.body);
+    const words = decode(html.replace(/<[^>]+>/g, ""));
+    for (const l of g.markdown.split("\n").filter((x) => x.trim() && !x.startsWith("<!--"))) {
+      expect(words).toContain(l.replace(/^(?:#+|-|\d+\.) /, "").replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"));
+    }
+    expect(html).not.toContain("section:");
+    onlySafeTags(html);
+    expect(html).toMatch(/^\s*<h1>.*<\/h1>\s*<p class="freshness">Current as of fc97f13, affirmed 8 Dec 2026 by The owner<\/p>\s*<p>/);
+    expect(main(res.body)).not.toContain('class="state');
+    const items = sourceItems(res.body);
+    expect(items).toHaveLength(Object.keys(g.affirmed.fingerprints).length);
+    for (const i of items) expect(i).toMatch(/^<a href="https:\/\//);
+    expect(res.body).toContain(link(`${G_BLOB}/${g.path}`, "This page's file"));
+    expect(res.body).toContain(`<title>${g.title} · Chess Tutor · The wiki</title>`);
+  });
+
+  it("promises keep their state, in the bundle with guides too", async () => {
+    for (const p of full().pages) expect((await get(`/wiki/${p.slug}`, full())).body).toContain(`<span class="state state-${p.state}">`);
+  });
+
+  it("a guide never shows a state, even one it carries by mistake", async () => {
+    const b = withGuide({ state: "kept" } as Partial<WikiGuide>);
+    expect((await get(`/wiki/${FIRST}`, b)).body).not.toContain('class="state');
+  });
+
+  it.each([
+    ["how-to-play.md#start", "/wiki/how-to-play#start"],
+    ["game-survival.md#x", "/wiki/game-survival#x"],
+    ["../requirements.md", `${G_BLOB}/docs/requirements.md`],
+    ["#part", "#part"],
+  ])("links from a guide and a promise: %s", async (href, to) => {
+    const markdown = `# T\n\n[go](${href})`;
+    const b = withGuide({ markdown });
+    b.pages[1] = { ...b.pages[1]!, markdown };
+    for (const slug of [FIRST, "tutor-cost"]) expect(article((await get(`/wiki/${slug}`, b)).body)).toContain(link(to, "go"));
+  });
+
+  it("never becomes a promise link on the dashboard (D-3)", async () => {
+    const b = { ...withGuide({ promises: ["NFR-14"] } as Partial<WikiGuide>), pages: [] };
+    expect((await get("/", b)).body).not.toContain(">Promise</a>");
+  });
+});
+
+describe("guides: hostile bundles and the password", () => {
+  const x = '"><script>x</script><img src=x onerror=x>';
+  it("titles, topics, freshness and Markdown cannot inject", async () => {
+    const b = withGuide({ title: x, freshness: x, markdown: `# ${x}\n\n${x} [a](javascript:x) <b onclick=x>b</b> ![a](https://evil.example/x.png)\n\n<svg/onload=x>\n\n## Next` });
+    b.topics![0]!.title = x;
+    for (const status of ["current", "out-of-date"] as const) {
+      b.guides![0]!.status = status;
+      for (const url of ["/wiki", `/wiki/${FIRST}`, "/wiki/game-survival", "/wiki/nope"]) {
+        const html = (await get(url, b)).body;
+        expect(html).not.toMatch(/<script|<img src=x|<b onclick|<svg|href="javascript|<img[^>]*evil/);
+        for (const m of menus(html)) for (const [tag] of m!.matchAll(/<[^>]*>?/g)) expect(tag).toMatch(/^<(?:\/?(?:ul|li|span)|\/a|ul class="side-list"|span class="side-topic"|a href="\/wiki(?:\/[a-z0-9-]+)?"(?: aria-current="page")?)>$/);
+        expect(plain(menus(html)[0]!)).toContain(x);
+      }
+      onlySafeTags(intro((await get("/wiki", b)).body)!);
+      onlySafeTags(article((await get(`/wiki/${FIRST}`, b)).body));
+    }
+  });
+
+  it("a fold the opening leaves open stays inside the introduction, so it hides nothing else (P-7)", async () => {
+    const html = (await get("/wiki", withGuide({ status: "out-of-date", markdown: "# T\n\n<details>\n<summary>More</summary>\n\n## Next\n\nx\n\n</details>" }))).body;
+    expect(html).toMatch(/<div class="page intro">\n<details>\n<summary>More<\/summary>\s*<\/div>\n<p class="freshness out-of-date">/);
+  });
+
+  it.each(["/wiki", "/wiki/", "/wiki/how-to-play", "/wiki/how-to-play/"])("%s is 401 without the password (O-2), 404 with the module off", async (url) => {
+    const closed = await get(url, full(), { password: PASSWORD });
+    expect(closed.statusCode).toBe(401);
+    expect(closed.body).not.toContain("How to play");
+    const off = chess();
+    delete off.modules.wiki;
+    expect((await get(url, full(), { config: off })).statusCode).toBe(404);
   });
 });
