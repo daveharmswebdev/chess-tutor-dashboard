@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "commit": "89b51720cf8d2c426cdd2a94ee79a978b742118b",
+  "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
   "pages": [
     {
       "slug": "game-survival",
@@ -12,7 +12,7 @@
       "state": "kept",
       "status": "current",
       "changed": [],
-      "freshness": "Current as of 89b5172, affirmed 6 Dec 2026 by The owner",
+      "freshness": "Current as of e35d5a8, affirmed 6 Dec 2026 by The owner",
       "affirmed": {
         "by": "The owner",
         "at": "2026-12-06",
@@ -59,7 +59,7 @@
       "state": "at-risk",
       "status": "current",
       "changed": [],
-      "freshness": "Current as of 89b5172, affirmed 7 Dec 2026 by The owner",
+      "freshness": "Current as of e35d5a8, affirmed 7 Dec 2026 by The owner",
       "affirmed": {
         "by": "The owner",
         "at": "2026-12-07",
@@ -163,5 +163,20 @@
       },
       "markdown": "# When the tutor can't answer, the game goes on: kept\n\nWe promised that if the tutor can't answer, you can keep playing without it and the page tells you why, and that's how the app works today. We know this from tests that imitate the failures, not from a real outage. Coaching usually comes back by itself, but if our access to the AI is refused, it stays off until we restart the app.\n\n## We promised that if the tutor can't answer, you can keep playing without it and the page tells you why, and that's how the app works today\n<!-- section: goes-on -->\n\nThe tutor relies on an AI service run by another company, Anthropic. The game doesn't wait for it. The reason appears in the tutor's part of the page:\n\n| What went wrong | What the page says |\n|---|---|\n| The AI service can't be reached | The tutor could not be reached. The game goes on; try Hint again later. |\n| We've sent it too many requests | The tutor is busy right now (rate limited). Try Hint again in a minute. |\n| Anthropic says we've reached a spending limit | The tutor has reached its spending limit, so it can't answer right now. You can keep playing. |\n| Anthropic refuses our access | Coaching is off: the API key was rejected. |\n\nThe tutor can also be away because [our own monthly budget](tutor-cost.md) is used up. The page says that too.\n\n## We know this from tests that imitate the failures, not from a real outage\n<!-- section: tested -->\n\nThe tests put a stand-in in place of the AI service and make it fail in each of these ways. They check that the page gets a message, and that the failure is recognised for what it is.\n\nOn playing without the tutor, they check that:\n\n- the bot replies while the tutor is still working\n- a new game can be played after our access is refused\n- a whole game can be played to checkmate while the monthly budget is used up\n\n## Coaching usually comes back by itself, but if our access to the AI is refused, it stays off until we restart the app\n<!-- section: comes-back -->\n\nWhen the service is down, busy or over its spending limit, the app leaves coaching on. The tutor tries again at the next key moment, or when you press Hint. Until the problem clears, each try fails and the message comes back.\n\nRefused access is different: the app stops asking in every game. Someone has to put the access right and restart the app.\n"
     }
-  ]
+  ],
+  "topics": [
+    {
+      "id": "start",
+      "title": "Getting started"
+    },
+    {
+      "id": "playing",
+      "title": "Playing"
+    },
+    {
+      "id": "help",
+      "title": "Help"
+    }
+  ],
+  "guides": []
 }
