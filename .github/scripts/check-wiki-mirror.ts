@@ -24,12 +24,13 @@ async function check(): Promise<string> {
   if (createHash("sha256").update(bytes).digest("hex") !== source.sha256) throw new Error(`${edited} ${BUNDLE} doesn't match the checksum in ${SOURCE}.`);
   const bundle = parseWikiBundle(bytes.toString("utf8"));
   if (bundle.commit !== source.commit) throw new Error(`${SOURCE} and ${BUNDLE} name different commits.`);
-  for (const page of bundle.pages) {
+  const pages = [...bundle.pages, ...(bundle.guides ?? [])];
+  for (const page of pages) {
     const res = await fetchRetry(`https://raw.githubusercontent.com/${repo}/${bundle.commit}/${page.path}`);
     if (!res.ok) throw new Error(`Could not fetch ${page.path} at ${repo}@${bundle.commit.slice(0, 7)} to compare (HTTP ${res.status}).`);
     if (wikiBody(await res.text()) !== page.markdown) throw new Error(`${edited} "${page.slug}" differs from ${page.path} at ${bundle.commit.slice(0, 7)}.`);
   }
-  return `The wiki matches ${repo}@${bundle.commit.slice(0, 7)} (${bundle.pages.length} pages).`;
+  return `The wiki matches ${repo}@${bundle.commit.slice(0, 7)} (${pages.length} pages).`;
 }
 
 async function fetchRetry(url: string): Promise<Response> {
