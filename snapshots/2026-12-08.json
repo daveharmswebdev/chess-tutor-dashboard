@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-08",
-  "generatedAt": "2026-12-08T13:02:25.410Z",
+  "generatedAt": "2026-12-08T17:31:19.600Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 48065768821",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/48065768821"
+    "label": "Run 48119140777",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/48119140777"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-08T13:02:25.853Z",
+      "checkedAt": "2026-12-08T17:31:19.900Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 178,
+      "ms": 189,
       "error": null
     },
     "deploy": {
@@ -32,23 +32,33 @@
       "commit": "89b51720cf8d2c426cdd2a94ee79a978b742118b"
     },
     "uptime": {
-      "checkedAt": "2026-12-08T13:02:25.410Z",
+      "checkedAt": "2026-12-08T17:31:19.600Z",
       "provider": "uptimerobot",
       "days": 7,
       "stats": {
         "ratio": 99.94973544973546,
         "downtimeSeconds": 304,
         "incidents": 1,
-        "from": "2026-12-01T13:02:25.410Z",
-        "to": "2026-12-08T13:02:25.410Z"
+        "from": "2026-12-01T17:31:19.600Z",
+        "to": "2026-12-08T17:31:19.600Z"
       },
       "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-07T13:02:25.410Z",
+    "windowStart": "2026-12-07T17:31:19.600Z",
     "shippedToday": [
+      {
+        "number": 145,
+        "title": "The wiki can hold ordinary guides, not just promises (#143)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/pull/145",
+        "mergedAt": "2026-12-08T17:30:29Z",
+        "clientNote": "The wiki can now hold ordinary how-to guides alongside our promises, ready for the first ones to be written.",
+        "requirements": []
+      }
+    ],
+    "shippedThisWeek": [
       {
         "number": 142,
         "title": "Wiki: the tutor's $30 limit is set",
@@ -94,9 +104,7 @@
           "NFR-9",
           "NFR-10"
         ]
-      }
-    ],
-    "shippedThisWeek": [
+      },
       {
         "number": 138,
         "title": "Wiki: show which sources back each section (#136)",
@@ -184,6 +192,15 @@
       }
     ],
     "inProgress": [
+      {
+        "number": 144,
+        "title": "Wiki guides: what Chess Tutor is, how to play, and the rest of the basics",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/144",
+        "status": "In Progress",
+        "priority": "P2",
+        "kind": "Engineering",
+        "fromClient": true
+      },
       {
         "number": 1,
         "title": "Epic: Play a coached game against a realistic sparring bot",
@@ -1016,17 +1033,17 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-08T13:02:26.523Z",
+    "checkedAt": "2026-12-08T17:31:21.224Z",
     "events": [],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-08T13:02:25.410Z",
+    "checkedAt": "2026-12-08T17:31:19.600Z",
     "stats": {
       "version": 1,
       "date": "2026-12-07",
-      "generatedAt": "2026-12-08T13:02:26.708Z",
+      "generatedAt": "2026-12-08T17:31:21.451Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
