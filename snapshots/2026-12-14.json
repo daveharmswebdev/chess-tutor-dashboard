@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-14",
-  "generatedAt": "2026-12-14T22:04:11.802Z",
+  "generatedAt": "2026-12-14T23:02:31.822Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 49403859213",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/49403859213"
+    "label": "Run 49415044775",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/49415044775"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-14T22:04:12.162Z",
+      "checkedAt": "2026-12-14T23:02:32.317Z",
       "ok": true,
       "httpStatus": 200,
-      "ms": 153,
+      "ms": 179,
       "error": null
     },
     "deploy": {
@@ -32,16 +32,22 @@
       "commit": "fc97f134c95a3ab6f194494e02ff00b9dce49f77"
     },
     "uptime": {
-      "checkedAt": "2026-12-14T22:04:11.802Z",
+      "checkedAt": "2026-12-14T23:02:31.822Z",
       "provider": "uptimerobot",
       "days": 7,
-      "stats": null,
-      "unavailable": "The dashboard's access to the uptime monitor is not set up.",
+      "stats": {
+        "ratio": 100,
+        "downtimeSeconds": 0,
+        "incidents": 0,
+        "from": "2026-12-07T23:02:31.822Z",
+        "to": "2026-12-14T23:02:31.822Z"
+      },
+      "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-13T22:04:11.802Z",
+    "windowStart": "2026-12-13T23:02:31.822Z",
     "shippedToday": [],
     "shippedThisWeek": [
       {
@@ -922,17 +928,17 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-14T22:04:12.800Z",
+    "checkedAt": "2026-12-14T23:02:33.004Z",
     "events": [],
     "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-14T22:04:11.802Z",
+    "checkedAt": "2026-12-14T23:02:31.822Z",
     "stats": {
       "version": 1,
       "date": "2026-12-13",
-      "generatedAt": "2026-12-14T22:04:13.136Z",
+      "generatedAt": "2026-12-14T23:02:33.187Z",
       "player": {
         "gamesStarted": 0,
         "tutorReplies": 0,
