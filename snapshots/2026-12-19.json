@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-19",
-  "generatedAt": "2026-12-19T22:04:14.851Z",
+  "generatedAt": "2026-12-19T23:02:35.677Z",
   "timezone": "America/Chicago",
   "run": {
-    "label": "Run 50545266379",
-    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/50545266379"
+    "label": "Run 50551221978",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/50551221978"
   },
   "repo": "daveharmswebdev/chess-tutor",
   "status": {
     "appUrl": "https://chess-tutor-hyb9.onrender.com",
     "health": {
-      "checkedAt": "2026-12-19T22:04:15.128Z",
-      "ok": false,
-      "httpStatus": 502,
-      "ms": 231,
+      "checkedAt": "2026-12-19T23:02:36.080Z",
+      "ok": true,
+      "httpStatus": 200,
+      "ms": 204,
       "error": null
     },
     "deploy": {
@@ -32,16 +32,22 @@
       "commit": "fc97f134c95a3ab6f194494e02ff00b9dce49f77"
     },
     "uptime": {
-      "checkedAt": "2026-12-19T22:04:14.851Z",
+      "checkedAt": "2026-12-19T23:02:35.677Z",
       "provider": "uptimerobot",
       "days": 7,
-      "stats": null,
-      "unavailable": "The dashboard's access to the uptime monitor is not set up.",
+      "stats": {
+        "ratio": 100,
+        "downtimeSeconds": 0,
+        "incidents": 0,
+        "from": "2026-12-12T23:02:35.677Z",
+        "to": "2026-12-19T23:02:35.677Z"
+      },
+      "unavailable": null,
       "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
     }
   },
   "digest": {
-    "windowStart": "2026-12-18T22:04:14.851Z",
+    "windowStart": "2026-12-18T23:02:35.677Z",
     "shippedToday": [],
     "shippedThisWeek": [],
     "needsYou": [
@@ -905,15 +911,53 @@
     "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
   },
   "appEvents": {
-    "checkedAt": "2026-12-19T22:04:15.942Z",
-    "events": null,
-    "unavailable": "The app's event feed answered with an error (HTTP 502).",
+    "checkedAt": "2026-12-19T23:02:36.949Z",
+    "events": [],
+    "unavailable": null,
     "unworded": 0
   },
   "usage": {
-    "checkedAt": "2026-12-19T22:04:14.851Z",
-    "stats": null,
-    "unavailable": "The app's usage numbers answered with an error (HTTP 502).",
+    "checkedAt": "2026-12-19T23:02:35.677Z",
+    "stats": {
+      "version": 1,
+      "date": "2026-12-18",
+      "generatedAt": "2026-12-19T23:02:37.159Z",
+      "player": {
+        "gamesStarted": 0,
+        "tutorReplies": 0,
+        "tutorLatencyMs": {
+          "p50": null,
+          "p95": null
+        },
+        "errors": {},
+        "claude": {
+          "requests": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "spendUsd": 0
+        }
+      },
+      "demo": {
+        "gamesStarted": 1,
+        "tutorReplies": 2,
+        "tutorLatencyMs": {
+          "p50": 7937,
+          "p95": 8390
+        },
+        "errors": {},
+        "claude": {
+          "requests": 4,
+          "inputTokens": 4405,
+          "outputTokens": 1562,
+          "cacheReadInputTokens": 14763,
+          "cacheCreationInputTokens": 4921,
+          "spendUsd": 0.0382
+        }
+      }
+    },
+    "unavailable": null,
     "pricesUrl": "https://github.com/daveharmswebdev/chess-tutor/blob/main/config/models.json"
   }
 }
