@@ -1,0 +1,948 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-23",
+  "generatedAt": "2026-12-23T13:02:41.169Z",
+  "timezone": "America/Chicago",
+  "run": {
+    "label": "Run 51338699897",
+    "url": "https://github.com/daveharmswebdev/chess-tutor-dashboard/actions/runs/51338699897"
+  },
+  "repo": "daveharmswebdev/chess-tutor",
+  "status": {
+    "appUrl": "https://chess-tutor-hyb9.onrender.com",
+    "health": {
+      "checkedAt": "2026-12-23T13:02:41.747Z",
+      "ok": true,
+      "httpStatus": 200,
+      "ms": 195,
+      "error": null
+    },
+    "deploy": {
+      "status": "live",
+      "commit": "e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+      "commitMessage": "The wiki can hold ordinary guides, not just promises (#143) (#145)",
+      "commitUrl": "https://github.com/daveharmswebdev/chess-tutor/commit/e35d5a8acc9c23365a02d69a5aa0b41e120b6ebb",
+      "finishedAt": "2026-12-08T17:46:11.079343Z"
+    },
+    "deployUnavailable": null,
+    "ci": {
+      "conclusion": "success",
+      "url": "https://github.com/daveharmswebdev/chess-tutor/actions/runs/48140413677",
+      "finishedAt": "2026-12-08T19:20:24Z",
+      "commit": "fc97f134c95a3ab6f194494e02ff00b9dce49f77"
+    },
+    "uptime": {
+      "checkedAt": "2026-12-23T13:02:41.169Z",
+      "provider": "uptimerobot",
+      "days": 7,
+      "stats": {
+        "ratio": 100,
+        "downtimeSeconds": 0,
+        "incidents": 0,
+        "from": "2026-12-16T13:02:41.169Z",
+        "to": "2026-12-23T13:02:41.169Z"
+      },
+      "unavailable": null,
+      "url": "https://stats.uptimerobot.com/oCZnFjfe1c"
+    }
+  },
+  "digest": {
+    "windowStart": "2026-12-22T13:02:41.169Z",
+    "shippedToday": [],
+    "shippedThisWeek": [],
+    "needsYou": [
+      {
+        "number": 44,
+        "title": "Tutor tool that counts attackers and defenders and works out the exchange on a square",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/44",
+        "status": "Needs you",
+        "priority": "P2",
+        "kind": "Engineering",
+        "fromClient": true
+      }
+    ],
+    "inProgress": [
+      {
+        "number": 1,
+        "title": "Epic: Play a coached game against a realistic sparring bot",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/1",
+        "status": "In Progress",
+        "priority": null,
+        "kind": "Epic",
+        "fromClient": false
+      }
+    ],
+    "upNext": [
+      {
+        "number": 8,
+        "title": "Ask-anything chat about the position",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/8",
+        "status": "Todo",
+        "priority": "P2",
+        "kind": "Feature",
+        "fromClient": false
+      },
+      {
+        "number": 29,
+        "title": "Eval graders can pass a bad reply; close the holes, then make the CI eval a blocking gate",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/29",
+        "status": "Todo",
+        "priority": "P2",
+        "kind": "Engineering",
+        "fromClient": false
+      },
+      {
+        "number": 45,
+        "title": "Tutor asks you to count attackers and defenders at capture moments, and checks your answer",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/45",
+        "status": "Todo",
+        "priority": "P2",
+        "kind": "Feature",
+        "fromClient": true
+      },
+      {
+        "number": 84,
+        "title": "Choose how strong the bot is, from beginner (500) to master (2500)",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/84",
+        "status": "Todo",
+        "priority": "P2",
+        "kind": "Feature",
+        "fromClient": false
+      },
+      {
+        "number": 103,
+        "title": "See how each tutor answer was made: tools called, rounds, retries, first progress",
+        "url": "https://github.com/daveharmswebdev/chess-tutor/issues/103",
+        "status": "Todo",
+        "priority": "P2",
+        "kind": "Engineering",
+        "fromClient": true
+      }
+    ],
+    "boardUrl": "https://github.com/users/daveharmswebdev/projects/5"
+  },
+  "progress": {
+    "requirements": [
+      {
+        "id": "FR-1",
+        "group": "Playing games",
+        "label": "Start a game against the bot as White or Black",
+        "state": "in-progress",
+        "prs": [
+          114,
+          113,
+          93,
+          88,
+          25,
+          24,
+          19
+        ],
+        "openIssues": [
+          84
+        ],
+        "doneIssues": [
+          5,
+          6,
+          23
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-2",
+        "group": "Playing games",
+        "label": "The bot opens like real human players at your level",
+        "state": "in-progress",
+        "prs": [
+          107,
+          93,
+          88,
+          22,
+          19,
+          14
+        ],
+        "openIssues": [
+          84
+        ],
+        "doneIssues": [
+          4,
+          5,
+          17
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-3",
+        "group": "Playing games",
+        "label": "After the opening, the bot plays at the strength you chose",
+        "state": "in-progress",
+        "prs": [
+          132,
+          131,
+          107,
+          97,
+          93,
+          88,
+          19
+        ],
+        "openIssues": [
+          84
+        ],
+        "doneIssues": [
+          5
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-4",
+        "group": "Playing games",
+        "label": "Legal moves only, a move list, and takebacks",
+        "state": "shipped",
+        "prs": [
+          132,
+          107,
+          49,
+          25,
+          24
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          6
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-5",
+        "group": "Playing games",
+        "label": "Finished games are saved with the tutor's comments",
+        "state": "shipped",
+        "prs": [
+          56,
+          48,
+          24
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          6,
+          47,
+          53
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-20",
+        "group": "Playing games",
+        "label": "Captured pieces and the material count beside the board",
+        "state": "shipped",
+        "prs": [
+          49
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          42
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-6",
+        "group": "Coaching during the game",
+        "label": "The app spots the moments that matter",
+        "state": "shipped",
+        "prs": [
+          108,
+          107,
+          98,
+          15
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          3,
+          13,
+          16
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-7",
+        "group": "Coaching during the game",
+        "label": "The tutor stays quiet the rest of the time",
+        "state": "shipped",
+        "prs": [
+          111,
+          108,
+          107,
+          98,
+          95,
+          27,
+          20,
+          15
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          3,
+          7,
+          16
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-8",
+        "group": "Coaching during the game",
+        "label": "The tutor asks you a question before giving the answer",
+        "state": "in-progress",
+        "prs": [
+          134,
+          98,
+          95,
+          79,
+          56,
+          55,
+          33,
+          27
+        ],
+        "openIssues": [
+          148
+        ],
+        "doneIssues": [
+          7,
+          28,
+          41,
+          52,
+          96
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-9",
+        "group": "Coaching during the game",
+        "label": "When the opponent leaves the book, the tutor explains the plan",
+        "state": "not-started",
+        "prs": [
+          113,
+          79,
+          27
+        ],
+        "openIssues": [],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-10",
+        "group": "Coaching during the game",
+        "label": "Every move or score the tutor quotes comes from the chess engine",
+        "state": "in-progress",
+        "prs": [
+          122,
+          108,
+          107,
+          88,
+          79,
+          86,
+          78,
+          77,
+          73,
+          56,
+          49,
+          33,
+          27,
+          22,
+          19,
+          15
+        ],
+        "openIssues": [
+          44,
+          80
+        ],
+        "doneIssues": [
+          7,
+          17,
+          26,
+          41
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-11",
+        "group": "Coaching during the game",
+        "label": "Arrows and highlights on the board",
+        "state": "not-started",
+        "prs": [
+          31,
+          27
+        ],
+        "openIssues": [],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-12",
+        "group": "Coaching during the game",
+        "label": "A Hint button you can press at any time",
+        "state": "shipped",
+        "prs": [
+          27
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          7,
+          96
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-24",
+        "group": "Coaching during the game",
+        "label": "Tutor text always matches the board, and results show as a short pop-up",
+        "state": "shipped",
+        "prs": [
+          95,
+          73,
+          55
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          51,
+          52
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-25",
+        "group": "Coaching during the game",
+        "label": "Tutor notes saved with each move",
+        "state": "shipped",
+        "prs": [
+          134,
+          126,
+          78,
+          56
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          53,
+          54
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-13",
+        "group": "Ask the tutor",
+        "label": "Ask the tutor anything about the position",
+        "state": "not-started",
+        "prs": [],
+        "openIssues": [
+          8
+        ],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-14",
+        "group": "Ask the tutor",
+        "label": "Paste a game or position and talk it through",
+        "state": "not-started",
+        "prs": [],
+        "openIssues": [
+          8
+        ],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-15",
+        "group": "Ask the tutor",
+        "label": "Chat answers use the engine too",
+        "state": "not-started",
+        "prs": [],
+        "openIssues": [
+          8
+        ],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-22",
+        "group": "Calculation training",
+        "label": "Count attackers and defenders, and see if you got it right",
+        "state": "not-started",
+        "prs": [
+          97
+        ],
+        "openIssues": [
+          43,
+          45
+        ],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-23",
+        "group": "Calculation training",
+        "label": "Rank competing captures, and see when counting misleads",
+        "state": "not-started",
+        "prs": [
+          86
+        ],
+        "openIssues": [
+          43,
+          46
+        ],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-1",
+        "group": "Quality",
+        "label": "Tutor replies arrive quickly",
+        "state": "shipped",
+        "prs": [
+          27
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          7
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-2",
+        "group": "Quality",
+        "label": "Engine analysis takes about a second",
+        "state": "shipped",
+        "prs": [
+          113,
+          109,
+          97,
+          85,
+          39
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          2,
+          36
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-3",
+        "group": "Quality",
+        "label": "The bot replies within 2 seconds",
+        "state": "in-progress",
+        "prs": [
+          134,
+          113,
+          107,
+          85,
+          72,
+          39,
+          27,
+          24,
+          14
+        ],
+        "openIssues": [
+          84
+        ],
+        "doneIssues": [
+          6,
+          36,
+          87
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-4",
+        "group": "Quality",
+        "label": "AI cost aims for under $25 a month, never over $30",
+        "state": "shipped",
+        "prs": [
+          142,
+          141,
+          140,
+          139,
+          137,
+          97,
+          32
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          9
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-5",
+        "group": "Quality",
+        "label": "AI cost is tracked per game and per month",
+        "state": "shipped",
+        "prs": [
+          142,
+          140,
+          139,
+          137,
+          74
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          9
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-6",
+        "group": "Quality",
+        "label": "Tutor's moves and scores are checked to be legal and real",
+        "state": "in-progress",
+        "prs": [
+          97,
+          79,
+          40,
+          35,
+          33,
+          32,
+          31
+        ],
+        "openIssues": [
+          29,
+          30,
+          44
+        ],
+        "doneIssues": [
+          10,
+          26
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-7",
+        "group": "Quality",
+        "label": "Tutor usually lets you find the move before showing it",
+        "state": "in-progress",
+        "prs": [
+          97,
+          40,
+          35,
+          33,
+          32,
+          31
+        ],
+        "openIssues": [
+          29
+        ],
+        "doneIssues": [
+          10,
+          28
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-8",
+        "group": "Quality",
+        "label": "Malformed tutor replies are never shown",
+        "state": "shipped",
+        "prs": [
+          27
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          7,
+          28
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-9",
+        "group": "Quality",
+        "label": "Games keep working if the AI service is down",
+        "state": "shipped",
+        "prs": [
+          140,
+          139,
+          137,
+          48,
+          27
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          7,
+          9
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-10",
+        "group": "Quality",
+        "label": "Every tutor change is tested before release",
+        "state": "in-progress",
+        "prs": [
+          139,
+          92,
+          40,
+          35,
+          33,
+          31
+        ],
+        "openIssues": [
+          29,
+          44
+        ],
+        "doneIssues": [
+          10,
+          90
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-11",
+        "group": "Quality",
+        "label": "Fair play: no help in games on other sites",
+        "state": "not-started",
+        "prs": [],
+        "openIssues": [
+          8
+        ],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-12",
+        "group": "Quality",
+        "label": "Keys and secrets are never stored in the code",
+        "state": "shipped",
+        "prs": [
+          113,
+          109,
+          99
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          12
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-13",
+        "group": "Quality",
+        "label": "Easy to run and deploy",
+        "state": "shipped",
+        "prs": [
+          113,
+          85,
+          38,
+          34
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          12,
+          36,
+          81
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-14",
+        "group": "Quality",
+        "label": "A game survives a refresh, restart or update",
+        "state": "shipped",
+        "prs": [
+          135,
+          134,
+          114,
+          93,
+          78,
+          72,
+          70,
+          69,
+          56,
+          48
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          47,
+          50,
+          53,
+          71
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-27",
+        "group": "Client dashboard",
+        "label": "A recorded demo game shows the tutor at work",
+        "state": "in-progress",
+        "prs": [
+          113,
+          91,
+          77
+        ],
+        "openIssues": [
+          62
+        ],
+        "doneIssues": [
+          59
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-28",
+        "group": "Client dashboard",
+        "label": "Demo games are counted separately from real play",
+        "state": "shipped",
+        "prs": [
+          134,
+          94,
+          77,
+          74,
+          72,
+          70
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          64,
+          71
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-29",
+        "group": "Client dashboard",
+        "label": "Daily numbers: games, tutor replies, speed and AI cost",
+        "state": "shipped",
+        "prs": [
+          121,
+          74
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          60,
+          115
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-30",
+        "group": "Client dashboard",
+        "label": "The demo rotates between London and King's Indian games",
+        "state": "not-started",
+        "prs": [
+          113
+        ],
+        "openIssues": [
+          62
+        ],
+        "doneIssues": [],
+        "closedIssues": []
+      },
+      {
+        "id": "FR-31",
+        "group": "Client dashboard",
+        "label": "A day-by-day log of what happened in the app",
+        "state": "shipped",
+        "prs": [
+          94,
+          91
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          82
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-15",
+        "group": "Client dashboard",
+        "label": "The dashboard never shows anything a player typed or said",
+        "state": "shipped",
+        "prs": [
+          94,
+          91,
+          74
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          60,
+          82
+        ],
+        "closedIssues": []
+      },
+      {
+        "id": "NFR-16",
+        "group": "Client dashboard",
+        "label": "Every change comes with a plain note, and every outage gets a write-up",
+        "state": "shipped",
+        "prs": [
+          91,
+          69,
+          67,
+          66
+        ],
+        "openIssues": [],
+        "doneIssues": [
+          61,
+          65
+        ],
+        "closedIssues": []
+      }
+    ],
+    "shipped": 22,
+    "inProgress": 10,
+    "total": 41,
+    "rule": "every-building-issue-done"
+  },
+  "demo": null,
+  "demoPlannedAt": "2026-12-23T22:00:00.000Z",
+  "glossarySource": {
+    "repo": "daveharmswebdev/chess-tutor",
+    "path": "docs/glossary.json",
+    "commit": "5cfa188d13913a1b077f451d701011f89e4feb5b",
+    "url": "https://github.com/daveharmswebdev/chess-tutor/blob/5cfa188d13913a1b077f451d701011f89e4feb5b/docs/glossary.json"
+  },
+  "appEvents": {
+    "checkedAt": "2026-12-23T13:02:42.704Z",
+    "events": [],
+    "unavailable": null,
+    "unworded": 0
+  },
+  "usage": {
+    "checkedAt": "2026-12-23T13:02:41.169Z",
+    "stats": {
+      "version": 1,
+      "date": "2026-12-22",
+      "generatedAt": "2026-12-23T13:02:42.903Z",
+      "player": {
+        "gamesStarted": 0,
+        "tutorReplies": 0,
+        "tutorLatencyMs": {
+          "p50": null,
+          "p95": null
+        },
+        "errors": {},
+        "claude": {
+          "requests": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0,
+          "spendUsd": 0
+        }
+      },
+      "demo": {
+        "gamesStarted": 1,
+        "tutorReplies": 2,
+        "tutorLatencyMs": {
+          "p50": 6722,
+          "p95": 6792
+        },
+        "errors": {},
+        "claude": {
+          "requests": 5,
+          "inputTokens": 7438,
+          "outputTokens": 1082,
+          "cacheReadInputTokens": 19684,
+          "cacheCreationInputTokens": 4921,
+          "spendUsd": 0.04
+        }
+      }
+    },
+    "unavailable": null,
+    "pricesUrl": "https://github.com/daveharmswebdev/chess-tutor/blob/main/config/models.json"
+  }
+}
